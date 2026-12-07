@@ -2,6 +2,7 @@ import { defaultSymbol, symbolByReference } from "../domain/symbols";
 import Papa from "papaparse";
 import { z } from "zod";
 import {
+  LAYOUT_REVISION,
   assertStructure,
   catalogSchema,
   projectSchema,
@@ -58,7 +59,10 @@ export function migrateProject(raw: unknown): Project {
       if (old && n.symbolId === symbolByReference(old))
         n.symbolId = defaultSymbol(n.kind);
     }
+  }
+  if (p.layoutRevision < LAYOUT_REVISION) {
     p.positions = autoLayout(p, undefined, true);
+    p.layoutRevision = LAYOUT_REVISION;
   }
   return p;
 }

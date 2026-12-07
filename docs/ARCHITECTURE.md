@@ -7,7 +7,7 @@
 | Fachmodell | `src/domain/model.ts` | Versionierte Zod-Schemata, typisierte Elemente, Unterstellungen und Mehrpunktkommunikation |
 | Zustand | `src/state/store.ts` | Atomare Änderungen, Modellprüfung, Undo/Redo, Auswahl und Bibliotheksvorgaben |
 | Layout | `src/domain/layout.ts` | Größen aus sichtbaren Inhalten, Teilbaum-Packung, horizontale/vertikale/seitliche Anordnung |
-| Szene und Routing | `src/render/scene.ts` | Eigenständige SVG-Geometrie, gemeinsame Busse und Kommunikationsfelder |
+| Szene und Routing | `src/render/scene.ts`, `routing.ts` | Eigenständige SVG-Geometrie, gemeinsame Busse und Kommunikationsfelder |
 | Prüfung | `src/domain/validation.ts` | Struktur, Katalogverweise, Überlappungen, Linienkollisionen und Druckgrenzen |
 | UI | `src/ui/` | Bibliotheken, Eigenschaften, React-Flow-Interaktion, Druckvorschau und Einstellungen |
 | Speicherung | `src/lib/db.ts` | IndexedDB, geordnete Schreiboperationen und Wiederherstellung |
@@ -18,11 +18,11 @@ Ein OrganizationNode besitzt keine implizite organisatorische Unterstellung in e
 
 ## Layoutentscheidung
 
-Ein spezialisierter deterministischer Layoutalgorithmus ersetzt ELK. Für Baumstrukturen mit horizontalen Ebenen, vertikalen Listen und seitlichen Stabsstellen können Teilbaumrechtecke direkt zusammengefügt werden. Inhaltsbreiten und -höhen werden anhand derselben Zeilenumbrüche und einer deterministischen Helvetica-/Arial-Breitenmetrik im SVG-Renderer bemessen. Lange Feldbezeichnungen werden oberhalb ihrer Werte angeordnet. Seitliche Teilbäume erhalten eigenen Raum; darunterliegende Ebenen berücksichtigen ihre Höhe.
+Ein spezialisierter deterministischer Layoutalgorithmus ersetzt ELK. Für Baumstrukturen mit horizontalen Ebenen, vertikalen Listen und seitlichen Stabsstellen können Teilbaumrechtecke direkt zusammengefügt werden. Elemente verwenden eine Grundbreite von 280 px und eine Mindesthöhe von 160 px. Bezeichnungen bleiben einzeilig, zentriert und vollständig; bei langen Titeln sinkt die Schrift bis 12 px, danach wächst die Breite. Informationshöhen werden anhand derselben Zeilenumbrüche und einer deterministischen Helvetica-/Arial-Breitenmetrik im SVG-Renderer bemessen. Innenrahmen sind um 8 px eingerückt. Die Kurzbezeichnung hat einen eigenen Bereich mittig unter dem Symbol. Lange Feldbezeichnungen werden oberhalb ihrer Werte angeordnet. Seitliche Teilbäume erhalten eigenen Raum; darunterliegende Ebenen berücksichtigen ihre Höhe.
 
 Größenänderungen lösen eine Neuberechnung aus. Bei normalen Bearbeitungen werden manuelle und fixierte Positionen übernommen. Eine ausdrücklich ausgelöste Anordnung setzt manuelle Positionen zurück, fixierte Positionen bleiben erhalten. Das Fachmodell bleibt unabhängig und kann später mit ELK oder einem anderen Layoutverfahren verwendet werden.
 
-Die orthogonale Linienführung wird aus der aktuellen Szene abgeleitet. Vertikale Listen erhalten einen seitlichen Bus, horizontale Ebenen eine gemeinsame Verteilerlinie. Zusätzliche Querkommunikation wird an den Außenbereich geführt. Die Kollisionsprüfung meldet insbesondere durch manuelle Eingriffe entstandene Konflikte; es handelt sich nicht um einen allgemeinen mathematisch kreuzungsfreien Graph-Router.
+Die orthogonale Linienführung wird aus der aktuellen Szene abgeleitet. Vertikale Listen erhalten eine durchgehende Stammleitung auf der Mittellinie des übergeordneten Elements und bündige Kindknoten rechts davon. Horizontale Ebenen erhalten eine gemeinsame Verteilerlinie oberhalb aller zugehörigen Teilbäume. Diese Achsen werden aus allen Geschwistern berechnet, auch bei getrennten Kommunikationsgruppen. Seitliche Elemente werden möglichst mit einer geraden Linie angeschlossen. Freie Verbindungen wählen kurze orthogonale Wege über freie Anschlussseiten, mit Aufschlag für zusätzliche Knicke. Kommunikationsfelder werden auf freien Linienabschnitten platziert. Die Kollisionsprüfung meldet insbesondere durch manuelle Eingriffe entstandene Konflikte; es handelt sich nicht um einen allgemeinen mathematisch kreuzungsfreien Graph-Router.
 
 ## Ausgabe
 

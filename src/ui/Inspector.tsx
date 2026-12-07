@@ -158,8 +158,8 @@ function NodeInspector({
           />
         </div>
         <p className="small muted">
-          Nummer: z. B. Einsatzabschnitt 1. Kurzbezeichnung: optionale
-          zusätzliche Kennung.
+          Nummer: z. B. Einsatzabschnitt 1. Kurzbezeichnung: optionale Kennung
+          mittig unter dem taktischen Zeichen.
         </p>
         <Select
           label="Elementtyp"

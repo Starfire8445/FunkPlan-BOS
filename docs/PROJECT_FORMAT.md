@@ -7,6 +7,7 @@ Dateiendung: `.funkplan.json`. UTF-8-JSON, keine externen Projektressourcen erfo
 | `format` | Immer `FunkPlanBOS` |
 | `version` | Aktuell `1` |
 | `id` | Projektkennung |
+| `layoutRevision` | Angewendeter Darstellungsstand, ab Anwendung 1.2 aktuell `2`; fehlt er, werden automatische Positionen einmalig erneuert |
 | `metadata` | Plantitel, Zweck, Ort, Dienststelle, Bearbeiter, Nummer, Revision, Stand, ISO-Datumsangaben, optionales eingebettetes Logo |
 | `nodes` | OrganizationNode-Objekte mit Typ, Bezeichnung, Nummer, Zeichenreferenz, Erreichbarkeiten, Stärke, Informationsfeldern, internen Rufgruppen und Anordnung der Unterelemente |
 | `hierarchy` | Eindeutige Parent-/Child-Unterstellungen mit `placement: main/left/right` und Sortierwert |
@@ -31,3 +32,7 @@ Vorlagen verwenden dieselben vollständigen Projektdaten. Beim Öffnen aus einer
 Das portable Dateiformat bleibt Version 1. Neue optionale Angaben sind `strengthParts` (Führer, Gruppenführer/Unterführer, Mannschaft) und die Anzeigeoptionen `showCommunicationModes` sowie `compactLayout`. Alte Dateien erhalten passende Standardwerte. Automatisch angeordnete alte Projekte werden kompakt neu angeordnet; manuelle/fixierte Positionen bleiben erhalten. Eindeutige alte Standardzeichen für Stabsstelle, Kräftesammelstelle und generische Fahrzeuge werden berichtigt. Eigene Zeichen und bewusst detaillierte Originalzeichen bleiben erhalten.
 
 Vorgaben verwenden ein separates Format: `{ "format": "FunkPlanBOS-Settings", "version": 1, "settings": { ... } }`. Es enthält Dienststelle, Bearbeitung, Logo, Druck-/Anzeigevorgaben sowie Vorgaben für Unterlagenart, Version, Stand und Plannummer. Beim Laden werden Format und Logo geprüft; die Anwendung auf das aktuelle Projekt erfolgt ausdrücklich über die zugehörige Schaltfläche.
+
+## Erweiterungen in Anwendungsversion 1.2
+
+`layoutRevision` kennzeichnet die bereits angewendete Layoutberechnung. Ältere Projekte, Sitzungen und Vorlagen erhalten die einheitlichen Elementmaße und neue Baumgeometrie einmalig beim Laden. Positionen mit `manual: true` oder `fixed: true` werden erhalten. Inhalte, Unterstellungen und Kommunikationszuordnungen bleiben erhalten. Bei Dateien mit aktuellem Darstellungsstand bleiben auch automatische Positionen beim normalen Import unverändert. Das portable Dateiformat bleibt Version 1.

@@ -368,9 +368,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               Wähle ein Element im Organisationsbaum oder in der Skizze. Rechts
               bearbeitest du Typ, Bezeichnung, OPTA, Ansprechpartner,
               Telefonnummer und Mannschaftsstärke. Die Nummer ist z. B. die
-              Einsatzabschnittsnummer; die Kurzbezeichnung ist eine zusätzliche
-              Kennung. Ein Typwechsel benennt nur automatisch benannte Elemente
-              um.
+              Einsatzabschnittsnummer; die Kurzbezeichnung steht mittig unter
+              dem taktischen Zeichen. Ein Typwechsel benennt nur automatisch
+              benannte Elemente um.
             </p>
             <p>
               Rechtsklick auf ein Element: Unterelement nach unten oder
@@ -417,7 +417,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               </a>
             </p>
             <p className="small muted">
-              FunkPlan BOS 1.1 · React Flow, jsPDF, SVG2PDF, DOMPurify, idb,
+              FunkPlan BOS 1.2 · React Flow, jsPDF, SVG2PDF, DOMPurify, idb,
               Zustand und weitere freie Bibliotheken. Vollständige Quellen und
               Lizenzhinweise im Projektverzeichnis.
             </p>

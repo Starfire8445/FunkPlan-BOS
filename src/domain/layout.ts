@@ -67,70 +67,108 @@ export function visibleRows(n: OrganizationNode, p: Project): InfoRow[] {
     rows.push({ label: "Hinweis", value: n.notes });
   return rows;
 }
+export const ELEMENT_WIDTH = 280;
+export const ELEMENT_MIN_HEIGHT = 160;
+export const ELEMENT_PADDING = 8;
 export function nodeMetrics(n: OrganizationNode, p: Project) {
   const rows = visibleRows(n, p),
-    detailText = [n.shortName, n.tacticalText].filter(Boolean).join(" · ");
+    titleText = titleOf(n).replace(/\s+/g, " ").trim();
+  const width = Math.max(
+    ELEMENT_WIDTH,
+    Math.ceil(textWidth(titleText, 12, true) + 24),
+  );
+  const titleFontSize = Math.min(
+    16,
+    (16 * (width - 24)) / Math.max(1, textWidth(titleText, 16, true)),
+  );
+  const titleHeight = 34,
+    bodyTop = titleHeight + ELEMENT_PADDING;
+  const side = rows.length > 0 && n.infoPlacement === "right";
+  const symbolX = side ? ELEMENT_PADDING : (width - 82) / 2,
+    symbolY = bodyTop;
+  const caption = n.shortName
+    ? wrapToWidth(n.shortName, side ? 84 : width - 24, 12)
+    : [];
+  const captionY = symbolY + 78 + (caption.length ? 16 : 0);
+  const symbolBlockHeight = 78 + (caption.length ? caption.length * 16 + 4 : 0);
+  const tableX = side ? 98 : ELEMENT_PADDING,
+    tableWidth = width - tableX - ELEMENT_PADDING;
+  const valueSpace = tableWidth - 96;
+  const table = rows.map((r) => {
+    const value = r.value || (n.keepEmptyFields ? "________________" : "");
+    const stacked =
+      textWidth(r.label, 12, true) > 74 || textWidth(value) > valueSpace;
+    const labels = wrapToWidth(
+        r.label,
+        stacked ? tableWidth - 12 : 74,
+        12,
+        true,
+      ),
+      values = wrapToWidth(value, stacked ? tableWidth - 12 : valueSpace);
+    const rowHeight =
+      (stacked
+        ? labels.length + values.length
+        : Math.max(labels.length, values.length)) *
+        16 +
+      8;
+    return {
+      ...r,
+      stacked,
+      labels,
+      values,
+      rowHeight,
+      valueOffsetX: stacked ? 6 : 90,
+      valueOffsetY: 17 + (stacked ? labels.length * 16 : 0),
+    };
+  });
+  const tableHeight = table.reduce((sum, r) => sum + r.rowHeight, 0);
+  const tableY = side
+    ? bodyTop
+    : bodyTop + symbolBlockHeight + (rows.length ? 8 : 0);
+  const bodyBottom = side
+    ? Math.max(bodyTop + symbolBlockHeight, tableY + tableHeight)
+    : rows.length
+      ? tableY + tableHeight
+      : bodyTop + symbolBlockHeight;
+  const detail = n.tacticalText
+    ? wrapToWidth(n.tacticalText, width - 24, 13)
+    : [];
+  const detailY = bodyBottom + (detail.length ? 18 : 0);
+  const detailBottom =
+    bodyBottom + (detail.length ? detail.length * 16 + 6 : 0);
   const internal =
     p.view.showTalkgroups && p.view.mode === "radio"
       ? n.internalTalkgroups.map((t) => talkText(t, p))
       : [];
-  const longest = Math.max(
-    titleOf(n).length * 7.7 + 20,
-    detailText.length * 6.7 + 16,
-    ...internal.map((s) => s.length * 6.8 + 16),
-  );
-  const width = rows.length
-    ? n.infoPlacement === "right"
-      ? 294
-      : 260
-    : Math.max(136, Math.min(220, longest));
-  const columns = Math.max(12, Math.floor((width - 20) / 8));
-  const title = wrapToWidth(titleOf(n), width - 20, 16, true),
-    titleHeight = title.length * 19 + 14;
-  const side = !!rows.length && n.infoPlacement === "right";
-  const tableWidth = side ? width - 98 : width;
-  const table = rows.map((r) => {
-    const stacked = textWidth(r.label, 12, true) > 78;
-    return {
-      ...r,
-      stacked,
-      labels: wrapToWidth(r.label, stacked ? tableWidth - 10 : 78, 12, true),
-      values: wrapToWidth(
-        r.value || (n.keepEmptyFields ? "________________" : ""),
-        stacked ? tableWidth - 10 : tableWidth - 98,
-      ),
-    };
-  });
-  const tableHeight = table.reduce(
-    (total, r) =>
-      total +
-      (r.stacked
-        ? r.labels.length + r.values.length
-        : Math.max(r.labels.length, r.values.length)) *
-        16 +
-      8,
-    0,
-  );
-  const bodyHeight = side ? Math.max(82, tableHeight) : 82 + tableHeight;
-  const detail = detailText ? wrapToWidth(detailText, width - 16, 13) : [];
-  const internalLines = internal.flatMap((t) => wrapToWidth(t, width - 16, 12));
-  const height =
-    titleHeight +
-    bodyHeight +
-    detail.length * 16 +
-    (detail.length ? 5 : 0) +
-    (internalLines.length ? 18 + internalLines.length * 16 : 0) +
-    8;
+  const internalLines = internal.flatMap((t) => wrapToWidth(t, width - 24, 12));
+  const internalY = detailBottom + 18;
+  const contentBottom =
+    detailBottom + (internalLines.length ? 18 + internalLines.length * 16 : 0);
+  const height = Math.max(ELEMENT_MIN_HEIGHT, contentBottom + ELEMENT_PADDING);
   return {
     width,
     height,
-    title,
+    title: [titleText],
     titleHeight,
+    titleFontSize,
     side,
     table,
-    bodyHeight,
+    tableX,
+    tableY,
+    tableWidth,
+    tableHeight,
+    bodyTop,
+    bodyBottom,
+    bodyHeight: bodyBottom - titleHeight,
+    symbolX,
+    symbolY,
+    symbolBlockHeight,
+    caption,
+    captionY,
     detail,
+    detailY,
     internalLines,
+    internalY,
   };
 }
 export function nodeSize(n: OrganizationNode, p: Project): Size {
@@ -160,7 +198,7 @@ export function communicationLabelSize(
             Math.min(268, Math.max(...lines.map((s) => s.length)) * 7 + 28),
           )
         : 0,
-      height: lines.length ? Math.max(30, lines.length * 18 + 10) : 0,
+      height: lines.length ? Math.max(32, lines.length * 18 + 12) : 0,
     };
   });
   return {
@@ -173,6 +211,23 @@ type Box = {
   height: number;
   positions: Record<string, { x: number; y: number }>;
 };
+export function verticalBranchGap(p: Project, source: string): number {
+  const main = childrenOf(p, source)
+    .filter((r) => r.placement === "main")
+    .map((r) => r.childId);
+  const groups = p.communications.filter(
+    (c) =>
+      !c.additional &&
+      c.sourceId === source &&
+      c.targetIds.some((id) => main.includes(id)),
+  );
+  const hasSeparate = groups.some((c) =>
+    main.some((id) => !c.targetIds.includes(id)),
+  );
+  return hasSeparate
+    ? Math.max(28, communicationLabelSize(p, source, main).width + 24)
+    : 28;
+}
 export function autoLayout(
   p: Project,
   only?: string[],
@@ -182,7 +237,7 @@ export function autoLayout(
     active = new Set<string>(),
     completed = new Set<string>();
   const compact = p.view.compactLayout !== false,
-    gap = compact ? 22 : 58;
+    gap = compact ? 24 : 58;
   function subtree(id: string): Box {
     const n = map.get(id)!,
       size = nodeSize(n, p);
@@ -190,87 +245,100 @@ export function autoLayout(
       throw new Error("Zyklische Unterstellung kann nicht angeordnet werden.");
     active.add(id);
     completed.add(id);
-    const rels = childrenOf(p, id).filter((r) => map.has(r.childId));
+    const relations = childrenOf(p, id).filter((r) => map.has(r.childId));
     const list = (placement: string) =>
-      rels
+      relations
         .filter((r) => r.placement === placement)
         .map((r) => ({ id: r.childId, box: subtree(r.childId) }));
     const main = list("main"),
       left = list("left"),
       right = list("right");
-    const sideGap = (children: typeof left) =>
-      compact
-        ? Math.max(
-            24,
-            communicationLabelSize(
-              p,
-              id,
-              children.map((s) => s.id),
-            ).width + 24,
-          )
-        : 310;
-    const leftGap = sideGap(left),
-      rightGap = sideGap(right);
-    const leftWidth = left.length
-      ? Math.max(...left.map((s) => s.box.width)) + leftGap
-      : 0;
-    const rightWidth = right.length
-      ? Math.max(...right.map((s) => s.box.width)) + rightGap
-      : 0;
-    const horizontal = n.childrenLayout === "horizontal";
-    const childrenWidth = horizontal
-      ? main.reduce((a, s) => a + s.box.width, 0) +
-        Math.max(0, main.length - 1) * gap
-      : Math.max(0, ...main.map((s) => s.box.width)) + (main.length ? 44 : 0);
-    const rowWidth = leftWidth + size.width + rightWidth,
-      width = Math.max(rowWidth, childrenWidth);
-    const rowX = (width - rowWidth) / 2,
-      nodeX = rowX + leftWidth;
-    const sideHeight = (items: typeof left) =>
-      items.reduce((sum, item) => sum + item.box.height, 0) +
-      Math.max(0, items.length - 1) * gap;
-    const rowHeight = Math.max(
-      size.height,
-      sideHeight(left),
-      sideHeight(right),
-    );
-    const positions: Box["positions"] = { [id]: { x: nodeX, y: 0 } };
-    const place = (box: Box, x: number, y: number) => {
-      for (const [k, pos] of Object.entries(box.positions))
-        positions[k] = { x: x + pos.x, y: y + pos.y };
+    const positions: Box["positions"] = {};
+    const put = (box: Box, x: number, y: number) => {
+      for (const [key, pos] of Object.entries(box.positions))
+        positions[key] = { x: x + pos.x, y: y + pos.y };
     };
-    let yy = 0;
-    for (const item of left) {
-      place(item.box, nodeX - leftGap - item.box.width, yy);
-      yy += item.box.height + gap;
+    let rootX = 0;
+    const childOffsets: { item: (typeof main)[number]; x: number }[] = [];
+    if (n.childrenLayout === "horizontal") {
+      let x = 0;
+      for (const item of main) {
+        childOffsets.push({ item, x });
+        x += item.box.width + gap;
+      }
+      if (main.length) {
+        const first = childOffsets[0],
+          last = childOffsets.at(-1)!;
+        const a =
+          first.x +
+          first.item.box.positions[first.item.id].x +
+          nodeSize(map.get(first.item.id)!, p).width / 2;
+        const b =
+          last.x +
+          last.item.box.positions[last.item.id].x +
+          nodeSize(map.get(last.item.id)!, p).width / 2;
+        rootX = (a + b) / 2 - size.width / 2;
+      }
+    } else {
+      const column =
+        Math.max(0, ...main.map((item) => item.box.positions[item.id].x)) +
+        (compact
+          ? verticalBranchGap(p, id)
+          : Math.max(58, verticalBranchGap(p, id)));
+      rootX = -size.width / 2;
+      for (const item of main)
+        childOffsets.push({ item, x: column - item.box.positions[item.id].x });
     }
-    yy = 0;
-    for (const item of right) {
-      place(item.box, nodeX + size.width + rightGap, yy);
-      yy += item.box.height + gap;
+    positions[id] = { x: rootX, y: 0 };
+    let rowBottom = size.height;
+    for (const [items, side] of [
+      [left, "left"],
+      [right, "right"],
+    ] as const) {
+      const clearance = communicationLabelSize(
+        p,
+        id,
+        items.map((s) => s.id),
+      );
+      const sideGap = compact ? Math.max(24, clearance.width + 24) : 310;
+      let nextY = 0;
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i],
+          root = item.box.positions[item.id],
+          childSize = nodeSize(map.get(item.id)!, p);
+        const x =
+          side === "left"
+            ? rootX - sideGap - item.box.width
+            : rootX + size.width + sideGap;
+        const y =
+          i === 0 ? size.height / 2 - root.y - childSize.height / 2 : nextY;
+        put(item.box, x, y);
+        nextY = y + item.box.height + gap;
+        rowBottom = Math.max(rowBottom, y + item.box.height);
+      }
     }
     const clearance = communicationLabelSize(
       p,
       id,
       main.map((s) => s.id),
     );
-    const levelGap = compact ? Math.max(54, clearance.height + 24) : 146;
-    let x = (width - childrenWidth) / 2,
-      y = rowHeight + levelGap,
-      bottom = rowHeight;
-    for (const item of main) {
-      if (horizontal) {
-        place(item.box, x, y);
-        x += item.box.width + gap;
-        bottom = Math.max(bottom, y + item.box.height);
-      } else {
-        place(item.box, (width - item.box.width) / 2 + 22, y);
-        y += item.box.height + (compact ? 20 : 104);
-        bottom = y - (compact ? 20 : 104);
-      }
+    let y = rowBottom + (compact ? Math.max(60, clearance.height + 28) : 146);
+    for (const { item, x } of childOffsets) {
+      put(item.box, x, y);
+      if (n.childrenLayout === "vertical")
+        y += item.box.height + (compact ? 28 : 104);
+    }
+    const rectangles = Object.entries(positions).map(([key, pos]) => ({
+      ...pos,
+      ...nodeSize(map.get(key)!, p),
+    }));
+    const b = bounds(rectangles);
+    for (const pos of Object.values(positions)) {
+      pos.x -= b.x;
+      pos.y -= b.y;
     }
     active.delete(id);
-    return { width, height: bottom, positions };
+    return { width: b.width, height: b.height, positions };
   }
   const roots = p.nodes.filter(
     (n) => !p.hierarchy.some((r) => r.childId === n.id),
@@ -279,8 +347,8 @@ export function autoLayout(
   let offset = 30;
   for (const root of roots) {
     const box = subtree(root.id);
-    for (const [id, point] of Object.entries(box.positions))
-      positions[id] = { x: point.x + offset, y: point.y + 30, fixed: false };
+    for (const [id, pos] of Object.entries(box.positions))
+      positions[id] = { x: pos.x + offset, y: pos.y + 30, fixed: false };
     offset += box.width + (compact ? 44 : 140);
   }
   if (completed.size !== p.nodes.length)

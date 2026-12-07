@@ -46,7 +46,7 @@ describe("Regionale TMO-Rufgruppen", () => {
 });
 
 describe("Kompakte Elemente und taktische Grundauswahl", () => {
-  it("verbreitert ein Element erst für sichtbare Zusatzinformationen und umrandet es vollständig", () => {
+  it("verwendet dieselbe Grundbreite mit und ohne Zusatzinformationen und umrandet das Element vollständig", () => {
     const p = blankProject(),
       n = newNode("Einsatzleitung");
     n.symbolId = defaultSymbol(n.kind);
@@ -62,7 +62,7 @@ describe("Kompakte Elemente und taktische Grundauswahl", () => {
         contact: true,
       },
     ];
-    expect(nodeSize(n, p).width).toBe(294);
+    expect(nodeSize(n, p).width).toBe(compact.width);
     const svg = nodeGraphic(
       n,
       p,

@@ -1,3 +1,17 @@
+# FunkPlan BOS 1.2 – Darstellung und Linienführung
+
+- Einheitliche Grundbreite und Mindesthöhe; Bezeichnungen sind mittig, einzeilig und vollständig. Lange Bezeichnungen verwenden kleinere Schrift bis 12 px, erst danach wächst der Kasten.
+- Kurzbezeichnungen stehen in einem eigenen Bereich mittig unter dem taktischen Zeichen.
+- Zusatzinformationen, OPTA und Mannschaftsstärke erhalten feste Innenabstände. Tabellenrahmen und Außenrahmen liegen auseinander; Werte und lange Feldbezeichnungen bleiben im Kasten.
+- Horizontale Unterelemente verwenden dieselbe Verteilerlinie; Eltern sind an den tatsächlichen Kindknoten ausgerichtet. Vertikale Listen erhalten bündige Kinder rechts einer geraden Stammleitung. Hohe seitliche Teilbäume werden berücksichtigt.
+- Freie Verbindungen wählen kurze orthogonale Wege. Redundante Punkte und Knicke entfallen; Rufgruppenfelder liegen auf freien Linienabschnitten.
+- PDF-Titel und Feldbezeichnungen verwenden eine vom Export unterstützte Fettschrift; die unbeabsichtigte Ersatzschrift entfällt.
+- Bestehende automatische Anordnungen werden einmalig aktualisiert. Manuelle und fixierte Positionen sowie alle Projektinhalte bleiben erhalten.
+
+Prüfungen: 65 Fachtests, 10 Browserabläufe, TypeScript und Produktionsbuild. Zusätzliche Prüfungen decken Titel ohne Umbruch, Feld-/Textgrenzen im Browser, Bildschirmausgabe, A4-PDF, verschachtelte vertikale/horizontale Listen, hohe seitliche Informationskästen und die Übernahme älterer Positionen ab.
+
+---
+
 # FunkPlan BOS 1.1 – Änderungen und Prüfstand
 
 - Regionale TMO-Basisgruppen aller 54 NRW-Gebiete, städtische Poolgrundkontingente und Duisburg bis DU_26. Stadt-/Funktionsnamen und ELW-/WLF-Abkürzungen sind durchsuchbar.

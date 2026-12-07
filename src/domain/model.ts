@@ -144,9 +144,11 @@ export const metadataSchema = z.object({
   modified: text,
   logo: text,
 });
+export const LAYOUT_REVISION = 2;
 export const projectSchema = z.object({
   format: z.literal("FunkPlanBOS"),
   version: z.literal(1),
+  layoutRevision: z.number().int().min(0).default(0),
   id: identifier,
   metadata: metadataSchema,
   nodes: z.array(nodeSchema).max(5000),
@@ -254,6 +256,7 @@ export function blankProject(settings = defaultSettings): Project {
   return {
     format: "FunkPlanBOS",
     version: 1,
+    layoutRevision: LAYOUT_REVISION,
     id: uid(),
     metadata: {
       title: "Neue Einsatzplanung",

@@ -30,6 +30,12 @@ npm run test:e2e
 
 `npm run review` erzeugt mit lokal installiertem Chrome eine Beispieldatei, ein A1-PDF und Bildschirmvorschauen unter `review/`. Dieses Verzeichnis wird nicht in Git übernommen.
 
+## Neu in Version 1.2
+
+Einheitliche Grundbreite und Mindesthöhe der Elemente, mittige einzeilige Bezeichnungen und Kurzbezeichnungen direkt unter dem Symbol. Informationsfelder liegen mit festem Innenabstand vollständig im Außenrahmen. Lange Bezeichnungen bleiben vollständig erhalten; zunächst wird ihre Schrift bis auf 12 px angepasst, erst bei noch längeren Bezeichnungen wächst die Breite.
+
+Horizontale Ebenen verwenden gemeinsame Verteilerlinien. Vertikal angeordnete Kinder stehen in einer Spalte rechts einer durchgehenden Stammleitung. Verschachtelte seitliche Elemente werden umgangen; freie Verbindungen erhalten kurze orthogonale Wege. Vorhandene automatische Anordnungen werden beim Laden aktualisiert. Für selbst verschobene Elemente kann **Automatisch anordnen** genutzt werden; fixierte Positionen bleiben dabei erhalten.
+
 ## Neu in Version 1.1
 
 Regionale TMO-Basisgruppen für alle 54 NRW-Gebiete, städtische Grundkontingente und Duisburg bis `DU_26`; sichtbares Speichern eigener Rufgruppen und zurückgesetzte Filter; kompakte vollständig umrandete Elemente; OPTA, Ansprechpartner, Telefon und berechnete Mannschaftsstärke; Druckkopf mit sämtlichen Planangaben oben; portable Vorgabendateien; neutrale seitliche Elemente und ein eigener taktischer Zeichengenerator.

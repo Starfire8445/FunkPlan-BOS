@@ -10,13 +10,19 @@ import {
   nodeSize,
   nodeMetrics,
   talkText,
-  titleOf,
-  visibleRows,
   wrapText,
   type Rect,
 } from "../domain/layout";
+import { childrenOf, descendants } from "../domain/model";
 import { organizations } from "../domain/symbol-builder";
 import { escapeXml as esc } from "../lib/sanitize";
+import {
+  crossesRect,
+  labelPosition,
+  orthogonalRoute,
+  rectIntersects,
+  simplifyPath,
+} from "./routing";
 
 export type Point = { x: number; y: number };
 export type SceneNode = Rect & { id: string; svg: string };
@@ -76,12 +82,12 @@ export function nodeGraphic(
   symbols: Map<string, SymbolDefinition>,
 ): string {
   const m = nodeMetrics(n, p),
-    { width, height, titleHeight: titleH, side } = m;
+    { width, height, titleHeight: titleH } = m;
   let svg = `<rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" fill="white" stroke="#344050" stroke-width="0.9"/>`;
-  svg += `<rect x="0.5" y="0.5" width="${width - 1}" height="${titleH - 1}" fill="#f1f3f5" stroke="#344050" stroke-width="0.9"/>`;
-  svg += svgText(m.title, 10, 23, 16, "600", "start", 19);
+  svg += `<rect x="1" y="1" width="${width - 2}" height="${titleH - 1}" fill="#f1f3f5" stroke="none"/><path d="M0.5 ${titleH}H${width - 0.5}" stroke="#344050" stroke-width="0.9"/>`;
+  svg += `<g data-node-title="true">${svgText(m.title, width / 2, 23, m.titleFontSize, "bold", "middle", 19)}</g>`;
   const symbol = symbols.get(n.symbolId),
-    symbolX = side ? 6 : (width - 82) / 2;
+    symbolX = m.symbolX;
   if (symbol) {
     const org = n.organization.toLowerCase();
     const color =
@@ -99,33 +105,33 @@ export function nodeGraphic(
     )
       ? symbol.svg.replace(/fill="#fa1919"/g, `fill="${color}"`)
       : symbol.svg;
-    svg += nestedSymbol(graphic, symbolX, titleH + 3, 82, 78, n.id + "-");
+    svg += nestedSymbol(graphic, symbolX, m.symbolY, 82, 78, n.id + "-");
   } else
     svg +=
-      `<rect x="${symbolX + 9}" y="${titleH + 12}" width="64" height="50" fill="none" stroke="#7c8795" stroke-dasharray="3 3"/>` +
+      `<rect x="${symbolX + 9}" y="${m.symbolY + 8}" width="64" height="50" fill="none" stroke="#7c8795" stroke-dasharray="3 3"/>` +
       svgText(
         ["Zeichen", "fehlt"],
         symbolX + 41,
-        titleH + 32,
+        m.symbolY + 28,
         12,
         "normal",
         "middle",
         15,
       );
-  let y = titleH + (side ? 0 : 82),
-    x = side ? 98 : 0,
-    tw = side ? width - 98 : width;
+  if (m.caption.length)
+    svg += `<g data-symbol-caption="true">${svgText(m.caption, symbolX + 41, m.captionY, 12, "normal", "middle", 16)}</g>`;
+  let y = m.tableY,
+    x = m.tableX,
+    tw = m.tableWidth;
+  if (m.table.length)
+    svg += `<rect data-information-table="true" x="${x}" y="${y}" width="${tw}" height="${m.tableHeight}" fill="white" stroke="#637080" stroke-width="0.65"/>`;
   for (const row of m.table) {
-    const rh =
-      (row.stacked
-        ? row.labels.length + row.values.length
-        : Math.max(row.labels.length, row.values.length)) *
-        16 +
-      8;
-    const valueX = x + (row.stacked ? 5 : 90),
-      valueY = y + 17 + (row.stacked ? row.labels.length * 16 : 0);
-    svg += `<rect x="${x}" y="${y}" width="${tw}" height="${rh}" fill="white" stroke="#637080" stroke-width="0.65"/>`;
-    svg += svgText(row.labels, x + 5, y + 17, 12, "600", "start", 16);
+    const rh = row.rowHeight;
+    const valueX = x + row.valueOffsetX,
+      valueY = y + row.valueOffsetY;
+    if (y > m.tableY)
+      svg += `<path d="M${x} ${y}H${x + tw}" stroke="#637080" stroke-width="0.65"/>`;
+    svg += svgText(row.labels, x + 5, y + 17, 12, "bold", "start", 16);
     svg += svgText(row.values, valueX, valueY, 12, "normal", "start", 16);
     if (row.underlineTotal) {
       const last = row.values.at(-1) || "",
@@ -144,14 +150,20 @@ export function nodeGraphic(
     }
     y += rh;
   }
-  y = titleH + m.bodyHeight;
   if (m.detail.length) {
-    svg += svgText(m.detail, 8, y + 16, 13, "normal", "start", 16);
-    y += m.detail.length * 16 + 5;
+    svg += svgText(m.detail, width / 2, m.detailY, 13, "normal", "middle", 16);
   }
   if (m.internalLines.length) {
-    svg += svgText(["Intern:"], 8, y + 14, 11, "600");
-    svg += svgText(m.internalLines, 8, y + 30, 12, "normal", "start", 16);
+    svg += svgText(["Intern:"], 8, m.internalY - 4, 11, "bold");
+    svg += svgText(
+      m.internalLines,
+      8,
+      m.internalY + 12,
+      12,
+      "normal",
+      "start",
+      16,
+    );
   }
   return svg;
 }
@@ -162,7 +174,7 @@ export function groupRoute(
   c: CommunicationGroup,
   rects: Map<string, Rect>,
   p: Project,
-  lane = 0,
+  labelObstacles: Rect[] = [],
 ): SceneRoute {
   const a = rects.get(c.sourceId)!;
   const targets = c.targetIds.map((id) => rects.get(id)!).filter(Boolean);
@@ -174,105 +186,159 @@ export function groupRoute(
     additional: c.additional,
     communication: true,
   };
-  let labelX = cx(a),
-    labelY = a.y + a.height + 60;
+  const allRects = [...rects.values()];
+  const labelRects = [...allRects, ...labelObstacles];
+  const lines =
+    p.view.showTalkgroups && p.view.mode === "radio"
+      ? c.talkgroups.flatMap((t) => wrapText(talkText(t, p), 31))
+      : [];
+  const labelSize = lines.length
+    ? {
+        width: Math.max(
+          84,
+          Math.min(268, Math.max(...lines.map((l) => l.length)) * 7 + 28),
+        ),
+        height: Math.max(32, lines.length * 18 + 12),
+      }
+    : undefined;
+  let preferred: Point | undefined;
   const parent = p.nodes.find((n) => n.id === c.sourceId)!;
-  const allBelow = targets.every((b) => b.y >= a.y + a.height + 12);
-  if (c.additional) {
-    const outer =
-      Math.max(...[...rects.values()].map((r) => r.x + r.width)) +
-      100 +
-      lane * 32;
-    const anchor = { x: a.x + a.width, y: cy(a) };
-    route.paths.push([anchor, { x: outer, y: anchor.y }]);
-    for (const b of targets)
-      route.paths.push([
-        { x: outer, y: anchor.y },
-        { x: outer, y: cy(b) },
-        { x: b.x + b.width, y: cy(b) },
-      ]);
-    labelX = outer;
-    labelY = (anchor.y + cy(targets[0])) / 2;
-  } else if (allBelow && parent.childrenLayout === "vertical") {
-    const spine =
-      Math.min(...targets.map((t) => t.x)) -
-      (p.view.compactLayout !== false ? 18 : 40);
-    const y =
-      a.y +
-      a.height +
-      (p.view.compactLayout !== false
-        ? Math.min(
-            42,
-            (Math.min(...targets.map((t) => t.y)) - a.y - a.height) / 2,
-          )
-        : 58);
-    route.paths.push([
-      { x: cx(a), y: a.y + a.height },
-      { x: cx(a), y },
-      { x: spine, y },
-      { x: spine, y: Math.max(...targets.map(cy)) },
-    ]);
-    for (const b of targets)
-      route.paths.push([
+  const mainIds = childrenOf(p, c.sourceId)
+    .filter((r) => r.placement === "main")
+    .map((r) => r.childId);
+  const main = mainIds.map((id) => rects.get(id)!).filter(Boolean);
+  const allMain =
+    targets.length > 0 && c.targetIds.every((id) => mainIds.includes(id));
+  const below =
+    targets.every((b) => b.y >= a.y + a.height + 12) &&
+    main.every((b) => b.y >= a.y + a.height + 12);
+  const source = { x: cx(a), y: a.y + a.height };
+  const subtreeTop = (ids: string[]) =>
+    Math.min(
+      ...ids
+        .flatMap((id) => descendants(p, id))
+        .map((id) => rects.get(id)?.y ?? Infinity),
+    );
+  const clear = (path: Point[], except: Rect[]) =>
+    !path.some(
+      (pt, i) =>
+        i > 0 &&
+        allRects.some(
+          (r) => !except.includes(r) && crossesRect(path[i - 1], pt, r, 2),
+        ),
+    );
+  if (
+    !c.additional &&
+    allMain &&
+    below &&
+    parent.childrenLayout === "vertical" &&
+    targets.every((b) => b.x > cx(a) + 4)
+  ) {
+    // Die ganze Geschwisterreihe verwendet dieselbe senkrechte Stammleitung.
+    const spine = cx(a);
+    const junctions: number[] = [];
+    for (const b of targets) {
+      let branch = [
         { x: spine, y: cy(b) },
         { x: b.x, y: cy(b) },
+      ];
+      if (!clear(branch, [b])) {
+        const id = c.targetIds[targets.indexOf(b)];
+        const top = subtreeTop([id]) - 16;
+        branch = [
+          { x: spine, y: top },
+          { x: cx(b), y: top },
+          { x: cx(b), y: b.y },
+        ];
+        if (!clear(branch, [b])) {
+          route.paths.push(orthogonalRoute(a, b, labelRects, labelSize));
+          continue;
+        }
+      }
+      junctions.push(branch[0].y);
+      route.paths.push(branch);
+    }
+    const shared = mainIds.every((id) => c.targetIds.includes(id));
+    preferred = shared
+      ? { x: spine, y: (source.y + subtreeTop(mainIds)) / 2 }
+      : labelSize
+        ? labelPosition(route.paths, labelSize, labelRects)
+        : undefined;
+    if (junctions.length)
+      route.paths.unshift([source, { x: spine, y: Math.max(...junctions) }]);
+  } else if (!c.additional && allMain && below) {
+    const firstY = subtreeTop(mainIds);
+    const busY = (source.y + firstY) / 2;
+    if (targets.length === 1) {
+      const b = targets[0];
+      route.paths.push([
+        source,
+        { x: source.x, y: busY },
+        { x: cx(b), y: busY },
+        { x: cx(b), y: b.y },
       ]);
-    labelX = cx(a);
-    labelY = y;
-  } else if (allBelow) {
-    const firstY = Math.min(...targets.map((b) => b.y));
-    const busY =
-      firstY -
-      (p.view.compactLayout !== false
-        ? Math.min(42, Math.max(27, (firstY - a.y - a.height) / 2))
-        : 64) -
-      lane * 8;
-    route.paths.push([
-      { x: cx(a), y: a.y + a.height },
-      { x: cx(a), y: busY },
-    ]);
-    const xs = [cx(a), ...targets.map(cx)];
-    if (targets.length > 1 || cx(a) !== cx(targets[0]))
+    } else {
+      route.paths.push([source, { x: source.x, y: busY }]);
+      const xs = [source.x, ...targets.map(cx)];
       route.paths.push([
         { x: Math.min(...xs), y: busY },
         { x: Math.max(...xs), y: busY },
       ]);
-    for (const b of targets)
-      route.paths.push([
-        { x: cx(b), y: busY },
-        { x: cx(b), y: b.y },
-      ]);
-    labelX = targets.length > 1 ? cx(a) : cx(targets[0]);
-    labelY = busY;
-  } else {
-    for (const b of targets) {
-      const right = cx(b) > cx(a);
-      const sx = right ? a.x + a.width : a.x,
-        tx = right ? b.x : b.x + b.width;
-      const mid = (sx + tx) / 2;
-      route.paths.push([
-        { x: sx, y: cy(a) },
-        { x: mid, y: cy(a) },
-        { x: mid, y: cy(b) },
-        { x: tx, y: cy(b) },
-      ]);
-      labelX = mid;
-      labelY = cy(a);
+      for (const b of targets)
+        route.paths.push([
+          { x: cx(b), y: busY },
+          { x: cx(b), y: b.y },
+        ]);
     }
-  }
-  if (p.view.showTalkgroups && p.view.mode === "radio" && c.talkgroups.length) {
-    const lines = c.talkgroups.flatMap((t) => wrapText(talkText(t, p), 31));
-    const width = Math.max(
-      84,
-      Math.min(268, Math.max(...lines.map((l) => l.length)) * 7 + 28),
-    );
-    route.label = {
-      x: labelX,
-      y: labelY,
-      width,
-      height: Math.max(32, lines.length * 18 + 12),
-      lines,
+    preferred = {
+      x: targets.length === 1 ? cx(targets[0]) : source.x,
+      y: busY,
     };
+  } else {
+    for (const b of targets)
+      route.paths.push(orthogonalRoute(a, b, labelRects, labelSize));
+  }
+  route.paths = route.paths.map(simplifyPath).filter((path) => path.length > 1);
+  if (labelSize) {
+    const fits = (pt: Point) =>
+      route.paths.some((path) =>
+        path.some(
+          (b, i) =>
+            i > 0 &&
+            ((path[i - 1].x === b.x &&
+              pt.x === b.x &&
+              pt.y >= Math.min(path[i - 1].y, b.y) &&
+              pt.y <= Math.max(path[i - 1].y, b.y)) ||
+              (path[i - 1].y === b.y &&
+                pt.y === b.y &&
+                pt.x >= Math.min(path[i - 1].x, b.x) &&
+                pt.x <= Math.max(path[i - 1].x, b.x))),
+        ),
+      ) &&
+      !labelRects.some((r) =>
+        rectIntersects(
+          {
+            x: pt.x - labelSize.width / 2 - 3,
+            y: pt.y - labelSize.height / 2 - 3,
+            width: labelSize.width + 6,
+            height: labelSize.height + 6,
+          },
+          r,
+        ),
+      );
+    const position =
+      preferred && fits(preferred)
+        ? preferred
+        : labelPosition(route.paths, labelSize, labelRects);
+    if (position) route.label = { ...position, ...labelSize, lines };
+    else {
+      // Auch bei von Hand verschobenen Elementen bleibt das Rufgruppenfeld lesbar.
+      route.paths = targets.map((b) =>
+        orthogonalRoute(a, b, labelRects, labelSize),
+      );
+      const free = labelPosition(route.paths, labelSize, labelRects);
+      if (free) route.label = { ...free, ...labelSize, lines };
+    }
   }
   return route;
 }
@@ -289,9 +355,21 @@ export function buildScene(p: Project, symbols: SymbolDefinition[]): Scene {
   const visibleComms = p.communications.filter(
     (c) => !c.additional || (p.view.showAdditional && p.view.mode === "radio"),
   );
-  const routes = visibleComms.map((c, i) =>
-    groupRoute(c, rects, p, c.additional ? i % 4 : 0),
-  );
+  const routes: SceneRoute[] = [];
+  const labels: Rect[] = [];
+  for (const c of visibleComms) {
+    const route = groupRoute(c, rects, p, labels);
+    routes.push(route);
+    if (route.label) {
+      const l = route.label;
+      labels.push({
+        x: l.x - l.width / 2 - 4,
+        y: l.y - l.height / 2 - 4,
+        width: l.width + 8,
+        height: l.height + 8,
+      });
+    }
+  }
   for (const r of p.hierarchy) {
     if (
       visibleComms.some(
