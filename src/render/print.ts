@@ -1,3 +1,4 @@
+import { textWidth } from "../domain/text";
 import type { Project } from "../domain/model";
 import { wrapText, type Rect } from "../domain/layout";
 import { escapeXml as esc } from "../lib/sanitize";
@@ -32,7 +33,6 @@ function header(p: Project, width: number) {
     p.metadata.title,
     Math.max(14, Math.floor((metaX - hx - 8) / 2.45)),
   );
-  const locationY = 24 + titles.length * 5.5;
   const fields = [
     ["Version", p.metadata.revision || "—"],
     ["Bearbeitung", p.metadata.author || "—"],
@@ -52,17 +52,29 @@ function header(p: Project, width: number) {
       y += Math.max(3.7, lines.length * 3.3 + 0.4);
       return row;
     });
+  const valueWidth =
+    Math.max(
+      14,
+      ...rows.flatMap((r) => r.lines.map((line) => textWidth(line, 2.7))),
+    ) + 1;
+  const textHeight =
+    (p.metadata.location ? 17.92 : 10.8) + Math.max(0, titles.length - 1) * 5.5;
+  const contentHeight = Math.max(y - 13, textHeight, p.metadata.logo ? 17 : 0);
+  const centerY = 10 + contentHeight / 2;
+  const serviceY = centerY - textHeight / 2 + 2.8;
+  const titleY = serviceY + 7;
   return {
     hx,
     metaX,
+    metaRight: width - 12,
+    metaLabelX: Math.max(metaX + 12, width - 12 - valueWidth - 5),
     titles,
-    locationY,
     rows,
-    bottom: Math.max(
-      p.metadata.location ? locationY + 2 : 22 + titles.length * 5.5,
-      y + 1,
-      p.metadata.logo ? 30 : 0,
-    ),
+    serviceY,
+    titleY,
+    locationY: titleY + Math.max(0, titles.length - 1) * 5.5 + 7.5,
+    logoY: centerY - 8.5,
+    bottom: 10 + contentHeight + 3,
   };
 }
 
@@ -108,8 +120,15 @@ export function sheetMetrics(p: Project, scene: Scene) {
     recommended,
   };
 }
-const tx = (x: number, y: number, s: string, size = 3.2, bold = false) =>
-  `<text x="${x}" y="${y}" font-size="${size}"${bold ? ' font-weight="bold"' : ""}>${esc(s)}</text>`;
+const tx = (
+  x: number,
+  y: number,
+  s: string,
+  size = 3.2,
+  bold = false,
+  anchor = "start",
+) =>
+  `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}"${bold ? ' font-weight="bold"' : ""}>${esc(s)}</text>`;
 export function renderPrint(p: Project, scene: Scene): PrintResult {
   const m = sheetMetrics(p, scene),
     { width: w, height: h, area, scale } = m,
@@ -118,25 +137,28 @@ export function renderPrint(p: Project, scene: Scene): PrintResult {
   if (p.print.frame)
     content += `<rect x="8" y="8" width="${w - 16}" height="${h - 16}" fill="none" stroke="#111" stroke-width="0.35"/>`;
   if (p.metadata.logo)
-    content += `<image href="${esc(p.metadata.logo)}" x="12" y="11" width="19" height="17" preserveAspectRatio="xMidYMid meet"/>`;
+    content += `<image data-header-logo="true" href="${esc(p.metadata.logo)}" x="12" y="${hh.logoY}" width="19" height="17" preserveAspectRatio="xMinYMid meet"/>`;
+  content += '<g data-header-text="true">';
   content += tx(
     hh.hx,
-    15,
+    hh.serviceY,
     p.metadata.service || "Einheit / Dienststelle",
     3.5,
     true,
   );
   hh.titles.forEach((s, i) => {
-    content += tx(hh.hx, 22 + i * 5.5, s, 5, true);
+    content += tx(hh.hx, hh.titleY + i * 5.5, s, 5, true);
   });
   if (p.metadata.location)
     content += tx(hh.hx, hh.locationY, p.metadata.location, 3.1);
+  content += '</g><g data-header-metadata="true">';
   for (const row of hh.rows) {
-    content += tx(hh.metaX, row.y, row.label, 2.4);
+    content += tx(hh.metaLabelX, row.y, row.label, 2.4, false, "end");
     row.lines.forEach((line, i) => {
-      content += tx(hh.metaX + 24, row.y + i * 3.3, line, 2.7);
+      content += tx(hh.metaRight, row.y + i * 3.3, line, 2.7, false, "end");
     });
   }
+  content += "</g>";
   content += `<path d="M8 ${hh.bottom + 1}H${w - 8}" stroke="#111" stroke-width="0.35"/>`;
   const sx =
     area.x +

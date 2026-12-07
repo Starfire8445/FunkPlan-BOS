@@ -16,7 +16,14 @@ import {
   Layers,
   FilePlus2,
 } from "lucide-react";
-import { baseCatalog, mergeCatalog, filterCatalog } from "../domain/catalog";
+import {
+  baseCatalog,
+  mergeCatalog,
+  filterCatalog,
+  distinctCatalog,
+  matchingCatalogIds,
+  talkgroupKey,
+} from "../domain/catalog";
 import {
   childrenOf,
   kinds,
@@ -51,7 +58,7 @@ export function Library({
   tab,
   onTab,
   symbols,
-  catalog,
+  catalog: rawCatalog,
 }: {
   tab: LibraryTab;
   onTab: (t: LibraryTab) => void;
@@ -75,6 +82,14 @@ export function Library({
   const [builderOpen, setBuilderOpen] = useState(false),
     [ownOnly, setOwnOnly] = useState(false),
     [recentTalkId, setRecentTalkId] = useState("");
+  const catalog = ownOnly
+    ? rawCatalog.filter((t) => t.own)
+    : distinctCatalog(rawCatalog);
+  const favoriteIds = new Set(preferences.favorites);
+  const favoriteKeys = new Set(
+    rawCatalog.filter((t) => favoriteIds.has(t.id)).map(talkgroupKey),
+  );
+  const isFavorite = (t: CatalogEntry) => favoriteKeys.has(talkgroupKey(t));
   const resetFilters = () => {
     setQuery("");
     setCategory("");
@@ -142,15 +157,12 @@ export function Library({
     category,
   })
     .filter(
-      (t) =>
-        (tab !== "favorites" || preferences.favorites.includes(t.id)) &&
-        (!ownOnly || t.own),
+      (t) => (tab !== "favorites" || isFavorite(t)) && (!ownOnly || t.own),
     )
     .sort(
       (a, b) =>
         Number(b.id === recentTalkId) - Number(a.id === recentTalkId) ||
-        Number(preferences.favorites.includes(b.id)) -
-          Number(preferences.favorites.includes(a.id)) ||
+        Number(isFavorite(b)) - Number(isFavorite(a)) ||
         a.name.localeCompare(b.name, "de", { numeric: true }),
     );
   function tree(id: string, depth: number): React.ReactNode {
@@ -519,26 +531,23 @@ export function Library({
                 <button
                   className="favorite"
                   title={
-                    preferences.favorites.includes(t.id)
+                    isFavorite(t)
                       ? "Favorit entfernen"
                       : "Als Favorit markieren"
                   }
                   aria-label={`${t.name} als Favorit umschalten`}
                   onClick={() =>
                     useStore.getState().preferencesEdit((p) => {
-                      p.favorites = p.favorites.includes(t.id)
-                        ? p.favorites.filter((id) => id !== t.id)
+                      const ids = matchingCatalogIds(rawCatalog, t);
+                      p.favorites = ids.some((id) => p.favorites.includes(id))
+                        ? p.favorites.filter((id) => !ids.includes(id))
                         : [...p.favorites, t.id];
                     })
                   }
                 >
                   <Star
                     size={16}
-                    fill={
-                      preferences.favorites.includes(t.id)
-                        ? "currentColor"
-                        : "none"
-                    }
+                    fill={isFavorite(t) ? "currentColor" : "none"}
                   />
                 </button>
                 <button
@@ -727,7 +736,7 @@ export function Library({
               {selectedNode ? "Unterelement hinzufügen" : "Element hinzufügen"}
             </Button>
           </>
-        ) : tab === "symbols" || tab === "own" ? (
+        ) : tab === "own" ? (
           <Button
             icon={Upload}
             className="full"
@@ -934,6 +943,26 @@ export function Library({
                 className="primary"
                 disabled={!editTalk.name.trim()}
                 onClick={() => {
+                  const original = preferences.entries.find(
+                    (t) => t.id === editTalk.id,
+                  );
+                  const duplicate = rawCatalog.find(
+                    (t) =>
+                      t.id !== editTalk.id &&
+                      talkgroupKey(t) === talkgroupKey(editTalk),
+                  );
+                  if (
+                    duplicate &&
+                    (!original ||
+                      talkgroupKey(original) !== talkgroupKey(editTalk))
+                  ) {
+                    useStore
+                      .getState()
+                      .notify(
+                        `Diese Rufgruppe ist bereits als „${duplicate.name}“ im Katalog vorhanden.`,
+                      );
+                    return;
+                  }
                   useStore.getState().preferencesEdit((p) => {
                     p.entries = mergeCatalog(p.entries, [
                       { ...editTalk, own: true },

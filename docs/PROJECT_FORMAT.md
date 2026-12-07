@@ -45,3 +45,7 @@ Vorgaben verwenden ein separates Format: `{ "format": "FunkPlanBOS-Settings", "v
 Darstellungsstand `layoutRevision: 3` führt die bisher getrennten Angaben `shortName` und `callsign` in `shortName` zusammen. Unterschiedliche vorhandene Werte werden mit „ · “ verbunden, gleiche Werte nicht dupliziert. `callsign` bleibt als leeres Kompatibilitätsfeld erhalten. Die gemeinsame Kennung erscheint unter dem Symbol. Bestehende Organisationen bleiben erhalten, neue Elemente beginnen mit leerer Organisation. Automatische Positionen werden einmalig erneuert; manuelle/fixierte Positionen bleiben erhalten.
 
 Katalogeinträge unterstützen zusätzlich optionale Arrays `organizations` und `regions` zur Zuordnung gemeinsam genutzter Rufgruppen und Leitstellen. Bestehende Einträge mit einzelnen Organisations-/Regionswerten bleiben lesbar.
+
+## Darstellungsstand 4 (Anwendungsversion 1.4)
+
+Das Dateiformat bleibt Version 1. Rufgruppen werden je Kommunikationsgruppe als nebeneinander liegende Sechsecke an einem gemeinsamen Verzweigungspunkt gerendert. Das verschiebbare Feld bleibt ein gemeinsamer Wegpunkt. Interne Rufgruppen nutzen die vorhandene Informationstabelle. Automatische Positionen werden auf die neuen Feldbreiten und Abstände abgestimmt; manuelle/fixierte Positionen bleiben erhalten. Änderungen an Rufgruppenbezeichnungen, eigenen Einträgen oder Favoriten sind für die Darstellung nicht erforderlich.

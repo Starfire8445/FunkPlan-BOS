@@ -1,0 +1,189 @@
+import { describe, it, expect } from "vitest";
+import { blankProject, newNode, uid } from "./model";
+import { autoLayout, nodeMetrics, visibleRows } from "./layout";
+import { buildScene, labelGraphic, nodeGraphic } from "../render/scene";
+import { renderPrint } from "../render/print";
+import { baseCatalog, distinctCatalog, matchingCatalogIds } from "./catalog";
+import { radioColors, radioPalette } from "./radio-display";
+import { rectIntersects } from "../render/routing";
+
+function branched(vertical = false) {
+  const p = blankProject(),
+    root = newNode("Einsatzleitung");
+  root.childrenLayout = vertical ? "vertical" : "horizontal";
+  p.nodes.push(root);
+  for (let i = 0; i < 3; i++) {
+    const n = newNode();
+    p.nodes.push(n);
+    p.hierarchy.push({
+      id: uid(),
+      parentId: root.id,
+      childId: n.id,
+      placement: "main",
+      order: i,
+    });
+  }
+  p.communications = [
+    {
+      id: uid(),
+      sourceId: root.id,
+      targetIds: p.nodes.slice(1).map((n) => n.id),
+      talkgroups: [
+        { mode: "TMO", name: "DU_Fw" },
+        { mode: "DMO", name: "307_F*" },
+      ],
+      additional: false,
+      label: "",
+    },
+  ];
+  p.positions = autoLayout(p);
+  return p;
+}
+describe("Gemeinsame Rufgruppen an der Verzweigung", () => {
+  for (const vertical of [false, true])
+    it(`bleibt eine Verbindung mit zwei nebeneinander liegenden Sechsecken (${vertical ? "vertikal" : "horizontal"})`, () => {
+      const p = branched(vertical),
+        s = buildScene(p, []),
+        r = s.routes[0],
+        root = s.nodes[0],
+        first = s.nodes[1],
+        l = r.label!;
+      expect(s.routes).toHaveLength(1);
+      expect(r.targets).toHaveLength(3);
+      expect(l.chips).toHaveLength(2);
+      expect(l.x).toBe(root.x + root.width / 2);
+      expect(l.y).toBe(
+        vertical
+          ? first.y + first.height / 2
+          : (root.y + root.height + first.y) / 2,
+      );
+      const doc = new DOMParser().parseFromString(
+          `<svg>${labelGraphic(l)}</svg>`,
+          "image/svg+xml",
+        ),
+        chips = [...doc.querySelectorAll("[data-radio-chip]")];
+      expect(chips).toHaveLength(2);
+      const texts = chips.map((c) => c.querySelector("text")!);
+      expect(texts[0].getAttribute("y")).toBe(texts[1].getAttribute("y"));
+      expect(Number(texts[0].getAttribute("x"))).toBeLessThan(
+        Number(texts[1].getAttribute("x")),
+      );
+      expect(texts.map((t) => t.textContent)).toEqual(["DU_Fw", "307_F*"]);
+      expect(doc.querySelector("[data-radio-bridge]")).not.toBeNull();
+      for (const n of s.nodes)
+        expect(
+          rectIntersects(
+            {
+              x: l.x - l.width / 2,
+              y: l.y - l.height / 2,
+              width: l.width,
+              height: l.height,
+            },
+            n,
+          ),
+        ).toBe(false);
+    });
+  it("übernimmt die Farbfolgen der Taschenkarte und lässt unbekannte Einträge neutral", () => {
+    expect(radioColors({ name: "DU_Fw", mode: "TMO" })).toEqual([
+      radioPalette.fire,
+      radioPalette.rescue,
+      radioPalette.civil,
+      radioPalette.thw,
+    ]);
+    expect(radioColors({ name: "NRW_RTZ_9701", mode: "TMO" })).toEqual([
+      radioPalette.fire,
+      radioPalette.rescue,
+      radioPalette.civil,
+      radioPalette.police,
+      radioPalette.municipal,
+    ]);
+    expect(radioColors({ name: "307_F*", mode: "DMO" })).toEqual([
+      radioPalette.fire,
+    ]);
+    expect(
+      radioColors({ name: "Eigene freie Rufgruppe", mode: "TMO" }),
+    ).toEqual([radioPalette.rescue]);
+  });
+});
+describe("Optionale Angaben und Druckkopf", () => {
+  it("blendet eine leere Organisation auch bei aktivierten Ausfüllfeldern aus", () => {
+    const p = blankProject(),
+      n = newNode();
+    n.organization = "  ";
+    n.keepEmptyFields = true;
+    expect(visibleRows(n, p).some((r) => r.label === "Organisation")).toBe(
+      false,
+    );
+  });
+  it("zeichnet interne Rufgruppen nur in der seitlichen Informationstabelle", () => {
+    const p = blankProject(),
+      n = newNode();
+    n.internalTalkgroups = [
+      { mode: "DMO", name: "307_F*" },
+      { mode: "DMO", name: "403_K*" },
+    ];
+    const m = nodeMetrics(n, p),
+      svg = nodeGraphic(n, p, new Map());
+    expect(m.side).toBe(true);
+    expect(m.table.find((r) => r.label === "Intern")?.values).toEqual([
+      "307_F*",
+      "403_K*",
+    ]);
+    expect(svg).not.toContain(">Intern:<");
+    expect(m.tableX).toBeGreaterThan(m.symbolX + 82);
+    p.view.showTalkgroups = false;
+    expect(visibleRows(n, p).some((r) => r.label === "Intern")).toBe(false);
+  });
+  it("setzt Beschriftung und Werte des Metadatenblocks rechtsbündig und zentriert das linke Kopfteil am Logo", () => {
+    const p = blankProject();
+    p.metadata.logo = "data:image/png;base64,AA==";
+    p.metadata.author = "Musterfrau";
+    const out = renderPrint(p, buildScene(p, [])),
+      doc = new DOMParser().parseFromString(out.svg, "image/svg+xml");
+    for (const t of doc.querySelectorAll("[data-header-metadata] text"))
+      expect(t.getAttribute("text-anchor")).toBe("end");
+    const author = [...doc.querySelectorAll("text")].find(
+      (t) => t.textContent === "Musterfrau",
+    )!;
+    expect(Number(author.getAttribute("x"))).toBe(out.width - 12);
+    expect(
+      doc
+        .querySelector("[data-header-logo]")
+        ?.getAttribute("preserveAspectRatio"),
+    ).toBe("xMinYMid meet");
+  });
+  it("legt den Gruppenrand knapp unter die benachbarte Querleitung", () => {
+    const p = branched(),
+      ids = p.nodes.slice(1).map((n) => n.id);
+    p.areas = [
+      { id: uid(), name: "Abschnitte", color: "#3974a8", nodeIds: ids },
+    ];
+    const s = buildScene(p, []),
+      bus = s.routes[0].label!.y;
+    expect(s.areas[0].y - bus).toBeCloseTo(3);
+  });
+});
+describe("Ergänzte Objektfunkgruppen und lokale Dubletten", () => {
+  it("führt die Objektfunkgruppen ohne Stern mit den richtigen Kurzwahlen", () => {
+    for (const n of [382, 383, 385, 386])
+      expect(
+        baseCatalog.entries.find(
+          (e) => e.quickDial === String(n) && e.mode === "DMO",
+        )?.name,
+      ).toBe(`${n}_OV_${n - 380}`);
+  });
+  it("bevorzugt den Standardnamen, erhält eigene Einträge und deren Favoriten-IDs", () => {
+    const standard = baseCatalog.entries.find((e) => e.name === "DU_Fw")!,
+      own = { ...standard, id: "own-du-fw", name: "DU_FW", own: true };
+    const before = JSON.stringify(own),
+      entries = [own, standard],
+      display = distinctCatalog(entries);
+    expect(display).toHaveLength(1);
+    expect(display[0].id).toBe(standard.id);
+    expect(matchingCatalogIds(entries, display[0])).toEqual([
+      "own-du-fw",
+      standard.id,
+    ]);
+    expect(JSON.stringify(own)).toBe(before);
+  });
+});

@@ -1,3 +1,4 @@
+import { radioLabelMetrics } from "./radio-display";
 import { textWidth, wrapToWidth } from "./text";
 import {
   childrenOf,
@@ -48,7 +49,7 @@ export type InfoRow = {
 export function visibleRows(n: OrganizationNode, p: Project): InfoRow[] {
   if (!p.view.showInfo || !n.showInfo) return [];
   const rows: InfoRow[] = [];
-  if (n.organization || n.keepEmptyFields)
+  if (n.organization.trim())
     rows.push({ label: "Organisation", value: n.organization });
   const strength = strengthText(n);
   if (p.view.showStrength && strength)
@@ -63,6 +64,15 @@ export function visibleRows(n: OrganizationNode, p: Project): InfoRow[] {
       )
       .map((f) => ({ label: f.label, value: f.value })),
   );
+  if (
+    p.view.showTalkgroups &&
+    p.view.mode === "radio" &&
+    n.internalTalkgroups.length
+  )
+    rows.push({
+      label: "Intern",
+      value: n.internalTalkgroups.map((t) => talkText(t, p)).join("\n"),
+    });
   if (p.view.showNotes && n.notes)
     rows.push({ label: "Hinweis", value: n.notes });
   return rows;
@@ -137,15 +147,7 @@ export function nodeMetrics(n: OrganizationNode, p: Project) {
   const detailY = bodyBottom + (detail.length ? 18 : 0);
   const detailBottom =
     bodyBottom + (detail.length ? detail.length * 16 + 6 : 0);
-  const internal =
-    p.view.showTalkgroups && p.view.mode === "radio"
-      ? n.internalTalkgroups.map((t) => talkText(t, p))
-      : [];
-  const internalLines = internal.flatMap((t) => wrapToWidth(t, width - 24, 12));
-  const internalY = detailBottom + 18;
-  const contentBottom =
-    detailBottom + (internalLines.length ? 18 + internalLines.length * 16 : 0);
-  const height = Math.max(ELEMENT_MIN_HEIGHT, contentBottom + ELEMENT_PADDING);
+  const height = Math.max(ELEMENT_MIN_HEIGHT, detailBottom + ELEMENT_PADDING);
   return {
     width,
     height,
@@ -168,8 +170,6 @@ export function nodeMetrics(n: OrganizationNode, p: Project) {
     captionY,
     detail,
     detailY,
-    internalLines,
-    internalY,
   };
 }
 export function nodeSize(n: OrganizationNode, p: Project): Size {
@@ -190,18 +190,8 @@ export function communicationLabelSize(
             (!targets || c.targetIds.some((id) => targets.includes(id))),
         )
       : [];
-  const sizes = groups.map((c) => {
-    const lines = c.talkgroups.flatMap((t) => wrapText(talkText(t, p), 31));
-    return {
-      width: lines.length
-        ? Math.max(
-            84,
-            Math.min(268, Math.max(...lines.map((s) => s.length)) * 7 + 28),
-          )
-        : 0,
-      height: lines.length ? Math.max(32, lines.length * 18 + 12) : 0,
-    };
-  });
+  const sizes = groups.map((c) => radioLabelMetrics(c.talkgroups, p));
+
   return {
     width: Math.max(0, ...sizes.map((s) => s.width)),
     height: Math.max(0, ...sizes.map((s) => s.height)),
@@ -227,7 +217,10 @@ export function verticalBranchGap(p: Project, source: string): number {
   );
   return hasSeparate
     ? Math.max(28, communicationLabelSize(p, source, main).width + 24)
-    : 28;
+    : Math.max(
+        28,
+        Math.ceil(communicationLabelSize(p, source, main).width / 2) + 12,
+      );
 }
 export function autoLayout(
   p: Project,
@@ -333,6 +326,14 @@ export function autoLayout(
       ...pos,
       ...nodeSize(map.get(key)!, p),
     }));
+    // Breite gemeinsamer Rufgruppenfelder auch zwischen benachbarten Teilbäumen freihalten.
+    if (clearance.width)
+      rectangles.push({
+        x: rootX + size.width / 2 - clearance.width / 2,
+        y: rowBottom,
+        width: clearance.width,
+        height: 0,
+      });
     const b = bounds(rectangles);
     for (const pos of Object.values(positions)) {
       pos.x -= b.x;

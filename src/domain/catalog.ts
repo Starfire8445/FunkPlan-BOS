@@ -271,6 +271,15 @@ export const baseCatalog: TalkgroupCatalog = {
         i < 2 ? "DMO-1A-Repeater" : "DMO-1B-Repeater",
       ),
     ),
+    ...[382, 383, 385, 386].map((n) =>
+      entry(
+        `${n}_OV_${n - 380}`,
+        "DMO",
+        String(n),
+        "Objektfunk",
+        "DMO-1A; ohne Stern, gemäß Konzept nur außerhalb der Schutzzonen.",
+      ),
+    ),
     ...range(101, 110, (n) =>
       entry(
         `OV_${n}_TMOa`,
@@ -335,3 +344,17 @@ export function filterCatalog(
       ),
   );
 }
+
+export const talkgroupKey = (t: Pick<CatalogEntry, "name" | "mode">) =>
+  `${t.mode}|${t.name.normalize("NFC").trim().toLocaleUpperCase("de")}`;
+export function distinctCatalog(entries: CatalogEntry[]): CatalogEntry[] {
+  const map = new Map<string, CatalogEntry>();
+  for (const t of entries) {
+    const key = talkgroupKey(t),
+      before = map.get(key);
+    if (!before || (before.own && !t.own)) map.set(key, t);
+  }
+  return [...map.values()];
+}
+export const matchingCatalogIds = (entries: CatalogEntry[], t: CatalogEntry) =>
+  entries.filter((a) => talkgroupKey(a) === talkgroupKey(t)).map((a) => a.id);

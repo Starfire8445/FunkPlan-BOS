@@ -30,6 +30,14 @@ npm run test:e2e
 
 `npm run review` erzeugt mit lokal installiertem Chrome eine Beispieldatei, ein A1-PDF und Bildschirmvorschauen unter `review/`. Dieses Verzeichnis wird nicht in Git übernommen.
 
+## Neu in Version 1.4
+
+Gemeinsame Rufgruppen stehen am Verzweigungspunkt, bei vertikalen Listen am ersten Abzweig. Bis zu drei Sechsecke stehen nebeneinander auf derselben Leitung. Dezente Farbstreifen folgen den Nutzerkreisen der IdF-Taschenkarte. Interne Rufgruppen stehen im Informationsfeld neben dem Zeichen; eine leere Organisation bleibt ausgeblendet.
+
+Der Druckkopf richtet Metadaten rechtsbündig aus und zentriert den linken Textblock vertikal am Logo. Gruppenrahmen liegen einige Pixel tiefer; die vier Anordnungsaktionen im Rechtsklickmenü besitzen Richtungssymbole. Eigene SVGs werden ausschließlich im Bereich **Eigene Symbole** importiert.
+
+Zusätzliche Objektfunkgruppen ohne Stern (382, 383, 385, 386) aus der Fußnote des Nutzungskonzepts sind enthalten. Im Standardkatalog werden gleiche Rufgruppennamen je Betriebsart unabhängig von Groß-/Kleinschreibung zusammengefasst. Eigene Einträge bleiben unter **Nur eigene Rufgruppen** bearbeitbar; Favoriten und bestehende Zuweisungen bleiben erhalten. Neu angelegte Dubletten werden erkannt.
+
 ## Neu in Version 1.3
 
 Korrigierte Regions-/Organisationsfilter und erweiterte regionale Poolgrundkontingente aus dem IdF-Konzept. Allgemeine Betriebsarten zeigen keinen Regionsfilter. Die übrigen eindeutig benannten Bereiche der Taschenkarte und des Nutzungskonzepts sind ergänzt; örtliche Werkfeuerwehr-Zuschläge können weiterhin importiert werden. Details und Datenquellen stehen in [Rufgruppenkatalog](docs/TALKGROUP_CATALOG.md).

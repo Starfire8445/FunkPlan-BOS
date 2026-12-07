@@ -21,6 +21,14 @@ Der Organisationsfilter berücksichtigt gemeinsame BOS-Gruppen und die im Konzep
 
 Ein Klick auf einen Katalogeintrag weist ihn der ausgewählten Verbindung oder als interne Rufgruppe dem ausgewählten Element zu. Favoriten und eigene Gruppen bleiben bei Projektwechseln erhalten. Beim Wechsel der Bibliothek oder des Projekts werden Suchfilter zurückgesetzt; gespeicherte eigene Gruppen sind sofort auffindbar.
 
+## Anzeige, Farben und eigene Schreibvarianten
+
+Die Nutzerkreis-Farbstreifen folgen der bereitgestellten Taschenkarte: nichtpolizeiliche Gefahrenabwehr (Rot/Weiß/Ocker), THW (Blau), Polizei (Grün), Luftfahrzeuge (Gelb) und kommunale Ordnungsbehörden (Dunkelgrau). In der Skizze sind sie für die Lesbarkeit aufgehellt. Die Farbfolge wird für die eindeutig zugeordneten Namen/Bereiche übernommen; freie Namen ohne Zuordnung bleiben neutral. Sie ist eine Darstellungshilfe und keine Berechtigungsprüfung.
+
+Die Objektfunkgruppen `382_OV_2`, `383_OV_3`, `385_OV_5` und `386_OV_6` sind nach Fußnote 57 des Konzepts ergänzt: ohne Stern und mit dem dort genannten Einsatzbereich außerhalb der Schutzzonen.
+
+Die Standardansicht fasst Namen je Betriebsart ohne Unterscheidung der Groß-/Kleinschreibung zusammen und bevorzugt den mitgelieferten Namen. Eigene Daten und zugehörige Favoriten-IDs werden dabei erhalten. **Nur eigene Rufgruppen** zeigt weiterhin sämtliche eigenen Einträge zum Bearbeiten oder Entfernen. Bereits zugewiesene Projektrufgruppen werden nicht verändert. Neue eigene Einträge mit bestehendem Namen und gleicher Betriebsart werden beim Speichern erkannt.
+
 ## JSON
 
 ```json

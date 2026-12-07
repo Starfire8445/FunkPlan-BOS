@@ -149,7 +149,7 @@ export const metadataSchema = z.object({
   modified: text,
   logo: text,
 });
-export const LAYOUT_REVISION = 3;
+export const LAYOUT_REVISION = 4;
 export const areaSchema = z.object({
   id: identifier,
   name: text,

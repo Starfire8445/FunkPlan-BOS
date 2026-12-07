@@ -1,3 +1,17 @@
+# FunkPlan BOS 1.4 – Gemeinsame Funkverbindungen und Darstellung
+
+- Gemeinsame Rufgruppenfelder am Verzweigungspunkt; bei vertikalen Listen am ersten Abzweig. Mehrere Rufgruppen bleiben als einzelne Sechsecke nebeneinander auf derselben Leitung, mit einem gemeinsamen verschiebbaren Anker.
+- Dezente Hintergrundstreifen gemäß den Nutzerkreis-Farben der bereitgestellten Taschenkarte. Layout und Exporte verwenden dieselbe Geometrie und Farbzuordnung.
+- Interne Rufgruppen in der seitlichen Informationstabelle. Leere Organisationen bleiben auch bei aktivierten Ausfüllzeilen unsichtbar.
+- Ergänzte Objektfunkgruppen 382/383 und 385/386 ohne Stern nach Fußnote 57 des Konzepts.
+- Druckmetadaten rechtsbündig; linker Textblock vertikal am linksbündig platzierten Logo zentriert.
+- Eigener SVG-Import nur im Bereich „Eigene Symbole“. Icons für die vier Anordnungsaktionen im Kontextmenü; Gruppenrahmen einige Pixel tiefer und mit Abstand zu nahen Querleitungen.
+- Gleichnamige Katalogeinträge je Betriebsart in der Standardansicht unabhängig von Groß-/Kleinschreibung zusammengefasst. Eigene Einträge, Favoriten und bestehende Projektzuweisungen bleiben erhalten. Neue Dubletten werden erkannt. Favoriten werden über einen vorbereiteten Namensindex zugeordnet.
+
+Prüfungen: 85 Fachtests und 15 Browserabläufe; TypeScript und Produktionsbuild. Zusätzliche Abdeckung für erste Verzweigungen, nebeneinander liegende Sechsecke, Farben, interne Angaben, leere Organisationen, Druckkopf mit Logo, eigene Schreibvarianten und Favoriten, Importoberfläche, Objektfunkgruppen und Kontextmenü-Icons.
+
+---
+
 # FunkPlan BOS 1.3 – Rufgruppen, Angaben und freie Gestaltung
 
 - Regions-/Organisationsfilter korrigiert: gemeinsame BOS-/Poolgruppen bleiben passend sichtbar, DMO-Bereiche sind den richtigen Organisationen zugeordnet, Nicht-TMO-Modi verwenden keine Ortsfilter. Unpassende Filter werden beim Wechsel bereinigt; die entfallenen Hinweise und Zähler sind aus der Katalogoberfläche entfernt.

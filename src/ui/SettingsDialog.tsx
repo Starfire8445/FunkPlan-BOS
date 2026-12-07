@@ -422,7 +422,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               </a>
             </p>
             <p className="small muted">
-              FunkPlan BOS 1.3 · React Flow, jsPDF, SVG2PDF, DOMPurify, idb,
+              FunkPlan BOS 1.4 · React Flow, jsPDF, SVG2PDF, DOMPurify, idb,
               Zustand und weitere freie Bibliotheken. Vollständige Quellen und
               Lizenzhinweise im Projektverzeichnis.
             </p>

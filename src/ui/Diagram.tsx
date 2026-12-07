@@ -18,6 +18,9 @@ import {
 import "@xyflow/react/style.css";
 import {
   Maximize,
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
   Minus,
   Plus,
   MousePointer2,
@@ -477,7 +480,7 @@ export function Diagram({
           onMouseDown={(e) => e.stopPropagation()}
         >
           <Button
-            icon={Plus}
+            icon={ArrowDown}
             onClick={() =>
               act(() => useStore.getState().addNode("Sonstiges", context.id))
             }
@@ -501,6 +504,7 @@ export function Diagram({
             Gleichgeordnetes Element
           </Button>
           <Button
+            icon={ArrowLeft}
             onClick={() =>
               act(() =>
                 useStore.getState().addNode("Sonstiges", context.id, "left"),
@@ -510,6 +514,7 @@ export function Diagram({
             Seitliches Element links
           </Button>
           <Button
+            icon={ArrowRight}
             onClick={() =>
               act(() =>
                 useStore.getState().addNode("Sonstiges", context.id, "right"),

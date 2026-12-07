@@ -9,10 +9,14 @@ import {
   bounds,
   nodeSize,
   nodeMetrics,
-  talkText,
   wrapText,
   type Rect,
 } from "../domain/layout";
+import {
+  radioLabelMetrics,
+  RADIO_GAP,
+  type RadioChip,
+} from "../domain/radio-display";
 import { withWaypoint } from "./manual-routing";
 import { childrenOf, descendants } from "../domain/model";
 import { organizations } from "../domain/symbol-builder";
@@ -38,6 +42,7 @@ export type SceneRoute = {
     width: number;
     height: number;
     lines: string[];
+    chips?: RadioChip[];
   };
   additional: boolean;
   communication: boolean;
@@ -166,18 +171,6 @@ export function nodeGraphic(
   if (m.detail.length) {
     svg += svgText(m.detail, width / 2, m.detailY, 13, "normal", "middle", 16);
   }
-  if (m.internalLines.length) {
-    svg += svgText(["Intern:"], 8, m.internalY - 4, 11, "bold");
-    svg += svgText(
-      m.internalLines,
-      8,
-      m.internalY + 12,
-      12,
-      "normal",
-      "start",
-      16,
-    );
-  }
   return svg;
 }
 
@@ -201,19 +194,12 @@ export function groupRoute(
   };
   const allRects = [...rects.values()];
   const labelRects = [...allRects, ...labelObstacles];
-  const lines =
+  const metrics =
     p.view.showTalkgroups && p.view.mode === "radio"
-      ? c.talkgroups.flatMap((t) => wrapText(talkText(t, p), 31))
-      : [];
-  const labelSize = lines.length
-    ? {
-        width: Math.max(
-          84,
-          Math.min(268, Math.max(...lines.map((l) => l.length)) * 7 + 28),
-        ),
-        height: Math.max(32, lines.length * 18 + 12),
-      }
-    : undefined;
+      ? radioLabelMetrics(c.talkgroups, p)
+      : undefined;
+  const labelSize = metrics?.chips.length ? metrics : undefined;
+  const lines = labelSize?.lines || [];
   let preferred: Point | undefined;
   const parent = p.nodes.find((n) => n.id === c.sourceId)!;
   const mainIds = childrenOf(p, c.sourceId)
@@ -273,7 +259,7 @@ export function groupRoute(
     }
     const shared = mainIds.every((id) => c.targetIds.includes(id));
     preferred = shared
-      ? { x: spine, y: (source.y + subtreeTop(mainIds)) / 2 }
+      ? { x: spine, y: Math.min(...junctions) }
       : labelSize
         ? labelPosition(route.paths, labelSize, labelRects)
         : undefined;
@@ -444,6 +430,21 @@ export function buildScene(p: Project, symbols: SymbolDefinition[]): Scene {
     const b = bounds(members),
       title = wrapText(area.name, Math.max(12, Math.floor(b.width / 8))),
       top = 18 + title.length * 18;
+    let y = b.y - top + 6;
+    // Der obere Gruppenrand bleibt knapp unter einer nahe gelegenen Querleitung.
+    for (const route of routes)
+      for (const path of route.paths)
+        for (let i = 1; i < path.length; i++) {
+          const a = path[i - 1],
+            z = path[i];
+          if (
+            a.y === z.y &&
+            Math.abs(y - a.y) < 3.5 &&
+            Math.max(a.x, z.x) >= b.x - 18 &&
+            Math.min(a.x, z.x) <= b.x + b.width + 18
+          )
+            y = Math.min(b.y - top + 9, Math.max(y, a.y + 3));
+        }
     return [
       {
         ...b,
@@ -452,9 +453,9 @@ export function buildScene(p: Project, symbols: SymbolDefinition[]): Scene {
         color: area.color,
         title,
         x: b.x - 18,
-        y: b.y - top,
+        y,
         width: b.width + 36,
-        height: b.height + top + 18,
+        height: b.height + b.y - y + 18,
       },
     ];
   });
@@ -465,22 +466,81 @@ export function buildScene(p: Project, symbols: SymbolDefinition[]): Scene {
     bounds: bounds([...nodes, ...extras, ...areas]),
   };
 }
+function clipStripe(points: Point[], left: number, right: number): Point[] {
+  let polygon = points;
+  for (const [edge, inside] of [
+    [left, (x: number) => x >= left],
+    [right, (x: number) => x <= right],
+  ] as const) {
+    const next: Point[] = [];
+    for (let i = 0; i < polygon.length; i++) {
+      const a = polygon[i],
+        b = polygon[(i + 1) % polygon.length],
+        ai = inside(a.x),
+        bi = inside(b.x);
+      if (ai) next.push(a);
+      if (ai !== bi)
+        next.push({
+          x: edge,
+          y: a.y + ((b.y - a.y) * (edge - a.x)) / (b.x - a.x),
+        });
+    }
+    polygon = next;
+  }
+  return polygon;
+}
 export function labelGraphic(label: NonNullable<SceneRoute["label"]>): string {
-  const { x, y, width: w, height: h, lines } = label;
-  const x0 = x - w / 2,
-    y0 = y - h / 2;
-  return (
-    `<polygon points="${x0},${y} ${x0 + 15},${y0} ${x0 + w - 15},${y0} ${x0 + w},${y} ${x0 + w - 15},${y0 + h} ${x0 + 15},${y0 + h}" fill="white" stroke="#26313e" stroke-width="1.5"/>` +
-    svgText(
-      lines,
-      x,
-      y - (lines.length - 1) * 9 + 4,
-      13,
-      "normal",
-      "middle",
-      18,
-    )
-  );
+  const chips = label.chips || [
+    {
+      width: label.width,
+      height: label.height,
+      lines: label.lines,
+      colors: ["#ffffff"],
+    },
+  ];
+  let x = label.x - label.width / 2;
+  let svg =
+    chips.length > 1
+      ? `<path data-radio-bridge="true" d="M${x} ${label.y}H${x + label.width}" fill="none" stroke="#26313e" stroke-width="1.5"/>`
+      : "";
+  for (const chip of chips) {
+    const w = chip.width,
+      h = chip.height,
+      y = label.y,
+      y0 = y - h / 2,
+      points = [
+        { x, y },
+        { x: x + 15, y: y0 },
+        { x: x + w - 15, y: y0 },
+        { x: x + w, y },
+        { x: x + w - 15, y: y0 + h },
+        { x: x + 15, y: y0 + h },
+      ];
+    const polygon = points.map((p) => `${p.x},${p.y}`).join(" ");
+    svg += `<g data-radio-chip="true"><polygon points="${polygon}" fill="white"/>`;
+    chip.colors.forEach((color, i) => {
+      const stripe = clipStripe(
+        points,
+        x + (i * w) / chip.colors.length,
+        x + ((i + 1) * w) / chip.colors.length,
+      );
+      svg += `<polygon data-radio-color="${color}" points="${stripe.map((p) => `${p.x},${p.y}`).join(" ")}" fill="${color}" fill-opacity="0.2"/>`;
+    });
+    svg +=
+      `<polygon points="${polygon}" fill="none" stroke="#26313e" stroke-width="1.5"/>` +
+      svgText(
+        chip.lines,
+        x + w / 2,
+        y - (chip.lines.length - 1) * 9 + 4,
+        13,
+        "normal",
+        "middle",
+        18,
+      ) +
+      "</g>";
+    x += w + RADIO_GAP;
+  }
+  return svg;
 }
 export function areaGraphic(area: SceneArea): string {
   return `<g data-area-frame="${esc(area.id)}"><rect x="${area.x}" y="${area.y}" width="${area.width}" height="${area.height}" rx="6" fill="${area.color}" fill-opacity="0.07" stroke="${area.color}" stroke-width="1"/>${svgText(area.title, area.x + 12, area.y + 19, 14, "bold", "start", 18)}</g>`;

@@ -14,7 +14,7 @@
 | Import | `src/lib/files.ts`, `sanitize.ts` | Formatversionen, validierte Referenzen, SVG-Bereinigung und CSV/JSON |
 | Ausgabe | `src/render/print.ts`, `src/lib/export.ts` | Gemeinsames SVG-Drucklayout, Vektor-PDF, PNG und SVG |
 
-Ein OrganizationNode besitzt keine implizite organisatorische Unterstellung in einer React-Flow-Position. HierarchyRelation speichert die fachliche Zuordnung separat. Das Bewegen eines Elements verändert ausschließlich NodePosition. CommunicationGroup speichert Quelle, mehrere Ziele und bis zu drei Talkgroups. Diese Gruppe wird als eine Verbindung mit einem gemeinsamen Feld und mehreren Ästen gezeichnet.
+Ein OrganizationNode besitzt keine implizite organisatorische Unterstellung in einer React-Flow-Position. HierarchyRelation speichert die fachliche Zuordnung separat. Das Bewegen eines Elements verändert ausschließlich NodePosition. CommunicationGroup speichert Quelle, mehrere Ziele und bis zu drei Talkgroups. Diese Gruppe wird als eine Verbindung mit mehreren Ästen gezeichnet. Die bis zu drei Rufgruppenfelder liegen nebeneinander auf derselben Leitung und besitzen einen gemeinsamen Anker am Verzweigungspunkt, bei vertikalen Listen am ersten Abzweig.
 
 ## Layoutentscheidung
 
@@ -27,6 +27,8 @@ Die orthogonale Linienführung wird aus der aktuellen Szene abgeleitet. Vertikal
 Gruppenrahmen besitzen eine explizite Mitgliederliste. Ihre rechteckigen Grenzen folgen den aktuellen Mitgliedspositionen einschließlich Informationsfeldern. Sie ändern weder Unterstellungen noch Kommunikation und werden als Hintergrund vor Linien und Elementen gezeichnet.
 
 Ein manuell gewählter Verbindungsweg verwendet einen gemeinsamen Wegpunkt. Quelle und Empfänger bleiben über kurze orthogonale Teilwege angeschlossen; ein auf einem Element abgelegter Wegpunkt wird auf eine freie Position versetzt. Der blaue Griff bietet eine lokale Vorschau während des Ziehens; erst Loslassen erzeugt einen Undo-Schritt. Pfeiltasten verschieben den fokussierten Griff in 10-Pixel-Schritten. Zurücksetzen stellt die automatische Führung wieder her.
+
+`src/domain/radio-display.ts` teilt die Geometrie der Sechsecke zwischen Layout und Renderer. Farben folgen den in der Taschenkarte gezeigten Nutzerkreisen; mehrere Farben werden als dezent getönte Streifen innerhalb des Sechsecks gezeichnet. Eigene freie Namen ohne bekannte Zuordnung bleiben weiß. Interne Rufgruppen werden als Informationszeile „Intern“ gerendert.
 
 ## Ausgabe
 
