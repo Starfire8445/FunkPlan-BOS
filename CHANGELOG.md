@@ -1,0 +1,38 @@
+# Prüfstand – FunkPlan BOS 1.0
+
+Stand: 07.12.2026.
+
+## Umgesetzt
+
+- Deutscher React-/TypeScript-Editor mit Organisationsbaum, Eigenschafteneditor und React Flow.
+- Getrennte Unterstellungs- und Kommunikationsmodelle, gemeinsame Mehrpunktknoten, bis zu drei Kommunikationswege je Gruppe und interne Rufgruppen.
+- Kombinierte horizontale, vertikale und seitliche Anordnung, manuelles Positionieren, Fixieren, Teilstruktur-Anordnung und Undo/Redo.
+- 661 BBK/BABZ-SVGs mit Metadaten, durchsuchbare Kategorien und bereinigter eigener SVG-Import.
+- Individuelle Informationsfelder, leere Ausfüllfelder, Sichtbarkeitsoptionen, Funkrufnamen und Stärkeangaben.
+- Dokumentierter NRW-Katalogauszug, eigene Einträge, JSON/CSV-Import, Export und persistente Favoriten.
+- IndexedDB-Sitzungswiederherstellung, portable Projektdateien, Vorlagen und Anwendungsvorgaben.
+- Gemeinsame SVG-Geometrie für Bildschirm, Druckvorschau und Exporte; A4–A0, Hoch-/Querformat, Planrahmen, Schriftfeld, Logo und Legende.
+- PDF mit echten Texten und Vektoren, SVG, PNG mit wählbarer Auflösung und optional transparenter Skizze.
+- Offline-PWA, bewusst ausgelöste Versionsaktualisierung und GitHub-Pages-Workflow.
+
+## Durchgeführte Prüfungen
+
+- TypeScript Strict Mode und Produktionsbuild erfolgreich.
+- 38 automatisierte Fachtests erfolgreich: Projektvalidierung, Ablehnung nicht unterstützter Versionen, sichere SVG-Verarbeitung, gemeinsame Kommunikation, gemischtes Layout, Druckformate, Katalogaktualisierung, IndexedDB, Undo/Redo und unabhängige Duplikate.
+- 5 Browserabläufe mit installiertem Google Chrome erfolgreich: vollständiger Bearbeitungs-/Exportablauf, Offlinebetrieb einschließlich PDF-Modul, Import eigener Symbole mit Wiederherstellung, Betrieb unter `/funkplan-bos/` einschließlich Offlinefunktion sowie PDF-Ausgaben mit 1, 40 und 120 Elementen.
+- PDFKit bestätigt echte auslesbare Textinhalte, eine Seite je Ausgabe und korrekte Seitengrößen A4, A2, A1 und A0. Im großen Export ist auch „Prüfelement 120“ enthalten.
+- Keine externen HTTP-Anwendungsanfragen im geprüften Browserablauf.
+- Separater Produktionsbuild ohne BBK-Grafiken erfolgreich; das Grafikpaket wird dabei aus dem Bundle entfernt.
+- `npm audit`: keine bekannten Schwachstellen in den installierten Abhängigkeiten nach Korrektur der indirekten Build-Abhängigkeit.
+
+Die Vite-Ausgabe enthält einen Größenhinweis zum Hauptbundle, das das vollständige SVG-Paket enthält, sowie einen Bibliothekshinweis zur React-Compiler-Direktive. Beide verhindern den Build nicht. Der PDF-Code wird erst bei Bedarf geladen und ist im Offlinecache enthalten.
+
+## Dokumentierte Grenzen
+
+- Einseitige Druckausgabe mit Skalierung. Mehrseitiges Kacheln und freier Drucklayout-Editor sind nicht enthalten.
+- Frei veränderte Positionen und beliebige Querbeziehungen können Kollisionen verursachen; erkannte Konflikte werden als Hinweise ausgegeben. Ein allgemeiner kreuzungsfreier Graph-Router ist nicht implementiert.
+- Der Rufgruppenkatalog ist ein Auszug, keine vollständige regionale Musterprogrammierung oder Freigabeprüfung.
+- Zeichenbasis ist das bereitgestellte BBK/BABZ-Paket als überarbeitete Empfehlung. Organisationsbezogene Einführungsvorgaben werden nicht automatisch geprüft.
+- Browserprüfung lokal mit Chrome. Die Anwendung verwendet browserübergreifende Webstandards; eine separate manuelle Abnahme in Edge und Firefox steht aus.
+- Veröffentlichungsziel: öffentliches Repository `Starfire8445/FunkPlan-BOS` und GitHub Pages unter `https://starfire8445.github.io/FunkPlan-BOS/`. Jeder Push auf `main` durchläuft Fachtests, Build und Browserprüfungen vor dem Deployment.
+- Anwendungslizenz: MIT als dokumentierte Option; endgültige Rechteinhaber-/Lizenzfestlegung steht aus. BBK-Zeichen und Drittanbieter bleiben separat behandelt.

@@ -1,0 +1,42 @@
+import metadata from "../assets/symbols.json";
+import type { OrganizationNode, SymbolDefinition } from "./model";
+const files = (
+  import.meta.env.VITE_INCLUDE_BBK_SYMBOLS === "0"
+    ? {}
+    : import.meta.glob("../assets/bbk/*.svg", {
+        query: "?raw",
+        import: "default",
+        eager: true,
+      })
+) as Record<string, string>;
+export const builtInSymbols: SymbolDefinition[] = metadata
+  .filter((s) => !!files[`../assets/bbk/${s.file}`])
+  .map((s) => ({ ...s, svg: files[`../assets/bbk/${s.file}`] }));
+export const symbolByReference = (reference: string) =>
+  builtInSymbols.find((s) => s.reference === reference)?.id || "";
+export function defaultSymbol(kind: OrganizationNode["kind"]): string {
+  const refs: Partial<Record<OrganizationNode["kind"], string>> = {
+    Leitstelle: "D.2.5",
+    Einsatzleitung: "D.3.2",
+    "Technische Einsatzleitung": "D.1.1",
+    Katastrophenschutzleitung: "D.1.2",
+    Führungsgruppe: "D.1.7",
+    Führungsstab: "D.1.1",
+    Einsatzabschnitt: "D.3.5",
+    Einsatzabschnittsleitung: "D.3.5",
+    Untereinsatzabschnitt: "D.3.6",
+    Bereitstellungsraum: "D.2.1",
+    Kräftesammelstelle: "1.6",
+    Zug: "C.1.3",
+    Gruppe: "C.1.2",
+    Staffel: "C.1.1",
+    Fahrzeug: "1.3",
+    Fachberater: "1.2",
+    Stabsstelle: "1.1",
+  };
+  return symbolByReference(refs[kind] || "1.1");
+}
+export const allSymbols = (own: SymbolDefinition[]) => [
+  ...builtInSymbols,
+  ...own.filter((o) => !builtInSymbols.some((b) => b.id === o.id)),
+];

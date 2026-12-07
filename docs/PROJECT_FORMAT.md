@@ -1,0 +1,27 @@
+# FunkPlan-BOS-Projektformat 1
+
+Dateiendung: `.funkplan.json`. UTF-8-JSON, keine externen Projektressourcen erforderlich.
+
+| Schlüssel | Bedeutung |
+|---|---|
+| `format` | Immer `FunkPlanBOS` |
+| `version` | Aktuell `1` |
+| `id` | Projektkennung |
+| `metadata` | Plantitel, Zweck, Ort, Dienststelle, Bearbeiter, Nummer, Revision, Stand, ISO-Datumsangaben, optionales eingebettetes Logo |
+| `nodes` | OrganizationNode-Objekte mit Typ, Bezeichnung, Nummer, Zeichenreferenz, Erreichbarkeiten, Stärke, Informationsfeldern, internen Rufgruppen und Anordnung der Unterelemente |
+| `hierarchy` | Eindeutige Parent-/Child-Unterstellungen mit `placement: main/left/right` und Sortierwert |
+| `communications` | Mehrpunktbeziehungen mit `sourceId`, mehreren `targetIds`, bis zu drei `talkgroups`, Bezeichnung und Kennzeichnung zusätzlicher Kommunikation |
+| `positions` | Kartenobjekt pro Element-ID mit x, y, `fixed` sowie optional `manual` |
+| `view` | Ansichtsmodus und rein visuelle Anzeigeoptionen |
+| `print` | Papier, Ausrichtung, Skalierungsmodus, Skalierungswert und Rahmen-/Legendenoptionen |
+| `ownSymbols` | Eigene verwendbare SVGs samt Metadaten und Quellenhinweisen |
+
+Talkgroup: `{ "mode": "TMO", "name": "MUSTER_FÜHRUNG", "catalogId": "optional-stabile-id" }`. Zulässige Modi: TMO, DMO, TMOa, Telefon, Mobiltelefon, Analogfunk, Sonstige. Die freie Bezeichnung bleibt gespeichert, auch wenn der Katalogeintrag später entfällt.
+
+ContactField: `{ "id": "...", "label": "Telefon", "value": "", "visible": true, "contact": true }`. Sichtbarkeit und Kontaktklassifizierung erlauben das Ausblenden, ohne Inhalte zu entfernen. Leere Felder können zum späteren Ausfüllen angezeigt werden.
+
+Der definitive maschinenlesbare Vertrag ist `projectSchema` in `src/domain/model.ts`. Dateien werden über `migrateProject` in `src/lib/files.ts` geladen. Version 1 ist das initiale Format. Es gibt keine erfundene Altversion; künftige Migrationen werden als ausdrückliche Schritte ergänzt. Höhere Versionen werden verständlich abgelehnt und nicht verlustbehaftet umgedeutet.
+
+Importgrenzen: 30 MB Dateigröße, 5.000 Elemente, 10.000 Kommunikationsgruppen, 1 MB pro eigenem SVG. IDs dürfen keine reservierten Objekt-Prototypschlüssel verwenden. Doppelte Element-IDs, mehrere organisatorische Eltern, fehlende Referenzen und Zyklen werden abgelehnt. Leere Bezeichnungen oder fehlende Rufgruppenzuweisungen sind dagegen bearbeitbare Prüfhinweise.
+
+Vorlagen verwenden dieselben vollständigen Projektdaten. Beim Öffnen aus einer Vorlage erhält das neue Projekt eine neue Projekt-ID und eigene Datenkopien. Spätere Änderungen am Projekt ändern die Vorlage nicht.

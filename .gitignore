@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-no-bbk/
+review/
+.vite/
+.npm-cache/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.DS_Store
+.env*
+!.env.example
+private-reference/

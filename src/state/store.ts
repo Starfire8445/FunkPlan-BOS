@@ -1,0 +1,326 @@
+import { create } from "zustand";
+import {
+  assertStructure,
+  blankProject,
+  childrenOf,
+  descendants,
+  newNode,
+  parentOf,
+  removeNodes,
+  uid,
+  type OrganizationNode,
+  type Project,
+  type Talkgroup,
+  type Template,
+} from "../domain/model";
+import { defaultSymbol } from "../domain/symbols";
+import { exampleProject } from "../domain/example";
+import { autoLayout, nodeSize } from "../domain/layout";
+import {
+  defaultPreferences,
+  savePreferences,
+  saveTemplates,
+  type Preferences,
+} from "../lib/db";
+
+type Store = {
+  project: Project;
+  past: Project[];
+  future: Project[];
+  selected: string[];
+  selectedComm: string | null;
+  preferences: Preferences;
+  templates: Template[];
+  hydrated: boolean;
+  saveState: string;
+  toast: string;
+  layoutVersion: number;
+  offlineReady: boolean;
+  updateReady: boolean;
+  commit: (edit: (p: Project) => void, relayout?: boolean) => void;
+  load: (p: Project) => void;
+  newProject: (sample?: boolean) => void;
+  undo: () => void;
+  redo: () => void;
+  select: (ids: string[]) => void;
+  selectComm: (id: string | null) => void;
+  addNode: (
+    kind?: OrganizationNode["kind"],
+    parent?: string,
+    placement?: "main" | "left" | "right",
+  ) => void;
+  duplicate: (ids?: string[]) => void;
+  deleteSelected: () => void;
+  reparent: (
+    id: string,
+    parent: string,
+    placement: "main" | "left" | "right",
+  ) => void;
+  addCommunication: (source?: string, target?: string) => void;
+  assignTalk: (t: Talkgroup) => void;
+  preferencesEdit: (edit: (p: Preferences) => void) => void;
+  templatesEdit: (edit: (templates: Template[]) => void) => void;
+  notify: (message: string) => void;
+};
+function initialized(p: Project) {
+  p.positions = autoLayout(p);
+  return p;
+}
+export const useStore = create<Store>((set, get) => ({
+  project: initialized(exampleProject()),
+  past: [],
+  future: [],
+  selected: [],
+  selectedComm: null,
+  preferences: defaultPreferences(),
+  templates: [],
+  hydrated: false,
+  saveState: "Wird geladen …",
+  toast: "",
+  layoutVersion: 0,
+  offlineReady: false,
+  updateReady: false,
+  notify: (message) => {
+    set({ toast: message });
+    setTimeout(() => {
+      if (get().toast === message) set({ toast: "" });
+    }, 6000);
+  },
+  commit: (edit, relayout = false) => {
+    const state = get();
+    const p = structuredClone(state.project);
+    try {
+      edit(p);
+      assertStructure(p);
+      const sizeChanged = p.nodes.some((n) => {
+        const before = state.project.nodes.find((a) => a.id === n.id);
+        if (!before) return true;
+        const a = nodeSize(before, state.project),
+          b = nodeSize(n, p);
+        return a.width !== b.width || a.height !== b.height;
+      });
+      if (relayout || sizeChanged) p.positions = autoLayout(p, undefined, true);
+      p.metadata.modified = new Date().toISOString();
+    } catch (e) {
+      get().notify((e as Error).message);
+      return;
+    }
+    set({
+      project: p,
+      past: [...state.past.slice(-79), state.project],
+      future: [],
+      saveState: "Änderungen werden gespeichert …",
+      ...(relayout ? { layoutVersion: state.layoutVersion + 1 } : {}),
+    });
+  },
+  load: (p) => {
+    const copy = structuredClone(p);
+    if (copy.nodes.some((n) => !copy.positions[n.id]))
+      copy.positions = autoLayout(copy);
+    set((s) => ({
+      project: copy,
+      past: [],
+      future: [],
+      selected: [],
+      selectedComm: null,
+      layoutVersion: s.layoutVersion + 1,
+      saveState: "Änderungen werden gespeichert …",
+    }));
+  },
+  newProject: (sample) =>
+    get().load(
+      sample
+        ? initialized(exampleProject())
+        : blankProject(get().preferences.settings),
+    ),
+  undo: () => {
+    const { past, project, future } = get();
+    if (!past.length) return;
+    set({
+      project: past[past.length - 1],
+      past: past.slice(0, -1),
+      future: [project, ...future],
+      selected: [],
+      selectedComm: null,
+    });
+  },
+  redo: () => {
+    const { future, project, past } = get();
+    if (!future.length) return;
+    set({
+      project: future[0],
+      past: [...past, project],
+      future: future.slice(1),
+      selected: [],
+      selectedComm: null,
+    });
+  },
+  select: (selected) => set({ selected, selectedComm: null }),
+  selectComm: (selectedComm) => set({ selectedComm, selected: [] }),
+  addNode: (kind = "Einsatzabschnitt", parent, placement = "main") => {
+    const n = newNode(kind);
+    n.symbolId = defaultSymbol(kind);
+    const target = parent ?? get().selected[0];
+    get().commit((p) => {
+      if (kind === "Einsatzabschnitt" && target)
+        n.number = String(
+          childrenOf(p, target).filter(
+            (r) => p.nodes.find((a) => a.id === r.childId)?.kind === kind,
+          ).length + 1,
+        );
+      p.nodes.push(n);
+      if (target)
+        p.hierarchy.push({
+          id: uid(),
+          parentId: target,
+          childId: n.id,
+          placement,
+          order: p.hierarchy.length,
+        });
+    }, true);
+    get().select([n.id]);
+  },
+  duplicate: (ids = get().selected) => {
+    const mapping = new Map<string, string>();
+    const p0 = get().project;
+    const setIds = new Set(ids.flatMap((id) => descendants(p0, id)));
+    for (const id of setIds) mapping.set(id, uid());
+    if (!mapping.size) return;
+    get().commit((p) => {
+      for (const n of p0.nodes.filter((n) => setIds.has(n.id))) {
+        const copy = structuredClone(n);
+        copy.id = mapping.get(n.id)!;
+        if (ids.includes(n.id)) copy.label += " (Kopie)";
+        p.nodes.push(copy);
+      }
+      for (const r of p0.hierarchy.filter((r) => setIds.has(r.childId)))
+        p.hierarchy.push({
+          ...r,
+          id: uid(),
+          parentId: mapping.get(r.parentId) || r.parentId,
+          childId: mapping.get(r.childId)!,
+          order: r.order + 0.1,
+        });
+      for (const c of p0.communications) {
+        if (setIds.has(c.sourceId)) {
+          const targets = c.targetIds.filter((id) => setIds.has(id));
+          if (targets.length)
+            p.communications.push({
+              ...structuredClone(c),
+              id: uid(),
+              sourceId: mapping.get(c.sourceId)!,
+              targetIds: targets.map((id) => mapping.get(id)!),
+            });
+        } else {
+          const originals = c.targetIds.filter((id) => ids.includes(id));
+          if (originals.length)
+            p.communications
+              .find((a) => a.id === c.id)!
+              .targetIds.push(...originals.map((id) => mapping.get(id)!));
+        }
+      }
+    }, true);
+    get().select(ids.map((id) => mapping.get(id)!));
+  },
+  deleteSelected: () => {
+    const state = get();
+    if (state.selectedComm) {
+      state.commit((p) => {
+        p.communications = p.communications.filter(
+          (c) => c.id !== state.selectedComm,
+        );
+      });
+      state.selectComm(null);
+      return;
+    }
+    const all = new Set(
+      state.selected.flatMap((id) => descendants(state.project, id)),
+    );
+    if (!all.size) return;
+    if (
+      all.size >= 3 &&
+      !window.confirm(
+        `${all.size} Organisationselemente einschließlich ihrer Unterstellungen löschen? Rückgängig ist anschließend möglich.`,
+      )
+    )
+      return;
+    state.commit((p) => removeNodes(p, state.selected), true);
+    state.select([]);
+  },
+  reparent: (id, parent, placement) =>
+    get().commit((p) => {
+      if (parent && descendants(p, id).includes(parent))
+        throw new Error(
+          "Ein Element kann keinem eigenen Unterelement unterstellt werden.",
+        );
+      p.hierarchy = p.hierarchy.filter((r) => r.childId !== id);
+      if (parent)
+        p.hierarchy.push({
+          id: uid(),
+          parentId: parent,
+          childId: id,
+          placement,
+          order: p.hierarchy.length,
+        });
+    }, true),
+  addCommunication: (source, target) => {
+    const p0 = get().project;
+    const from = source || get().selected[0] || p0.nodes[0]?.id;
+    const to = target || p0.nodes.find((n) => n.id !== from)?.id;
+    if (!from || !to || from === to) {
+      get().notify(
+        "Für eine Verbindung sind mindestens zwei Elemente erforderlich.",
+      );
+      return;
+    }
+    const id = uid();
+    get().commit((p) =>
+      p.communications.push({
+        id,
+        sourceId: from,
+        targetIds: [to],
+        talkgroups: [],
+        label: "Neue Kommunikation",
+        additional: !p.hierarchy.some(
+          (r) => r.parentId === from && r.childId === to,
+        ),
+      }),
+    );
+    get().selectComm(id);
+  },
+  assignTalk: (talk) => {
+    const { selectedComm, selected } = get();
+    if (!selectedComm && !selected.length) {
+      get().notify("Zuerst eine Verbindung oder ein Element auswählen.");
+      return;
+    }
+    get().commit((p) => {
+      const groups = selectedComm
+        ? p.communications.find((c) => c.id === selectedComm)?.talkgroups
+        : p.nodes.find((n) => n.id === selected[0])?.internalTalkgroups;
+      if (!groups) return;
+      if (groups.length >= 3)
+        throw new Error(
+          "Pro Verbindung oder interner Kommunikation sind höchstens drei Rufgruppen möglich.",
+        );
+      if (!groups.some((g) => g.mode === talk.mode && g.name === talk.name))
+        groups.push(talk);
+    });
+  },
+  preferencesEdit: (edit) => {
+    const preferences = structuredClone(get().preferences);
+    edit(preferences);
+    set({ preferences });
+    void savePreferences(preferences).catch(() =>
+      get().notify("Einstellungen konnten nicht lokal gespeichert werden."),
+    );
+  },
+  templatesEdit: (edit) => {
+    const templates = structuredClone(get().templates);
+    edit(templates);
+    set({ templates });
+    void saveTemplates(templates).catch(() =>
+      get().notify("Vorlagen konnten nicht lokal gespeichert werden."),
+    );
+  },
+}));

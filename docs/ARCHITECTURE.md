@@ -1,0 +1,41 @@
+# Architektur
+
+## Getrennte Schichten
+
+| Bereich | Datei / Verzeichnis | Verantwortung |
+|---|---|---|
+| Fachmodell | `src/domain/model.ts` | Versionierte Zod-Schemata, typisierte Elemente, Unterstellungen und Mehrpunktkommunikation |
+| Zustand | `src/state/store.ts` | Atomare Änderungen, Modellprüfung, Undo/Redo, Auswahl und Bibliotheksvorgaben |
+| Layout | `src/domain/layout.ts` | Größen aus sichtbaren Inhalten, Teilbaum-Packung, horizontale/vertikale/seitliche Anordnung |
+| Szene und Routing | `src/render/scene.ts` | Eigenständige SVG-Geometrie, gemeinsame Busse und Kommunikationsfelder |
+| Prüfung | `src/domain/validation.ts` | Struktur, Katalogverweise, Überlappungen, Linienkollisionen und Druckgrenzen |
+| UI | `src/ui/` | Bibliotheken, Eigenschaften, React-Flow-Interaktion, Druckvorschau und Einstellungen |
+| Speicherung | `src/lib/db.ts` | IndexedDB, geordnete Schreiboperationen und Wiederherstellung |
+| Import | `src/lib/files.ts`, `sanitize.ts` | Formatversionen, validierte Referenzen, SVG-Bereinigung und CSV/JSON |
+| Ausgabe | `src/render/print.ts`, `src/lib/export.ts` | Gemeinsames SVG-Drucklayout, Vektor-PDF, PNG und SVG |
+
+Ein OrganizationNode besitzt keine implizite organisatorische Unterstellung in einer React-Flow-Position. HierarchyRelation speichert die fachliche Zuordnung separat. Das Bewegen eines Elements verändert ausschließlich NodePosition. CommunicationGroup speichert Quelle, mehrere Ziele und bis zu drei Talkgroups. Diese Gruppe wird als eine Verbindung mit einem gemeinsamen Feld und mehreren Ästen gezeichnet.
+
+## Layoutentscheidung
+
+Ein spezialisierter deterministischer Layoutalgorithmus ersetzt ELK. Für Baumstrukturen mit horizontalen Ebenen, vertikalen Listen und seitlichen Stabsstellen können Teilbaumrechtecke direkt zusammengefügt werden. Inhaltshöhen werden anhand identischer Zeilenumbrüche im SVG-Renderer bemessen. Seitliche Teilbäume erhalten eigenen Raum; darunterliegende Ebenen berücksichtigen ihre Höhe.
+
+Größenänderungen lösen eine Neuberechnung aus. Bei normalen Bearbeitungen werden manuelle und fixierte Positionen übernommen. Eine ausdrücklich ausgelöste Anordnung setzt manuelle Positionen zurück, fixierte Positionen bleiben erhalten. Das Fachmodell bleibt unabhängig und kann später mit ELK oder einem anderen Layoutverfahren verwendet werden.
+
+Die orthogonale Linienführung wird aus der aktuellen Szene abgeleitet. Vertikale Listen erhalten einen seitlichen Bus, horizontale Ebenen eine gemeinsame Verteilerlinie. Zusätzliche Querkommunikation wird an den Außenbereich geführt. Die Kollisionsprüfung meldet insbesondere durch manuelle Eingriffe entstandene Konflikte; es handelt sich nicht um einen allgemeinen mathematisch kreuzungsfreien Graph-Router.
+
+## Ausgabe
+
+Bildschirmknoten und Druckknoten stammen aus derselben SVG-Geometrie. Die Druckvorschau ist das spätere Export-SVG. jsPDF mit SVG2PDF übersetzt Zeichen, Pfade und Texte in PDF-Vektoren; es wird kein Screenshot der Zeichenfläche angefertigt. Ein Benutzerlogo bleibt ein eingebettetes Rasterbild. PNG wird aus der gleichen SVG-Szene gerastert.
+
+Drucklayoutmaße sind Millimeter, Szenenmaße logische Pixel. Kopfzeile und Schriftfeld werden in Millimetern gezeichnet, nur die Szene erhält den berechneten Skalierungsfaktor. Die Ausgabe verweigert versehentlichen Beschnitt bei zu großer manueller Skalierung.
+
+## Datensicherheit und Wartbarkeit
+
+Alle Browserdaten bleiben im jeweiligen Ursprung. Schreiboperationen werden serialisiert, damit eine Löschung nicht durch bereits ausstehende Schreiboperationen rückgängig gemacht wird. Projektimporte prüfen Format, Version, Schema, eindeutige Referenzen und Zyklen. Unbekannte zukünftige Versionen werden abgelehnt.
+
+SVGs werden mit DOMPurify bereinigt und anschließend auf aktive Inhalte, Animation, externe Referenzen und CSS-Ressourcen reduziert. Benutzertext wird vor der SVG-Erzeugung XML-maskiert. Quellen und eigene Grafiken werden nicht zu einer gemeinsamen pauschalen Lizenz zusammengefasst.
+
+Die Anwendung benutzt keine Datenintegration, Webfonts oder Tracking-Endpunkte. Die PWA hält die statische Anwendung vor. Der Service-Worker-Updatepfad erzwingt keinen ungefragten Reload während der Bearbeitung.
+
+Die indirekte `glob`-Abhängigkeit von `workbox-build` ist auf die korrigierte Version 15.0.2 festgelegt. Die verwendete `globSync`-Schnittstelle wurde anhand des installierten Buildcodes geprüft; Produktionsbuild, Precache-Erzeugung und Offline-Browsertests funktionieren mit dieser Überschreibung. Abhängigkeiten sind exakt versioniert und über `package-lock.json` reproduzierbar.

@@ -1,0 +1,92 @@
+# FunkPlan BOS
+
+[Anwendung öffnen](https://starfire8445.github.io/FunkPlan-BOS/) · [GitHub-Repository](https://github.com/Starfire8445/FunkPlan-BOS)
+
+Eine vollständig clientseitige Anwendung für Funkskizzen, Einsatzorganigramme und Kommunikationsstrukturen. Ohne Registrierung, Backend, Telemetrie oder externe Laufzeit-APIs. Einsatzdaten werden lokal im Browser und in exportierten Projektdateien verarbeitet.
+
+## Lokal starten
+
+Voraussetzung: Node.js 24 und npm.
+
+```sh
+npm ci
+npm run dev
+```
+
+Die ausgegebene lokale Adresse im Browser öffnen. Die integrierte Musterplanung „Brand in einer Gewerbehalle“ verwendet ausschließlich fiktive Bezeichnungen und Rufgruppen.
+
+```sh
+npm run typecheck
+npm test
+npm run build
+npm run preview
+```
+
+Für die Browserprüfungen wird lokal Google Chrome verwendet; in CI installiert der Workflow Playwright Chromium.
+
+```sh
+npm run test:e2e
+```
+
+`npm run review` erzeugt mit lokal installiertem Chrome eine Beispieldatei, ein A1-PDF und Bildschirmvorschauen unter `review/`. Dieses Verzeichnis wird nicht in Git übernommen.
+
+## Bedienung
+
+1. Über **Neu** ein leeres Projekt oder eine Musterplanung anlegen. Unter **Projekt** rechts Titel, Dienststelle und Planungsdaten bearbeiten.
+2. Im linken Organisationsbaum ein Element auswählen. Unten einen Elementtyp wählen und ein Unterelement ergänzen. Unterstellung, seitliche Zuordnung und Reihenfolge werden rechts bearbeitet. Rechtsklick auf ein Element öffnet weitere Aktionen.
+3. Rechts die Anordnung der Unterelemente horizontal oder vertikal festlegen. Diese Einstellungen sind beliebig kombinierbar. **Automatisch anordnen** berechnet die Skizze neu; fixierte Positionen bleiben erhalten. Manuelle Positionen werden bei normalen Bearbeitungen beibehalten, eine ausdrücklich ausgelöste Gesamtanordnung setzt nicht fixierte manuelle Positionen zurück.
+4. Unter **Taktische Zeichen** ein Zeichen suchen und dem ausgewählten Element zuweisen. Eigene SVGs werden bereinigt, lokal gespeichert und in Projektdateien eingebettet. Informationsfelder können rechts frei ergänzt werden; leere Felder können zum Ausfüllen stehen bleiben.
+5. Eine Verbindung anklicken, um ihre Rufgruppen und die gemeinsam zugeordneten Ziele zu bearbeiten. Ein gemeinsamer Kommunikationsknoten ist eine echte Mehrpunktbeziehung mit bis zu drei Kommunikationswegen. Doppelklick auf eine unbelegte Führungslinie legt eine Kommunikation an. Zusätzliche Verbindungen ändern keine Unterstellung.
+6. Im Katalog suchen, filtern, Favoriten markieren oder eigene Einträge/JSON-/CSV-Kataloge importieren. Ein Klick weist eine Rufgruppe der ausgewählten Verbindung oder als interne Rufgruppe dem ausgewählten Element zu.
+7. Mit **Speichern** eine portable `.funkplan.json`-Datei herunterladen. **Öffnen** stellt sie vollständig wieder her. Über **Vorlagen** lassen sich unabhängige Projektkopien erzeugen.
+8. **Druckvorschau / Export** zeigt das tatsächliche SVG-Drucklayout. A4 bis A0, Hoch-/Querformat und unabhängige Skizzenskalierung werden unterstützt. PDF erhält Vektoren und echten Text. SVG und PNG können wahlweise nur die Skizze enthalten; dabei ist auch transparenter Hintergrund möglich.
+
+Tastatur: Strg/⌘+S speichern, Strg/⌘+Z rückgängig, Strg/⌘+Umschalt+Z wiederholen, Strg/⌘+D duplizieren, Strg/⌘+C/V Teilstrukturen kopieren, F Gesamtansicht, Entf Auswahl löschen. Mehrfachauswahl mit Strg/⌘ oder Umschalt bzw. Auswahlrahmen.
+
+## Lokale Daten und Offlinebetrieb
+
+Nach dem ersten vollständigen Laden einer Produktionsfassung wird die Anwendung durch einen Service Worker offline verfügbar. Dies gilt über HTTPS oder localhost. Der Entwicklungsserver ist nicht der Offline-Abnahmetest; dafür `npm run build` und `npm run preview` verwenden.
+
+IndexedDB speichert die letzte Sitzung, Vorlagen, eigene Symbole, Katalogergänzungen, Favoriten und Vorgaben. Die Anwendung zeigt den Speicherstatus. Browserdaten können gelöscht werden; deshalb ist die automatische Speicherung **keine Datensicherung**. Ein anderer Browser oder ein anderes Gerät besitzt nicht automatisch dieselben Daten. Die Ablage ist nicht automatisch verschlüsselt oder behördlich freigegeben. Einstellungen → Lokale Daten bietet eine Löschfunktion.
+
+Beim Bezug der statischen Anwendung fallen die üblichen Verbindungsdaten beim gewählten Webhost an. Projekte, Rufgruppenzuordnungen und Kontaktdaten werden durch die Anwendung nicht hochgeladen.
+
+## GitHub Pages
+
+1. Dieses Verzeichnis als eigenes GitHub-Repository anlegen und auf `main` pushen.
+2. Im Repository unter **Settings → Pages → Build and deployment → Source** **GitHub Actions** wählen.
+3. Der enthaltene [Workflow](.github/workflows/pages.yml) prüft, baut und veröffentlicht `dist/` nach jedem Push auf `main`.
+
+Die Vite-Basis ist `./`: Assets, Webmanifest und Service Worker funktionieren sowohl unter `/funkplan-bos/` als auch auf einer eigenen Domain. Es gibt keine History-Routen und daher keinen serverseitigen SPA-Fallback. `BASE_PATH=/anderer/pfad/ npm run build` ist für einen expliziten Basispfad möglich. Keine absoluten `/assets`-Pfade in neue Komponenten einführen.
+
+Das öffentliche Repository ist `Starfire8445/FunkPlan-BOS`. GitHub Pages wird über den enthaltenen Workflow aus `main` veröffentlicht. [Offizielle Anleitung zu Pages-Workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+
+## Fachliche Quellen und Zeichenrechte
+
+Die 661 mitgegebenen BBK/BABZ-SVGs liegen getrennt vom Anwendungscode unter `src/assets/bbk/`. Jedes Zeichen besitzt Bezeichnung, Referenz, Kategorie, Suchbegriffe und Quellenmetadaten. Das Paket wird als **überarbeitete Empfehlung** bezeichnet; es wird keine verbindliche Einführung einer Dienstvorschrift behauptet. Organisationsbezogene Vorgaben haben Vorrang. Details: [Zeichenquellen und Nutzungsbedingungen](docs/SYMBOL_SOURCES.md).
+
+Der Rufgruppenkatalog ist ein dokumentierter Auszug aus den mitgegebenen NRW-Unterlagen, keine vollständige Musterprogrammierung. Regionale Platzhalter wurden nicht zu angeblich offiziellen Einzelrufgruppen ergänzt. Schaltberechtigungen, Zuweisungen und Verfügbarkeit werden nicht überprüft. Details: [Katalogformat und Quellen](docs/TALKGROUP_CATALOG.md).
+
+Für eine Auslieferung ohne BBK-Grafiken:
+
+```sh
+VITE_INCLUDE_BBK_SYMBOLS=0 npm run build
+```
+
+Die Anwendung bleibt mit eigener Symbolbibliothek verwendbar; fehlende Zeichen werden erkennbar angezeigt. Quellenmetadaten bleiben im Quellprojekt erhalten.
+
+## Architektur und Dateiformat
+
+- [Architektur](docs/ARCHITECTURE.md)
+- [Versioniertes Projektformat](docs/PROJECT_FORMAT.md)
+- [Umsetzungsplan](IMPLEMENTATION_PLAN.md)
+- [Prüfstand und Einschränkungen](CHANGELOG.md)
+- [Drittanbieter-Lizenzen](THIRD_PARTY_NOTICES.md)
+
+Eine MIT-Lizenz ist eine geeignete Option für den selbst erstellten Anwendungscode. Die endgültige Lizenzentscheidung ist noch offen; sie würde die separat behandelten BBK-Zeichen und Drittanbieter nicht umfassen. Siehe [Lizenzoption](docs/CODE_LICENSE_OPTION.md).
+
+## Grenzen der ersten Fassung
+
+Die Ausgabe ist einseitig; große Skizzen werden auf das gewählte Papierformat skaliert und bei zu kleiner Schrift gemeldet. Mehrseitiges Kacheln und ein freier Drucklayout-Editor sind nicht enthalten. Nach starken manuellen Verschiebungen oder frei gezogenen Querbeziehungen können Linien und Beschriftungen kollidieren; die Prüfung weist auf erkannte Kollisionen hin. Es gibt keine Prüfung realer Funkversorgung oder taktischer Zulässigkeit.
+
+Die aktuelle Fachmodellgrenze liegt bei 5.000 Elementen pro Datei als Schutz vor übergroßen Importen. Es gibt keine fachlich festgelegte Begrenzung auf eine bestimmte Anzahl von Hierarchieebenen. Die interaktive Performance hängt von Browser und Skizzengröße ab.
