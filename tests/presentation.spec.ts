@@ -88,13 +88,11 @@ test("zentrierte einzeilige Elemente, freie Innenrahmen und gemischte Baumdarste
     },
   ];
   page.once("dialog", (d) => d.accept());
-  await page
-    .locator(".app-shell > input[type=file]")
-    .setInputFiles({
-      name: "Darstellung.funkplan.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(p)),
-    });
+  await page.locator(".app-shell > input[type=file]").setInputFiles({
+    name: "Darstellung.funkplan.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(p)),
+  });
   await expect(page.locator(".react-flow__node")).toHaveCount(9);
   const geometry = await page
     .locator(".organization-graphic > svg")
@@ -159,7 +157,10 @@ test("zentrierte einzeilige Elemente, freie Innenrahmen und gemischte Baumdarste
     expect(n.w).toBe(280);
     expect(n.title.lines).toBe(1);
     expect(n.title.anchor).toBe("middle");
-    expect(n.title.x + n.title.width / 2).toBeCloseTo(n.w / 2, 1);
+    // Glyphenränder und Rundung variieren zwischen Arial und Linux-Ersatzschriften.
+    expect(
+      Math.abs(n.title.x + n.title.width / 2 - n.w / 2),
+    ).toBeLessThanOrEqual(1);
     for (const text of n.text) {
       expect(text.x, text.text || "").toBeGreaterThanOrEqual(4);
       expect(text.right, text.text || "").toBeLessThanOrEqual(n.w - 4);
