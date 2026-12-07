@@ -18,7 +18,7 @@ Ein OrganizationNode besitzt keine implizite organisatorische Unterstellung in e
 
 ## Layoutentscheidung
 
-Ein spezialisierter deterministischer Layoutalgorithmus ersetzt ELK. Für Baumstrukturen mit horizontalen Ebenen, vertikalen Listen und seitlichen Stabsstellen können Teilbaumrechtecke direkt zusammengefügt werden. Inhaltshöhen werden anhand identischer Zeilenumbrüche im SVG-Renderer bemessen. Seitliche Teilbäume erhalten eigenen Raum; darunterliegende Ebenen berücksichtigen ihre Höhe.
+Ein spezialisierter deterministischer Layoutalgorithmus ersetzt ELK. Für Baumstrukturen mit horizontalen Ebenen, vertikalen Listen und seitlichen Stabsstellen können Teilbaumrechtecke direkt zusammengefügt werden. Inhaltsbreiten und -höhen werden anhand derselben Zeilenumbrüche und einer deterministischen Helvetica-/Arial-Breitenmetrik im SVG-Renderer bemessen. Lange Feldbezeichnungen werden oberhalb ihrer Werte angeordnet. Seitliche Teilbäume erhalten eigenen Raum; darunterliegende Ebenen berücksichtigen ihre Höhe.
 
 Größenänderungen lösen eine Neuberechnung aus. Bei normalen Bearbeitungen werden manuelle und fixierte Positionen übernommen. Eine ausdrücklich ausgelöste Anordnung setzt manuelle Positionen zurück, fixierte Positionen bleiben erhalten. Das Fachmodell bleibt unabhängig und kann später mit ELK oder einem anderen Layoutverfahren verwendet werden.
 
@@ -28,7 +28,7 @@ Die orthogonale Linienführung wird aus der aktuellen Szene abgeleitet. Vertikal
 
 Bildschirmknoten und Druckknoten stammen aus derselben SVG-Geometrie. Die Druckvorschau ist das spätere Export-SVG. jsPDF mit SVG2PDF übersetzt Zeichen, Pfade und Texte in PDF-Vektoren; es wird kein Screenshot der Zeichenfläche angefertigt. Ein Benutzerlogo bleibt ein eingebettetes Rasterbild. PNG wird aus der gleichen SVG-Szene gerastert.
 
-Drucklayoutmaße sind Millimeter, Szenenmaße logische Pixel. Kopfzeile und Schriftfeld werden in Millimetern gezeichnet, nur die Szene erhält den berechneten Skalierungsfaktor. Die Ausgabe verweigert versehentlichen Beschnitt bei zu großer manueller Skalierung.
+Drucklayoutmaße sind Millimeter, Szenenmaße logische Pixel. Kopfzeile einschließlich Planmetadaten wird in Millimetern gezeichnet, nur die Szene erhält den berechneten Skalierungsfaktor. Die Ausgabe verweigert versehentlichen Beschnitt bei zu großer manueller Skalierung.
 
 ## Datensicherheit und Wartbarkeit
 

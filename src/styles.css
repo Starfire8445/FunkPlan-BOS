@@ -1663,3 +1663,81 @@ a {
 .panel-heading h2 {
   font-size: 16px;
 }
+
+/* Einheitliche Schaltflächen auch innerhalb von Formular-Aktionszeilen. */
+.button-row > .button.primary {
+  color: #fff;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.button-row > .button.primary:hover:not(:disabled) {
+  background: #1b4e86;
+}
+.brand .unit-brand {
+  font-size: 17px;
+  line-height: 1.25;
+  max-width: 230px;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.3px;
+}
+.library-shortcuts {
+  padding: 0 15px 8px;
+}
+.strength-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.strength-fields .field > span {
+  font-size: 11px;
+}
+.strength-result {
+  display: flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  min-height: 32px;
+}
+.strength-result .button {
+  margin-left: auto;
+  font-size: 11px;
+}
+.builder-preview {
+  float: right;
+  width: 140px;
+  height: 150px;
+  background: #f5f7fa;
+  border: 1px solid var(--line);
+  margin: 0 0 14px 18px;
+  padding: 14px;
+}
+.builder-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.symbol-builder > .field-columns {
+  clear: both;
+}
+.connection-targets {
+  max-height: 300px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  padding: 8px 14px;
+  margin-bottom: 15px;
+}
+.project-logo-control {
+  margin-bottom: 16px;
+}
+
+.symbol-builder > .field:first-of-type {
+  width: calc(100% - 160px);
+}
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.brand-mark:has(img) {
+  background: #fff;
+  border: 1px solid var(--line);
+}

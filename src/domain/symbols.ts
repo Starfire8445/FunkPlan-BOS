@@ -1,5 +1,6 @@
 import metadata from "../assets/symbols.json";
 import type { OrganizationNode, SymbolDefinition } from "./model";
+import { presetDefinitions } from "./symbol-builder";
 const files = (
   import.meta.env.VITE_INCLUDE_BBK_SYMBOLS === "0"
     ? {}
@@ -11,7 +12,36 @@ const files = (
 ) as Record<string, string>;
 export const builtInSymbols: SymbolDefinition[] = metadata
   .filter((s) => !!files[`../assets/bbk/${s.file}`])
-  .map((s) => ({ ...s, svg: files[`../assets/bbk/${s.file}`] }));
+  .map((s) => ({
+    ...s,
+    keywords: [
+      ...s.keywords,
+      ...Object.entries({
+        ELW: "Einsatzleitwagen",
+        WLF: "Wechselladerfahrzeug",
+        LF: "Löschgruppenfahrzeug",
+        HLF: "Hilfeleistungs-Löschgruppenfahrzeug",
+        TLF: "Tanklöschfahrzeug",
+        DLK: "Automatikdrehleiter",
+        DLAK: "Automatikdrehleiter",
+        KdoW: "Kommandowagen",
+        MTF: "Mannschaftstransport",
+        MTW: "Mannschaftstransport",
+        RW: "Rüstwagen",
+        GW: "Gerätewagen",
+        RTW: "Rettungswagen",
+        KTW: "Krankentransport",
+        NEF: "Notarzteinsatzfahrzeug",
+        AB: "Abrollbehälter",
+      })
+        .filter(([, label]) =>
+          s.label.toLowerCase().includes(label.toLowerCase()),
+        )
+        .map(([abbr]) => abbr),
+    ],
+    svg: files[`../assets/bbk/${s.file}`],
+  }));
+export const presetSymbols = presetDefinitions(builtInSymbols);
 export const symbolByReference = (reference: string) =>
   builtInSymbols.find((s) => s.reference === reference)?.id || "";
 export function defaultSymbol(kind: OrganizationNode["kind"]): string {
@@ -26,17 +56,26 @@ export function defaultSymbol(kind: OrganizationNode["kind"]): string {
     Einsatzabschnittsleitung: "D.3.5",
     Untereinsatzabschnitt: "D.3.6",
     Bereitstellungsraum: "D.2.1",
-    Kräftesammelstelle: "1.6",
-    Zug: "C.1.3",
-    Gruppe: "C.1.2",
-    Staffel: "C.1.1",
-    Fahrzeug: "1.3",
-    Fachberater: "1.2",
-    Stabsstelle: "1.1",
+    Untereinsatzabschnittsleitung: "D.3.6",
   };
-  return symbolByReference(refs[kind] || "1.1");
+  const presets: Partial<Record<OrganizationNode["kind"], string>> = {
+    Stabsstelle: "staff",
+    Kräftesammelstelle: "assembly",
+    Fahrzeug: "vehicle",
+    Staffel: "staffel",
+    Gruppe: "group",
+    Zug: "platoon",
+    Trupp: "troop",
+    Fachberater: "advisor",
+    Sonstiges: "formation",
+    "Externe Stelle": "staff",
+  };
+  return presets[kind] && presetSymbols.length
+    ? "preset-" + presets[kind]
+    : symbolByReference(refs[kind] || "1.1");
 }
 export const allSymbols = (own: SymbolDefinition[]) => [
+  ...presetSymbols,
   ...builtInSymbols,
   ...own.filter((o) => !builtInSymbols.some((b) => b.id === o.id)),
 ];

@@ -7,7 +7,13 @@ Mitgelieferte Quellen:
 
 Der Standardkatalog ist ein dokumentierter Auszug: NRW_RTZ_9701–9760, NRW_ZBV_9801–9860, TBZ_8301_BOS–8360_BOS, die in der Taschenkarte genannten DMO-F-, K-, R- und TBZ-Bereiche, Marsch*, vier Objektfunk-DMO-Rufgruppen und die beiden TMOa-Objektfunkbereiche. Die Schreibweise einschließlich Stern und Unterstrichen wird beibehalten.
 
-Regionale `Kfz_*`-Angaben und nicht vollständig bestimmte `8xxx`-Bereiche werden nicht zu erfundenen Katalogen vervollständigt. Behörden-, Objekt- und Regionsdaten können importiert werden. Der Katalog stellt weder eine Musterprogrammierung noch eine Freigabe zur Nutzung dar. Teilnehmerberechtigung, zeitliche Zuweisung und tatsächliche Verfügbarkeit kann die Anwendung nicht prüfen.
+## Regionale TMO-Gruppen
+
+Tabelle 1 liefert die Vorwahlen aller 54 Gebietskörperschaften. Tabellen 2 und 3 liefern die gemeinsame Systematik für `Kfz_Anruf`, `Kfz_BOS`, `Kfz_Fw`, `Kfz_RD` und `Kfz_HiOrg`. Diese fünf Gruppen sind für alle Gebiete enthalten, z. B. `DU_Anruf` (2301), `DU_BOS` (2302), `DU_Fw` (2303), `DU_RD` (2304), `DU_HiOrg` (2305). Stadt-/Kreisnamen und ausgeschriebene Funktionen sind zusätzlich durchsuchbar.
+
+Abschnitt 3.4.3.3 belegt elf Poolgruppen ab Nummer 10 als Grundstock kreisfreier Städte. Diese Gruppen von `_10` bis `_20` sind enthalten. Für Duisburg ist nach ausdrücklicher lokaler Projektvorgabe bis `DU_26` ergänzt. Zusätzliche Kontingente anderer Städte und die vollständigen Poolkontingente der Kreise sind ohne örtliche Liste nicht abschließend bestimmt. Sie werden nicht aus unbekannten Werkfeuerwehrzahlen abgeleitet und können als eigene Einträge oder Katalogdatei ergänzt werden.
+
+Favoriten und eigene Gruppen bleiben bei Projektwechseln erhalten. Beim Wechsel der Bibliothek oder des Projekts werden Suchfilter zurückgesetzt. Eigene gespeicherte Gruppen werden unmittelbar im Katalog angezeigt.
 
 ## JSON
 

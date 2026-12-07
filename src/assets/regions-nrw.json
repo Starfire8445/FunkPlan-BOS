@@ -1,0 +1,326 @@
+[
+  {
+    "code": "AC",
+    "prefix": "11",
+    "name": "Aachen",
+    "type": "city"
+  },
+  {
+    "code": "ACL",
+    "prefix": "12",
+    "name": "Städteregion Aachen",
+    "type": "district"
+  },
+  {
+    "code": "BI",
+    "prefix": "13",
+    "name": "Bielefeld",
+    "type": "city"
+  },
+  {
+    "code": "BM",
+    "prefix": "14",
+    "name": "Rhein-Erft-Kreis",
+    "type": "district"
+  },
+  {
+    "code": "BN",
+    "prefix": "15",
+    "name": "Bonn",
+    "type": "city"
+  },
+  {
+    "code": "BO",
+    "prefix": "16",
+    "name": "Bochum",
+    "type": "city"
+  },
+  {
+    "code": "BOR",
+    "prefix": "17",
+    "name": "Kreis Borken",
+    "type": "district"
+  },
+  {
+    "code": "BOT",
+    "prefix": "18",
+    "name": "Bottrop",
+    "type": "city"
+  },
+  {
+    "code": "COE",
+    "prefix": "19",
+    "name": "Kreis Coesfeld",
+    "type": "district"
+  },
+  {
+    "code": "D",
+    "prefix": "20",
+    "name": "Düsseldorf",
+    "type": "city"
+  },
+  {
+    "code": "DN",
+    "prefix": "21",
+    "name": "Kreis Düren",
+    "type": "district"
+  },
+  {
+    "code": "DO",
+    "prefix": "22",
+    "name": "Dortmund",
+    "type": "city"
+  },
+  {
+    "code": "DU",
+    "prefix": "23",
+    "name": "Duisburg",
+    "type": "city"
+  },
+  {
+    "code": "E",
+    "prefix": "24",
+    "name": "Essen",
+    "type": "city"
+  },
+  {
+    "code": "EN",
+    "prefix": "25",
+    "name": "Ennepe-Ruhr-Kreis",
+    "type": "district"
+  },
+  {
+    "code": "EU",
+    "prefix": "26",
+    "name": "Kreis Euskirchen",
+    "type": "district"
+  },
+  {
+    "code": "GE",
+    "prefix": "27",
+    "name": "Gelsenkirchen",
+    "type": "city"
+  },
+  {
+    "code": "GL",
+    "prefix": "28",
+    "name": "Rheinisch-Bergischer Kreis",
+    "type": "district"
+  },
+  {
+    "code": "GM",
+    "prefix": "29",
+    "name": "Oberbergischer Kreis",
+    "type": "district"
+  },
+  {
+    "code": "GT",
+    "prefix": "30",
+    "name": "Kreis Gütersloh",
+    "type": "district"
+  },
+  {
+    "code": "HA",
+    "prefix": "31",
+    "name": "Hagen",
+    "type": "city"
+  },
+  {
+    "code": "HAM",
+    "prefix": "32",
+    "name": "Hamm",
+    "type": "city"
+  },
+  {
+    "code": "HER",
+    "prefix": "33",
+    "name": "Herne",
+    "type": "city"
+  },
+  {
+    "code": "HF",
+    "prefix": "34",
+    "name": "Kreis Herford",
+    "type": "district"
+  },
+  {
+    "code": "HS",
+    "prefix": "35",
+    "name": "Kreis Heinsberg",
+    "type": "district"
+  },
+  {
+    "code": "HSK",
+    "prefix": "36",
+    "name": "Hochsauerlandkreis",
+    "type": "district"
+  },
+  {
+    "code": "HX",
+    "prefix": "37",
+    "name": "Kreis Höxter",
+    "type": "district"
+  },
+  {
+    "code": "K",
+    "prefix": "38",
+    "name": "Köln",
+    "type": "city"
+  },
+  {
+    "code": "KLE",
+    "prefix": "39",
+    "name": "Kreis Kleve",
+    "type": "district"
+  },
+  {
+    "code": "KR",
+    "prefix": "40",
+    "name": "Krefeld",
+    "type": "city"
+  },
+  {
+    "code": "LEV",
+    "prefix": "41",
+    "name": "Leverkusen",
+    "type": "city"
+  },
+  {
+    "code": "LIP",
+    "prefix": "42",
+    "name": "Kreis Lippe",
+    "type": "district"
+  },
+  {
+    "code": "ME",
+    "prefix": "43",
+    "name": "Kreis Mettmann",
+    "type": "district"
+  },
+  {
+    "code": "MG",
+    "prefix": "44",
+    "name": "Mönchengladbach",
+    "type": "city"
+  },
+  {
+    "code": "MH",
+    "prefix": "45",
+    "name": "Mülheim an der Ruhr",
+    "type": "city"
+  },
+  {
+    "code": "MI",
+    "prefix": "46",
+    "name": "Kreis Minden-Lübbecke",
+    "type": "district"
+  },
+  {
+    "code": "MK",
+    "prefix": "47",
+    "name": "Märkischer Kreis",
+    "type": "district"
+  },
+  {
+    "code": "MS",
+    "prefix": "48",
+    "name": "Münster",
+    "type": "city"
+  },
+  {
+    "code": "NE",
+    "prefix": "49",
+    "name": "Rhein-Kreis Neuss",
+    "type": "district"
+  },
+  {
+    "code": "OB",
+    "prefix": "50",
+    "name": "Oberhausen",
+    "type": "city"
+  },
+  {
+    "code": "OE",
+    "prefix": "51",
+    "name": "Kreis Olpe",
+    "type": "district"
+  },
+  {
+    "code": "PB",
+    "prefix": "52",
+    "name": "Kreis Paderborn",
+    "type": "district"
+  },
+  {
+    "code": "RE",
+    "prefix": "53",
+    "name": "Kreis Recklinghausen",
+    "type": "district"
+  },
+  {
+    "code": "RS",
+    "prefix": "54",
+    "name": "Remscheid",
+    "type": "city"
+  },
+  {
+    "code": "SG",
+    "prefix": "55",
+    "name": "Solingen",
+    "type": "city"
+  },
+  {
+    "code": "SI",
+    "prefix": "56",
+    "name": "Kreis Siegen-Wittgenstein",
+    "type": "district"
+  },
+  {
+    "code": "SO",
+    "prefix": "57",
+    "name": "Kreis Soest",
+    "type": "district"
+  },
+  {
+    "code": "ST",
+    "prefix": "58",
+    "name": "Kreis Steinfurt",
+    "type": "district"
+  },
+  {
+    "code": "SU",
+    "prefix": "59",
+    "name": "Rhein-Sieg-Kreis",
+    "type": "district"
+  },
+  {
+    "code": "UN",
+    "prefix": "60",
+    "name": "Kreis Unna",
+    "type": "district"
+  },
+  {
+    "code": "VIE",
+    "prefix": "61",
+    "name": "Kreis Viersen",
+    "type": "district"
+  },
+  {
+    "code": "W",
+    "prefix": "62",
+    "name": "Wuppertal",
+    "type": "city"
+  },
+  {
+    "code": "WAF",
+    "prefix": "63",
+    "name": "Kreis Warendorf",
+    "type": "district"
+  },
+  {
+    "code": "WES",
+    "prefix": "64",
+    "name": "Kreis Wesel",
+    "type": "district"
+  }
+]

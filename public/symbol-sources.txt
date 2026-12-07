@@ -28,3 +28,7 @@ Die Anwendung kennzeichnet dieses Paket als **überarbeitete Empfehlung** und ne
 - Hessisches Muster-Kommunikationsverzeichnis Stromausfall, bereitgestelltes Bild: Darstellungsvorbild für gemeinsame Kommunikationsfelder und technische Druckgestaltung. Kein Hessisches Landeswappen oder fremdes Logo wird als Anwendungsmarke verwendet.
 
 Eigene importierte Symbole bleiben getrennt gekennzeichnet. Die Anwendung erteilt keine Nutzungsrechte an Benutzerdateien.
+
+## Grundauswahl und Zeichengenerator
+
+Die Grundauswahl ergänzt das Originalpaket um ausdrücklich als Kombinationen behandelte generische Stellen, Fahrzeuge und Einheiten. Grundformen und Organisationsfarben stammen aus dem BBK-System. Stabsstellen sind rund; die Kräftesammelstelle ist gelb, mit Fahrzeuggrundform und KS gekennzeichnet. Generische Einheiten enthalten keine ungefragt spezialisierte Löschfahrzeugfunktion. Eigene Kombinationen werden lokal gespeichert und mit Projektdateien portabel gemacht.

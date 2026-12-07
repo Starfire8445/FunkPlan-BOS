@@ -8,11 +8,14 @@ import {
   autoLayout,
   bounds,
   nodeSize,
+  nodeMetrics,
+  talkText,
   titleOf,
   visibleRows,
   wrapText,
   type Rect,
 } from "../domain/layout";
+import { organizations } from "../domain/symbol-builder";
 import { escapeXml as esc } from "../lib/sanitize";
 
 export type Point = { x: number; y: number };
@@ -72,83 +75,87 @@ export function nodeGraphic(
   p: Project,
   symbols: Map<string, SymbolDefinition>,
 ): string {
-  const { width, height } = nodeSize(n, p);
-  const title = wrapText(titleOf(n), 34),
-    titleH = title.length * 19 + 14;
-  const rows = visibleRows(n, p);
-  const side = n.infoPlacement === "right";
-  let svg = `<rect width="${width}" height="${height}" fill="white"/>`;
-  svg += `<rect x="0.5" y="0.5" width="${width - 1}" height="${titleH - 1}" fill="#f1f3f5" stroke="#344050" stroke-width="1"/>`;
-  svg += svgText(title, 10, 23, 16, "600", "start", 19);
-  const symbol = symbols.get(n.symbolId);
-  if (symbol)
-    svg += nestedSymbol(
-      symbol.svg,
-      side ? 6 : (width - 82) / 2,
-      titleH + 3,
-      82,
-      78,
-      n.id + "-",
-    );
-  else
+  const m = nodeMetrics(n, p),
+    { width, height, titleHeight: titleH, side } = m;
+  let svg = `<rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" fill="white" stroke="#344050" stroke-width="0.9"/>`;
+  svg += `<rect x="0.5" y="0.5" width="${width - 1}" height="${titleH - 1}" fill="#f1f3f5" stroke="#344050" stroke-width="0.9"/>`;
+  svg += svgText(m.title, 10, 23, 16, "600", "start", 19);
+  const symbol = symbols.get(n.symbolId),
+    symbolX = side ? 6 : (width - 82) / 2;
+  if (symbol) {
+    const org = n.organization.toLowerCase();
+    const color =
+      org.includes("thw") || org.includes("technisches hilfswerk")
+        ? organizations.THW
+        : org.includes("polizei")
+          ? organizations.Polizei
+          : org.includes("bundeswehr")
+            ? organizations.Bundeswehr
+            : org.includes("feuerwehr")
+              ? organizations.Feuerwehr
+              : organizations.Hilfsorganisation;
+    const graphic = /^preset-(vehicle|staffel|group|platoon|troop)$/.test(
+      n.symbolId,
+    )
+      ? symbol.svg.replace(/fill="#fa1919"/g, `fill="${color}"`)
+      : symbol.svg;
+    svg += nestedSymbol(graphic, symbolX, titleH + 3, 82, 78, n.id + "-");
+  } else
     svg +=
-      `<rect x="15" y="${titleH + 12}" width="64" height="50" fill="none" stroke="#7c8795" stroke-dasharray="3 3"/>` +
+      `<rect x="${symbolX + 9}" y="${titleH + 12}" width="64" height="50" fill="none" stroke="#7c8795" stroke-dasharray="3 3"/>` +
       svgText(
         ["Zeichen", "fehlt"],
-        47,
+        symbolX + 41,
         titleH + 32,
         12,
         "normal",
         "middle",
         15,
       );
-  let y = titleH + (side ? 0 : 84),
+  let y = titleH + (side ? 0 : 82),
     x = side ? 98 : 0,
     tw = side ? width - 98 : width;
-  for (const row of rows) {
-    const labels = wrapText(row.label, 14),
-      values = wrapText(
-        row.value || (n.keepEmptyFields ? "________________" : ""),
-        side ? 16 : 30,
-      );
-    const rh = Math.max(labels.length, values.length) * 16 + 8;
+  for (const row of m.table) {
+    const rh =
+      (row.stacked
+        ? row.labels.length + row.values.length
+        : Math.max(row.labels.length, row.values.length)) *
+        16 +
+      8;
+    const valueX = x + (row.stacked ? 5 : 90),
+      valueY = y + 17 + (row.stacked ? row.labels.length * 16 : 0);
     svg += `<rect x="${x}" y="${y}" width="${tw}" height="${rh}" fill="white" stroke="#637080" stroke-width="0.65"/>`;
-    svg += svgText(labels, x + 5, y + 17, 12, "600", "start", 16);
-    svg += svgText(values, x + 90, y + 17, 12, "normal", "start", 16);
+    svg += svgText(row.labels, x + 5, y + 17, 12, "600", "start", 16);
+    svg += svgText(row.values, valueX, valueY, 12, "normal", "start", 16);
+    if (row.underlineTotal) {
+      const last = row.values.at(-1) || "",
+        slash = last.lastIndexOf("/"),
+        total = last.slice(slash + 1);
+      if (/^\d+$/.test(total)) {
+        const prefix = last.slice(0, slash + 1),
+          advance = [...prefix].reduce(
+            (sum, c) => sum + (c === "/" ? 3.34 : 6.67),
+            0,
+          );
+        const xx = valueX + advance,
+          yy = valueY + 3 + (row.values.length - 1) * 16;
+        svg += `<line data-strength-total="true" x1="${xx}" y1="${yy}" x2="${xx + total.length * 6.67}" y2="${yy}" stroke="#111" stroke-width="0.8"/>`;
+      }
+    }
     y += rh;
   }
-  y = titleH + (side ? Math.max(82, y - titleH) : y - titleH);
-  const detailText = [n.shortName, n.tacticalText].filter(Boolean).join(" · ");
-  if (detailText) {
-    svg += svgText(
-      wrapText(detailText, 34),
-      8,
-      y + 16,
-      13,
-      "normal",
-      "start",
-      16,
-    );
-    y += wrapText(detailText, 34).length * 16 + 5;
+  y = titleH + m.bodyHeight;
+  if (m.detail.length) {
+    svg += svgText(m.detail, 8, y + 16, 13, "normal", "start", 16);
+    y += m.detail.length * 16 + 5;
   }
-  if (
-    p.view.showTalkgroups &&
-    p.view.mode === "radio" &&
-    n.internalTalkgroups.length
-  ) {
-    svg += svgText(["Intern:"], 8, y + 18, 12, "600");
-    svg += svgText(
-      n.internalTalkgroups.map((t) => `${t.mode} · ${t.name}`),
-      56,
-      y + 18,
-      12,
-      "normal",
-      "start",
-      18,
-    );
+  if (m.internalLines.length) {
+    svg += svgText(["Intern:"], 8, y + 14, 11, "600");
+    svg += svgText(m.internalLines, 8, y + 30, 12, "normal", "start", 16);
   }
   return svg;
 }
+
 const cx = (r: Rect) => r.x + r.width / 2;
 const cy = (r: Rect) => r.y + r.height / 2;
 export function groupRoute(
@@ -174,8 +181,8 @@ export function groupRoute(
   if (c.additional) {
     const outer =
       Math.max(...[...rects.values()].map((r) => r.x + r.width)) +
-      170 +
-      lane * 40;
+      100 +
+      lane * 32;
     const anchor = { x: a.x + a.width, y: cy(a) };
     route.paths.push([anchor, { x: outer, y: anchor.y }]);
     for (const b of targets)
@@ -187,8 +194,18 @@ export function groupRoute(
     labelX = outer;
     labelY = (anchor.y + cy(targets[0])) / 2;
   } else if (allBelow && parent.childrenLayout === "vertical") {
-    const spine = Math.min(...targets.map((t) => t.x)) - 40;
-    const y = a.y + a.height + 58;
+    const spine =
+      Math.min(...targets.map((t) => t.x)) -
+      (p.view.compactLayout !== false ? 18 : 40);
+    const y =
+      a.y +
+      a.height +
+      (p.view.compactLayout !== false
+        ? Math.min(
+            42,
+            (Math.min(...targets.map((t) => t.y)) - a.y - a.height) / 2,
+          )
+        : 58);
     route.paths.push([
       { x: cx(a), y: a.y + a.height },
       { x: cx(a), y },
@@ -203,7 +220,13 @@ export function groupRoute(
     labelX = cx(a);
     labelY = y;
   } else if (allBelow) {
-    const busY = Math.min(...targets.map((b) => b.y)) - 64 - lane * 8;
+    const firstY = Math.min(...targets.map((b) => b.y));
+    const busY =
+      firstY -
+      (p.view.compactLayout !== false
+        ? Math.min(42, Math.max(27, (firstY - a.y - a.height) / 2))
+        : 64) -
+      lane * 8;
     route.paths.push([
       { x: cx(a), y: a.y + a.height },
       { x: cx(a), y: busY },
@@ -238,12 +261,10 @@ export function groupRoute(
     }
   }
   if (p.view.showTalkgroups && p.view.mode === "radio" && c.talkgroups.length) {
-    const lines = c.talkgroups.flatMap((t) =>
-      wrapText(`${t.mode} · ${t.name}`, 31),
-    );
+    const lines = c.talkgroups.flatMap((t) => wrapText(talkText(t, p), 31));
     const width = Math.max(
-      170,
-      Math.min(290, Math.max(...lines.map((l) => l.length)) * 7.5 + 32),
+      84,
+      Math.min(268, Math.max(...lines.map((l) => l.length)) * 7 + 28),
     );
     route.label = {
       x: labelX,

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Upload, ShieldCheck, Database, Trash2 } from "lucide-react";
+import { Upload, Download, ShieldCheck, Database, Trash2 } from "lucide-react";
 import {
   blankProject,
   defaultSettings,
@@ -7,13 +7,15 @@ import {
 } from "../domain/model";
 import { useStore } from "../state/store";
 import { clearLocalData, defaultPreferences } from "../lib/db";
+import { saveSettings, parseSettings, readTextFile } from "../lib/files";
 import { safeLogo } from "../lib/sanitize";
 import { Button, Modal, Select, TextField } from "./common";
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const preferences = useStore((s) => s.preferences);
   const [tab, setTab] = useState("defaults"),
     [clearing, setClearing] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
+  const input = useRef<HTMLInputElement>(null),
+    settingsInput = useRef<HTMLInputElement>(null);
   const settings = preferences.settings;
   const patch = (p: Partial<ApplicationSettings>) =>
     useStore.getState().preferencesEdit((a) => Object.assign(a.settings, p));
@@ -76,6 +78,28 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                 <option value="portrait">Hochformat</option>
               </Select>
             </div>
+            <TextField
+              label="Standard-Unterlagenart"
+              value={settings.purpose || "Funkskizze"}
+              onCommit={(purpose) => patch({ purpose })}
+            />
+            <div className="field-columns">
+              <TextField
+                label="Standard-Version"
+                value={settings.revision || "1.0"}
+                onCommit={(revision) => patch({ revision })}
+              />
+              <TextField
+                label="Standard-Stand"
+                value={settings.status || "Entwurf"}
+                onCommit={(status) => patch({ status })}
+              />
+            </div>
+            <TextField
+              label="Standard-Plannummer"
+              value={settings.planNumber || ""}
+              onCommit={(planNumber) => patch({ planNumber })}
+            />
             <h3>Organisationslogo</h3>
             {settings.logo && (
               <img
@@ -106,6 +130,14 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                   p.metadata.logo = settings.logo;
                   p.print.paper = settings.paper;
                   p.print.orientation = settings.orientation;
+                  for (const key of [
+                    "purpose",
+                    "revision",
+                    "status",
+                    "planNumber",
+                  ] as const)
+                    if (settings[key] !== undefined)
+                      p.metadata[key] = settings[key]!;
                 });
                 useStore
                   .getState()
@@ -129,6 +161,70 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             >
               Aktuelle Anzeige als Vorgabe speichern
             </Button>
+            <Button
+              className="full"
+              onClick={() => {
+                const p = useStore.getState().project;
+                patch({
+                  service: p.metadata.service,
+                  author: p.metadata.author,
+                  logo: p.metadata.logo,
+                  purpose: p.metadata.purpose,
+                  revision: p.metadata.revision,
+                  status: p.metadata.status,
+                  planNumber: p.metadata.planNumber,
+                  paper: p.print.paper,
+                  orientation: p.print.orientation,
+                  view: structuredClone(p.view),
+                });
+                useStore
+                  .getState()
+                  .notify(
+                    "Kopfzeile, Logo und Darstellung aus dem aktuellen Projekt als Vorgaben übernommen.",
+                  );
+              }}
+            >
+              Aktuelles Projekt als Vorgaben übernehmen
+            </Button>
+            <div className="button-row">
+              <Button
+                icon={Download}
+                className="primary"
+                onClick={() => saveSettings(settings)}
+              >
+                Vorgaben als Datei speichern
+              </Button>
+              <Button
+                icon={Upload}
+                onClick={() => settingsInput.current?.click()}
+              >
+                Vorgaben laden
+              </Button>
+            </div>
+            <input
+              hidden
+              ref={settingsInput}
+              type="file"
+              accept=".json"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (!file) return;
+                try {
+                  const settings = parseSettings(
+                    await readTextFile(file, 4 * 1024 * 1024),
+                  );
+                  patch(settings);
+                  useStore
+                    .getState()
+                    .notify(
+                      "Vorgaben geladen. Über „Vorgaben auf aktuelles Projekt anwenden“ werden sie in die offene Planung übernommen.",
+                    );
+                } catch (e) {
+                  useStore.getState().notify((e as Error).message);
+                }
+              }}
+            />
             <input
               ref={input}
               hidden
@@ -246,70 +342,70 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           <>
             <h3>Zeichenbasis</h3>
             <p>
-              661 mitgegebene Original-SVGs aus dem BBK/BABZ-Paket „Taktische
-              Zeichen im Bevölkerungsschutz – Empfehlungen zur Einführung einer
-              FwDV 102/DV 102“. Begleitende Hinweise vom 10.02.2025;
-              Publikation: Mai 2024, erste Auflage.
+              Die taktischen Zeichen stammen aus den Empfehlungen des
+              Bundesamtes für Bevölkerungsschutz und Katastrophenhilfe (BBK).
+              Eigene Kombinationen werden als eigene Symbole gespeichert.
             </p>
             <p>
-              Das Paket wird als überarbeitete Empfehlung geführt. FunkPlan BOS
-              bestätigt damit keine verbindliche Einführung einer
-              Dienstvorschrift. Projektbezogene Vorgaben der eigenen
-              Organisation sind maßgeblich.
-            </p>
-            <p>
-              © Bundesamt für Bevölkerungsschutz und Katastrophenhilfe.
-              Quellenangabe erforderlich; kostenlose Weitergabe. Code- und
-              Symbolrechte sind getrennt dokumentiert.
-            </p>
-            <a
-              href="https://www.lernplattform-babz-bund.de/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              BBK/BABZ-Lernplattform
-            </a>
-            <p>
+              <a
+                href="https://www.lernplattform-babz-bund.de/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                BBK/BABZ-Lernplattform
+              </a>{" "}
+              ·{" "}
               <a
                 href={import.meta.env.BASE_URL + "symbol-sources.txt"}
                 target="_blank"
                 rel="noreferrer"
               >
-                Zeichenquellen und Nutzungsbedingungen
+                Quellen und Nutzungsbedingungen
               </a>
-            </p>
-            <h3>Digitalfunk und Rufgruppen</h3>
-            <p>
-              IdF NRW: Nutzungskonzept Rufgruppen nichtpolizeiliche
-              Gefahrenabwehr NRW, Version 4.1, Stand 05.10.2026; Taschenkarte
-              Digitalfunk BOS, 10/2026.
-            </p>
-            <p>
-              Der Katalog enthält einen dokumentierten Auszug. Er prüft keine
-              Schaltberechtigung, Zuweisung, örtliche Verfügbarkeit oder
-              taktische Zulässigkeit. Regionale Kataloge können als JSON oder
-              CSV importiert werden.
-            </p>
-            <h3>Weitere Referenzen</h3>
-            <p>
-              SKK: Empfehlungen für Taktische Zeichen im Bevölkerungsschutz,
-              zweite korrigierte Auflage Januar 2012. Die Skizzen „Brand
-              Hochhaus“, „Bereitschaft 1“ und das hessische
-              Kommunikationsverzeichnis dienen als Darstellungsvorbilder. Ihre
-              Original-Kontaktdaten werden nicht mitgeliefert.
             </p>
             <h3>Bedienung</h3>
             <p>
-              Element anklicken: Eigenschaften bearbeiten. Linie anklicken:
-              gemeinsame Kommunikation bearbeiten. Doppelklick auf eine
-              unbelegte Führungslinie: Kommunikation anlegen. Mehrfachauswahl
-              mit Strg/⌘ oder Umschalt. Rechtsklick auf ein Element:
-              Kontextmenü.
+              Wähle ein Element im Organisationsbaum oder in der Skizze. Rechts
+              bearbeitest du Typ, Bezeichnung, OPTA, Ansprechpartner,
+              Telefonnummer und Mannschaftsstärke. Die Nummer ist z. B. die
+              Einsatzabschnittsnummer; die Kurzbezeichnung ist eine zusätzliche
+              Kennung. Ein Typwechsel benennt nur automatisch benannte Elemente
+              um.
+            </p>
+            <p>
+              Rechtsklick auf ein Element: Unterelement nach unten oder
+              neutrales seitliches Element links/rechts anlegen. Den Elementtyp
+              und das taktische Zeichen kannst du danach unabhängig auswählen.
+              Neue Zeichen findest du im Katalog; unter „Eigene Symbole“ lässt
+              sich ein Zeichen aus Grundform, Organisationsfarbe, Zusatzzeichen
+              und Beschriftung zusammensetzen.
+            </p>
+            <p>
+              Eine bestehende Linie anklicken, um ihre Rufgruppen und gemeinsam
+              verbundenen Ziele zu bearbeiten. „Kommunikation hinzufügen“ öffnet
+              eine Auswahl von Ausgangspunkt und Zielen für eine freie
+              Verbindung. Eine gemeinsame Verbindung kann mehrere Empfänger und
+              bis zu drei Rufgruppen enthalten. Interne Rufgruppen gehören
+              dagegen nur zum ausgewählten Element.
+            </p>
+            <p>
+              Öffne links den Rufgruppenkatalog, suche nach Stadt, Kürzel,
+              Rufgruppenname oder Kurzwahl und klicke einen Eintrag zum Zuweisen
+              an. Eigene Rufgruppen erscheinen nach dem Speichern im Katalog.
+              „Alle Filter zurücksetzen“ zeigt wieder den gesamten Katalog; der
+              Stern markiert Favoriten.
+            </p>
+            <p>
+              Projektlogo und Kopfzeile bearbeitest du unter
+              Projektinformationen. In den Einstellungen können diese Angaben
+              als Vorgaben übernommen, als Datei gespeichert und später geladen
+              werden. Die Druckvorschau enthält alle Planangaben oben und lässt
+              den unteren Bereich für die Skizze frei.
             </p>
             <p>
               Strg/⌘+S: Projektdatei · Strg/⌘+Z: Rückgängig · Strg/⌘+Umschalt+Z:
               Wiederholen · Strg/⌘+D: Duplizieren · F: Gesamtansicht · Entf:
-              Auswahl löschen.
+              Auswahl löschen. Mehrfachauswahl mit Strg/⌘ oder Umschalt.
             </p>
             <p>
               <a
@@ -321,7 +417,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               </a>
             </p>
             <p className="small muted">
-              FunkPlan BOS 1.0 · React Flow, jsPDF, SVG2PDF, DOMPurify, idb,
+              FunkPlan BOS 1.1 · React Flow, jsPDF, SVG2PDF, DOMPurify, idb,
               Zustand und weitere freie Bibliotheken. Vollständige Quellen und
               Lizenzhinweise im Projektverzeichnis.
             </p>

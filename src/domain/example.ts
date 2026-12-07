@@ -77,7 +77,7 @@ export function exampleProject(): Project {
     },
   );
   const group = add("Gruppe", "Löschgruppe 1", sections[0]);
-  group.strength = "1/8/9";
+  group.strengthParts = { leaders: 0, groupLeaders: 1, crew: 8 };
   const engine = add("Fahrzeug", "Löschgruppenfahrzeug", sections[0]);
   engine.symbolId = symbolByReference("C.2.7");
   engine.callsign = "Muster LF 1";

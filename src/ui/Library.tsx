@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ChevronRight,
   ChevronDown,
@@ -35,7 +35,8 @@ import {
   saveProject,
 } from "../lib/files";
 import { sanitizeSvg } from "../lib/sanitize";
-import { Button, Modal, TextField, Select } from "./common";
+import { SymbolBuilderDialog } from "./SymbolBuilderDialog";
+import { Button, Check, Modal, TextField, Select } from "./common";
 export type LibraryTab =
   "structure" | "symbols" | "catalog" | "favorites" | "templates" | "own";
 const tabs = [
@@ -71,6 +72,21 @@ export function Library({
     [addKind, setAddKind] =
       useState<OrganizationNode["kind"]>("Einsatzabschnitt");
   const [editTalk, setEditTalk] = useState<CatalogEntry>();
+  const [builderOpen, setBuilderOpen] = useState(false),
+    [ownOnly, setOwnOnly] = useState(false),
+    [recentTalkId, setRecentTalkId] = useState("");
+  const resetFilters = () => {
+    setQuery("");
+    setCategory("");
+    setMode("");
+    setRegion("");
+    setOrganization("");
+    setLimit(60);
+    setOwnOnly(false);
+  };
+  useEffect(() => {
+    resetFilters();
+  }, [tab, project.id]);
   const input = useRef<HTMLInputElement>(null),
     catalogInput = useRef<HTMLInputElement>(null),
     templateInput = useRef<HTMLInputElement>(null);
@@ -98,16 +114,18 @@ export function Library({
     .filter(
       (t) =>
         (tab !== "favorites" || preferences.favorites.includes(t.id)) &&
+        (!ownOnly || t.own) &&
         (!category || t.category === category) &&
         (!mode || t.mode === mode) &&
         (!region || t.region === region) &&
         (!organization || t.organization === organization) &&
-        `${t.name} ${t.quickDial} ${t.region} ${t.category}`
+        `${t.name} ${t.quickDial} ${t.region} ${t.category} ${t.displayName || ""} ${(t.aliases || []).join(" ")}`
           .toLocaleLowerCase("de")
           .includes(q),
     )
     .sort(
       (a, b) =>
+        Number(b.id === recentTalkId) - Number(a.id === recentTalkId) ||
         Number(preferences.favorites.includes(b.id)) -
           Number(preferences.favorites.includes(a.id)) ||
         a.name.localeCompare(b.name, "de", { numeric: true }),
@@ -258,6 +276,15 @@ export function Library({
       <div className="library-scroll">
         {tab === "structure" && (
           <>
+            <div className="library-shortcuts">
+              <Button
+                icon={Radio}
+                className="full"
+                onClick={() => switchTab("catalog")}
+              >
+                Rufgruppenkatalog öffnen
+              </Button>
+            </div>
             <div className="library-meta">
               <span>{project.nodes.length} Elemente</span>
               <button
@@ -330,7 +357,7 @@ export function Library({
                 <div className="symbol-tile-wrap" key={s.id}>
                   <button
                     className={`symbol-tile ${selectedNode?.symbolId === s.id ? "active" : ""}`}
-                    title={`${s.reference} ${s.label}\n${s.source}`}
+                    title={`${s.reference} ${s.label}`}
                     onClick={() => chooseSymbol(s)}
                   >
                     <img
@@ -394,6 +421,14 @@ export function Library({
         {(tab === "catalog" || tab === "favorites") && (
           <>
             <div className="library-filter">
+              <Check
+                label="Nur eigene Rufgruppen"
+                checked={ownOnly}
+                onChange={setOwnOnly}
+              />
+              <button className="text-button" onClick={resetFilters}>
+                Alle Filter zurücksetzen
+              </button>
               <div className="field-columns">
                 <Select label="Betriebsart" value={mode} onChange={setMode}>
                   <option value="">Alle</option>
@@ -482,16 +517,15 @@ export function Library({
                   className="talkgroup-select"
                   title={`${t.source}\n${t.note}`}
                   onClick={() =>
-                    useStore
-                      .getState()
-                      .assignTalk({
-                        name: t.name,
-                        mode: t.mode,
-                        catalogId: t.id,
-                      })
+                    useStore.getState().assignTalk({
+                      name: t.name,
+                      mode: t.mode,
+                      catalogId: t.id,
+                    })
                   }
                 >
                   <strong>{t.name}</strong>
+                  {t.displayName && <span>{t.displayName}</span>}
                   <span>
                     {t.mode} · {t.quickDial ? `KW ${t.quickDial}` : t.category}
                   </span>
@@ -541,16 +575,14 @@ export function Library({
                     project.metadata.title,
                   );
                   if (name?.trim())
-                    useStore
-                      .getState()
-                      .templatesEdit((ts) =>
-                        ts.push({
-                          id: uid(),
-                          name: name.trim(),
-                          project: structuredClone(project),
-                          updated: new Date().toISOString(),
-                        }),
-                      );
+                    useStore.getState().templatesEdit((ts) =>
+                      ts.push({
+                        id: uid(),
+                        name: name.trim(),
+                        project: structuredClone(project),
+                        updated: new Date().toISOString(),
+                      }),
+                    );
                 }}
               >
                 Aktuelles Projekt als Vorlage
@@ -641,6 +673,15 @@ export function Library({
         )}
       </div>
       <footer className="library-footer">
+        {tab === "own" && (
+          <Button
+            className="primary full"
+            onClick={() => setBuilderOpen(true)}
+            disabled={!symbols.some((s) => s.reference === "1.1")}
+          >
+            Taktischer Zeichengenerator
+          </Button>
+        )}
         {tab === "structure" ? (
           <>
             <select
@@ -790,29 +831,35 @@ export function Library({
           if (!file) return;
           try {
             const p = parseProject(await readTextFile(file));
-            useStore
-              .getState()
-              .templatesEdit((ts) =>
-                ts.push({
-                  id: uid(),
-                  name: p.metadata.title,
-                  project: p,
-                  updated: new Date().toISOString(),
-                }),
-              );
+            useStore.getState().templatesEdit((ts) =>
+              ts.push({
+                id: uid(),
+                name: p.metadata.title,
+                project: p,
+                updated: new Date().toISOString(),
+              }),
+            );
           } catch (err) {
             useStore.getState().notify((err as Error).message);
           }
         }}
       />
+      {builderOpen && (
+        <SymbolBuilderDialog onClose={() => setBuilderOpen(false)} />
+      )}
       {editTalk && (
         <Modal title="Eigene Rufgruppe" onClose={() => setEditTalk(undefined)}>
           <div className="modal-body">
-            <TextField
-              label="Rufgruppenname"
-              value={editTalk.name}
-              onCommit={(name) => setEditTalk((v) => v && { ...v, name })}
-            />
+            <label className="field">
+              <span>Rufgruppenname</span>
+              <input
+                aria-label="Rufgruppenname"
+                value={editTalk.name}
+                onChange={(e) =>
+                  setEditTalk({ ...editTalk, name: e.target.value })
+                }
+              />
+            </label>
             <Select
               label="Kommunikationsart"
               value={editTalk.mode}
@@ -868,22 +915,32 @@ export function Library({
                       { ...editTalk, own: true },
                     ]);
                   });
+                  resetFilters();
+                  setRecentTalkId(editTalk.id);
+                  onTab("catalog");
+                  useStore
+                    .getState()
+                    .notify(
+                      `Rufgruppe „${editTalk.name}“ gespeichert. Zum Zuweisen den Eintrag im Katalog anklicken.`,
+                    );
                   setEditTalk(undefined);
                 }}
               >
-                Speichern
+                Rufgruppe speichern
               </Button>
-              <Button
-                className="danger-text"
-                onClick={() => {
-                  useStore.getState().preferencesEdit((p) => {
-                    p.entries = p.entries.filter((t) => t.id !== editTalk.id);
-                  });
-                  setEditTalk(undefined);
-                }}
-              >
-                Löschen
-              </Button>
+              {preferences.entries.some((t) => t.id === editTalk.id) && (
+                <Button
+                  className="danger-text"
+                  onClick={() => {
+                    useStore.getState().preferencesEdit((p) => {
+                      p.entries = p.entries.filter((t) => t.id !== editTalk.id);
+                    });
+                    setEditTalk(undefined);
+                  }}
+                >
+                  Löschen
+                </Button>
+              )}
             </div>
           </div>
         </Modal>

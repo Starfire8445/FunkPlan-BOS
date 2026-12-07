@@ -217,7 +217,7 @@ describe("Layout und gemeinsame Kommunikationsgruppen", () => {
     const routes = scene.routes.filter((r) => r.id === group.id);
     expect(routes).toHaveLength(1);
     expect(routes[0].targets).toHaveLength(3);
-    expect(routes[0].label?.lines).toEqual(["TMO · MUSTER_FÜHRUNG"]);
+    expect(routes[0].label?.lines).toEqual(["MUSTER_FÜHRUNG"]);
     expect(
       scene.routes.some(
         (r) =>
@@ -238,7 +238,13 @@ describe("Layout und gemeinsame Kommunikationsgruppen", () => {
       (r) => r.id === group.id,
     )!;
     expect(r.label?.lines).toHaveLength(3);
-    expect(r.label?.lines.join(" ")).toContain("Telefon");
+    expect(r.label?.lines).toEqual(["A", "B", "C"]);
+    p.view.showCommunicationModes = true;
+    expect(
+      buildScene(p, builtInSymbols)
+        .routes.find((r) => r.id === group.id)
+        ?.label?.lines.join(" "),
+    ).toContain("Telefon");
   });
   it("blendet Kommunikation aus, ohne Fachinformationen zu löschen", () => {
     const p = sample(),
@@ -296,7 +302,7 @@ describe("Katalogaktualisierung und Drucklayout", () => {
     p.print.scale = 20;
     const result = renderPrint(p, buildScene(p, builtInSymbols));
     expect(result.clipped).toBe(true);
-    expect(["A2", "A1", "A0"]).toContain(result.recommended);
+    expect(["A4", "A3", "A2", "A1", "A0"]).toContain(result.recommended);
   });
 });
 

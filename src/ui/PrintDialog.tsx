@@ -93,14 +93,9 @@ export function PrintDialog({
             checked={project.print.frame}
             onChange={(frame) => patch({ frame })}
           />
-          <Check
-            label="Legende anzeigen"
-            checked={project.print.legend}
-            onChange={(legend) => patch({ legend })}
-          />
           <p className="small muted">
-            Schriftfeld und Kopfzeile behalten ihre Größe. Die Skizze wird
-            separat skaliert.
+            Die Kopfzeile mit Version, Bearbeitung und Stand bleibt gleich groß.
+            Die Skizze wird separat skaliert.
           </p>
           {(sheet.minFontMm < 2.5 || sheet.clipped) && (
             <div className="notice warning">

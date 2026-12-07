@@ -1,3 +1,5 @@
+import { strengthParts, strengthText } from "../domain/strength";
+import { LogoControl } from "./LogoControl";
 import {
   Copy,
   Plus,
@@ -110,6 +112,26 @@ function NodeInspector({
       if (node) Object.assign(node, data);
     }, layout);
   const excluded = new Set(descendants(project, n.id));
+  const parts = strengthParts(n);
+  const contactValue = (labels: string[]) =>
+    n.fields.find((f) => labels.includes(f.label.toLowerCase()))?.value || "";
+  const patchContact = (label: string, value: string, aliases: string[]) => {
+    const existing = n.fields.find((f) =>
+      aliases.includes(f.label.toLowerCase()),
+    );
+    const fields = existing
+      ? n.fields.filter((f) => f.id !== existing.id)
+      : [...n.fields];
+    if (value.trim())
+      fields.push({
+        id: existing?.id || uid(),
+        label,
+        value,
+        visible: true,
+        contact: true,
+      });
+    patch({ fields });
+  };
   return (
     <>
       <Section
@@ -126,19 +148,29 @@ function NodeInspector({
             label="Nummer"
             value={n.number}
             onCommit={(number) => patch({ number })}
+            placeholder="z. B. 1 für EA 1"
           />
           <TextField
             label="Kurzbezeichnung"
             value={n.shortName}
             onCommit={(shortName) => patch({ shortName })}
+            placeholder="Optionale Kennung"
           />
         </div>
+        <p className="small muted">
+          Nummer: z. B. Einsatzabschnitt 1. Kurzbezeichnung: optionale
+          zusätzliche Kennung.
+        </p>
         <Select
           label="Elementtyp"
           value={n.kind}
           onChange={(kind) =>
             patch({
               kind: kind as OrganizationNode["kind"],
+              label:
+                n.label === n.kind || n.label === "Neues Element"
+                  ? kind
+                  : n.label,
               symbolId: defaultSymbol(kind as OrganizationNode["kind"]),
             })
           }
@@ -148,7 +180,7 @@ function NodeInspector({
           ))}
         </Select>
         <TextField
-          label="Funkrufname"
+          label="OPTA / Funkrufname"
           value={n.callsign}
           onCommit={(callsign) => patch({ callsign })}
         />
@@ -158,11 +190,83 @@ function NodeInspector({
           onCommit={(organization) => patch({ organization })}
         />
         <TextField
-          label="Mannschaftsstärke"
-          value={n.strength}
-          onCommit={(strength) => patch({ strength })}
-          placeholder="z. B. 1/8/9"
+          label="Ansprechpartner"
+          value={contactValue([
+            "ansprechpartner",
+            "verantwortlich",
+            "kontaktperson",
+          ])}
+          onCommit={(value) =>
+            patchContact("Ansprechpartner", value, [
+              "ansprechpartner",
+              "verantwortlich",
+              "kontaktperson",
+            ])
+          }
         />
+        <TextField
+          label="Telefonnummer"
+          value={contactValue(["telefon", "telefonnummer"])}
+          onCommit={(value) =>
+            patchContact("Telefon", value, ["telefon", "telefonnummer"])
+          }
+        />
+        <div className="strength-editor">
+          <h3>Mannschaftsstärke</h3>
+          <div className="strength-fields">
+            {(
+              [
+                ["leaders", "VF / ZF"],
+                ["groupLeaders", "Gruppenführer"],
+                ["crew", "Mannschaft"],
+              ] as const
+            ).map(([key, label]) => (
+              <label className="field" key={key}>
+                <span>{label}</span>
+                <input
+                  aria-label={label}
+                  type="number"
+                  min="0"
+                  max="9999"
+                  value={parts?.[key] ?? ""}
+                  onChange={(e) => {
+                    const value = Number(e.target.value || 0);
+                    if (!Number.isInteger(value) || value < 0 || value > 9999)
+                      return;
+                    const strengthParts = {
+                      leaders: parts?.leaders || 0,
+                      groupLeaders: parts?.groupLeaders || 0,
+                      crew: parts?.crew || 0,
+                      [key]: value,
+                    };
+                    patch({ strengthParts, strength: "" });
+                  }}
+                />
+              </label>
+            ))}
+          </div>
+          <div className="strength-result">
+            {parts ? (
+              <>
+                <span>
+                  {parts.leaders}/{parts.groupLeaders}/{parts.crew}/
+                </span>
+                <u>{parts.leaders + parts.groupLeaders + parts.crew}</u>
+              </>
+            ) : (
+              "Summe wird automatisch berechnet"
+            )}
+            {(n.strength || n.strengthParts) && (
+              <Button
+                onClick={() =>
+                  patch({ strength: "", strengthParts: undefined })
+                }
+              >
+                Zurücksetzen
+              </Button>
+            )}
+          </div>
+        </div>
       </Section>
       <Section title="Taktisches Zeichen">
         <Button icon={Image} className="full" onClick={onSymbols}>
@@ -556,6 +660,10 @@ export function ProjectInspector({ project: p }: { project: Project }) {
   return (
     <>
       <Section title="Projektinformationen">
+        <LogoControl
+          value={p.metadata.logo}
+          onChange={(logo) => metadata("logo", logo)}
+        />
         <TextField
           label="Plantitel"
           value={p.metadata.title}
@@ -600,6 +708,16 @@ export function ProjectInspector({ project: p }: { project: Project }) {
         />
       </Section>
       <Section title="Anzeigeoptionen">
+        <Check
+          label="Kompakte Abstände"
+          checked={p.view.compactLayout !== false}
+          onChange={(v) =>
+            commit((p) => {
+              p.view.compactLayout = v;
+              p.positions = autoLayout(p);
+            })
+          }
+        />
         {(
           [
             ["showTalkgroups", "Rufgruppen"],
@@ -609,7 +727,7 @@ export function ProjectInspector({ project: p }: { project: Project }) {
             ["showStrength", "Mannschaftsstärken"],
             ["showNotes", "Bemerkungen"],
             ["showAdditional", "Zusätzliche Verbindungen"],
-            ["showLegend", "Legende im Druck"],
+            ["showCommunicationModes", "TMO / DMO vor Rufgruppen anzeigen"],
             ["grid", "Raster"],
             ["snap", "Am Raster einrasten"],
             ["pageBoundary", "Druckseitenbegrenzung"],

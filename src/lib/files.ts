@@ -1,4 +1,6 @@
+import { defaultSymbol, symbolByReference } from "../domain/symbols";
 import Papa from "papaparse";
+import { z } from "zod";
 import {
   assertStructure,
   catalogSchema,
@@ -6,7 +8,10 @@ import {
   type Project,
   type TalkgroupCatalog,
 } from "../domain/model";
+import { viewSchema, type ApplicationSettings } from "../domain/model";
 import { safeLogo, sanitizeSvg } from "./sanitize";
+import { autoLayout } from "../domain/layout";
+import { strengthParts } from "../domain/strength";
 
 export function migrateProject(raw: unknown): Project {
   if (!raw || typeof raw !== "object")
@@ -28,6 +33,33 @@ export function migrateProject(raw: unknown): Project {
   p.ownSymbols = p.ownSymbols.map((s) => ({ ...s, svg: sanitizeSvg(s.svg) }));
   p.metadata.logo = safeLogo(p.metadata.logo);
   assertStructure(p);
+  for (const n of p.nodes) {
+    if (!n.strengthParts && n.strength) {
+      const parts = strengthParts(n),
+        values = n.strength.split("/").map(Number);
+      if (
+        parts &&
+        parts.leaders + parts.groupLeaders + parts.crew === values.at(-1)
+      )
+        n.strengthParts = parts;
+    }
+  }
+  const rawView = data.view as Record<string, unknown> | undefined;
+  if (rawView?.compactLayout === undefined && p.nodes.length) {
+    for (const n of p.nodes) {
+      const old =
+        n.kind === "Stabsstelle"
+          ? "1.1"
+          : n.kind === "Kräftesammelstelle"
+            ? "1.6"
+            : n.kind === "Fahrzeug"
+              ? "1.3"
+              : "";
+      if (old && n.symbolId === symbolByReference(old))
+        n.symbolId = defaultSymbol(n.kind);
+    }
+    p.positions = autoLayout(p, undefined, true);
+  }
   return p;
 }
 export function parseProject(input: string): Project {
@@ -95,4 +127,38 @@ export function parseCatalog(input: string, csv = false): TalkgroupCatalog {
     });
   }
   return catalogSchema.parse(JSON.parse(input));
+}
+const settingsSchema = z.object({
+  service: z.string().max(1000),
+  author: z.string().max(1000),
+  logo: z.string().max(3 * 1024 * 1024),
+  paper: z.enum(["A4", "A3", "A2", "A1", "A0"]),
+  orientation: z.enum(["landscape", "portrait"]),
+  view: viewSchema.optional(),
+  purpose: z.string().max(1000).optional(),
+  revision: z.string().max(1000).optional(),
+  status: z.string().max(1000).optional(),
+  planNumber: z.string().max(1000).optional(),
+});
+export function saveSettings(settings: ApplicationSettings) {
+  download(
+    JSON.stringify(
+      { format: "FunkPlanBOS-Settings", version: 1, settings },
+      null,
+      2,
+    ),
+    "FunkPlan-BOS-Vorgaben.json",
+  );
+}
+export function parseSettings(text: string): ApplicationSettings {
+  const parsed = z
+    .object({
+      format: z.literal("FunkPlanBOS-Settings"),
+      version: z.literal(1),
+      settings: settingsSchema,
+    })
+    .safeParse(JSON.parse(text));
+  if (!parsed.success)
+    throw new Error("Keine gültige FunkPlan-BOS-Vorgabendatei.");
+  return { ...parsed.data.settings, logo: safeLogo(parsed.data.settings.logo) };
 }

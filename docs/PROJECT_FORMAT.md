@@ -13,7 +13,7 @@ Dateiendung: `.funkplan.json`. UTF-8-JSON, keine externen Projektressourcen erfo
 | `communications` | Mehrpunktbeziehungen mit `sourceId`, mehreren `targetIds`, bis zu drei `talkgroups`, Bezeichnung und Kennzeichnung zusätzlicher Kommunikation |
 | `positions` | Kartenobjekt pro Element-ID mit x, y, `fixed` sowie optional `manual` |
 | `view` | Ansichtsmodus und rein visuelle Anzeigeoptionen |
-| `print` | Papier, Ausrichtung, Skalierungsmodus, Skalierungswert und Rahmen-/Legendenoptionen |
+| `print` | Papier, Ausrichtung, Skalierungsmodus, Skalierungswert und Rahmenoption; alte Legendenflags bleiben nur zur Dateikompatibilität erhalten |
 | `ownSymbols` | Eigene verwendbare SVGs samt Metadaten und Quellenhinweisen |
 
 Talkgroup: `{ "mode": "TMO", "name": "MUSTER_FÜHRUNG", "catalogId": "optional-stabile-id" }`. Zulässige Modi: TMO, DMO, TMOa, Telefon, Mobiltelefon, Analogfunk, Sonstige. Die freie Bezeichnung bleibt gespeichert, auch wenn der Katalogeintrag später entfällt.
@@ -25,3 +25,9 @@ Der definitive maschinenlesbare Vertrag ist `projectSchema` in `src/domain/model
 Importgrenzen: 30 MB Dateigröße, 5.000 Elemente, 10.000 Kommunikationsgruppen, 1 MB pro eigenem SVG. IDs dürfen keine reservierten Objekt-Prototypschlüssel verwenden. Doppelte Element-IDs, mehrere organisatorische Eltern, fehlende Referenzen und Zyklen werden abgelehnt. Leere Bezeichnungen oder fehlende Rufgruppenzuweisungen sind dagegen bearbeitbare Prüfhinweise.
 
 Vorlagen verwenden dieselben vollständigen Projektdaten. Beim Öffnen aus einer Vorlage erhält das neue Projekt eine neue Projekt-ID und eigene Datenkopien. Spätere Änderungen am Projekt ändern die Vorlage nicht.
+
+## Erweiterungen in Anwendungsversion 1.1
+
+Das portable Dateiformat bleibt Version 1. Neue optionale Angaben sind `strengthParts` (Führer, Gruppenführer/Unterführer, Mannschaft) und die Anzeigeoptionen `showCommunicationModes` sowie `compactLayout`. Alte Dateien erhalten passende Standardwerte. Automatisch angeordnete alte Projekte werden kompakt neu angeordnet; manuelle/fixierte Positionen bleiben erhalten. Eindeutige alte Standardzeichen für Stabsstelle, Kräftesammelstelle und generische Fahrzeuge werden berichtigt. Eigene Zeichen und bewusst detaillierte Originalzeichen bleiben erhalten.
+
+Vorgaben verwenden ein separates Format: `{ "format": "FunkPlanBOS-Settings", "version": 1, "settings": { ... } }`. Es enthält Dienststelle, Bearbeitung, Logo, Druck-/Anzeigevorgaben sowie Vorgaben für Unterlagenart, Version, Stand und Plannummer. Beim Laden werden Format und Logo geprüft; die Anwendung auf das aktuelle Projekt erfolgt ausdrücklich über die zugehörige Schaltfläche.

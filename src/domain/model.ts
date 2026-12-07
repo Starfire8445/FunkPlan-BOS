@@ -11,6 +11,7 @@ export const kinds = [
   "Fachberater",
   "Einsatzabschnitt",
   "Untereinsatzabschnitt",
+  "Untereinsatzabschnittsleitung",
   "Einsatzabschnittsleitung",
   "Bereitschaft",
   "Abteilung",
@@ -65,6 +66,13 @@ export const nodeSchema = z.object({
   callsign: text,
   organization: text,
   strength: text,
+  strengthParts: z
+    .object({
+      leaders: z.number().int().min(0).max(9999),
+      groupLeaders: z.number().int().min(0).max(9999),
+      crew: z.number().int().min(0).max(9999),
+    })
+    .optional(),
   notes: text,
   tacticalText: text,
   fields: z.array(fieldSchema).max(100),
@@ -101,6 +109,8 @@ export const symbolSchema = z.object({
 });
 export const viewSchema = z.object({
   showTalkgroups: z.boolean(),
+  showCommunicationModes: z.boolean().default(false),
+  compactLayout: z.boolean().default(true),
   showInfo: z.boolean(),
   showContacts: z.boolean(),
   showCallsigns: z.boolean(),
@@ -166,6 +176,8 @@ export const catalogEntrySchema = z.object({
   source: text,
   note: text,
   own: z.boolean(),
+  displayName: text.optional(),
+  aliases: z.array(text).optional(),
 });
 export const catalogSchema = z.object({
   format: z.literal("FunkPlanBOS-Talkgroups"),
@@ -200,6 +212,10 @@ export type ApplicationSettings = {
   paper: PrintSettings["paper"];
   orientation: PrintSettings["orientation"];
   view?: Project["view"];
+  purpose?: string;
+  revision?: string;
+  status?: string;
+  planNumber?: string;
 };
 export const defaultSettings: ApplicationSettings = {
   service: "",
@@ -227,7 +243,7 @@ export function newNode(
     tacticalText: "",
     fields: [],
     showInfo: true,
-    keepEmptyFields: true,
+    keepEmptyFields: false,
     infoPlacement: "right",
     childrenLayout: "horizontal",
     internalTalkgroups: [],
@@ -241,13 +257,13 @@ export function blankProject(settings = defaultSettings): Project {
     id: uid(),
     metadata: {
       title: "Neue Einsatzplanung",
-      purpose: "Funkskizze",
+      purpose: settings.purpose || "Funkskizze",
       location: "",
       service: settings.service,
       author: settings.author,
-      planNumber: "",
-      revision: "1.0",
-      status: "Entwurf",
+      planNumber: settings.planNumber || "",
+      revision: settings.revision || "1.0",
+      status: settings.status || "Entwurf",
       created: date,
       modified: date,
       logo: settings.logo,
@@ -261,13 +277,15 @@ export function blankProject(settings = defaultSettings): Project {
       ? structuredClone(settings.view)
       : {
           showTalkgroups: true,
+          showCommunicationModes: false,
+          compactLayout: true,
           showInfo: true,
           showContacts: true,
           showCallsigns: true,
           showStrength: true,
           showNotes: false,
           showAdditional: true,
-          showLegend: true,
+          showLegend: false,
           grid: true,
           snap: false,
           pageBoundary: false,
@@ -279,7 +297,7 @@ export function blankProject(settings = defaultSettings): Project {
       scaleMode: "fit",
       scale: 1,
       frame: true,
-      legend: true,
+      legend: false,
     },
   };
 }

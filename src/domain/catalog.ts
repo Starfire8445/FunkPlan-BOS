@@ -1,4 +1,5 @@
 import type { CatalogEntry, TalkgroupCatalog } from "./model";
+import regions from "../assets/regions-nrw.json";
 const source =
   "IdF NRW: Nutzungskonzept Rufgruppen nichtpolizeiliche Gefahrenabwehr NRW, Version 4.1, 05.10.2026; Taschenkarte Digitalfunk 10/2026";
 function entry(
@@ -32,6 +33,55 @@ export const baseCatalog: TalkgroupCatalog = {
   title: "NRW – dokumentierter Auszug",
   updated: "2026-10-05",
   entries: [
+    ...regions.flatMap((region) => {
+      const standard = [
+        ["Anruf", "01", "Anruf"],
+        ["BOS", "02", "BOS"],
+        ["Fw", "03", "Feuerwehr"],
+        ["RD", "04", "Rettungsdienst"],
+        ["HiOrg", "05", "Hilfsorganisationen"],
+      ];
+      const entries: CatalogEntry[] = standard.map(([suffix, dial, title]) => ({
+        ...entry(
+          `${region.code}_${suffix}`,
+          "TMO",
+          region.prefix + dial,
+          "Regional · " + title,
+        ),
+        region: region.name,
+        organization:
+          suffix === "Fw"
+            ? "Feuerwehr"
+            : suffix === "RD"
+              ? "Rettungsdienst"
+              : "BOS",
+        displayName: `${region.name} · ${title}`,
+        aliases: [region.name, title, region.code],
+      }));
+      // Das Konzept belegt einen Grundstock von elf Poolgruppen für kreisfreie Städte.
+      // Zusätzliche Kontingente werden nicht aus unbekannten Werkfeuerwehrzahlen abgeleitet.
+      if (region.type === "city") {
+        const last = region.code === "DU" ? 26 : 20;
+        entries.push(
+          ...range(10, last, (n) => ({
+            ...entry(
+              `${region.code}_${n}`,
+              "TMO",
+              region.prefix + n,
+              "Regional · Pool",
+              region.code === "DU" && n > 20
+                ? "Lokale Ergänzung Duisburg bis DU_26 gemäß Projektvorgabe."
+                : "Dokumentiertes Grundkontingent; örtliche Zusatzgruppen können ergänzt werden.",
+            ),
+            region: region.name,
+            displayName: `${region.name} · ${n}`,
+            aliases: [region.name, `${region.name} ${n}`],
+            organization: "BOS",
+          })),
+        );
+      }
+      return entries;
+    }),
     ...range(9701, 9760, (n) =>
       entry(
         `NRW_RTZ_${n}`,

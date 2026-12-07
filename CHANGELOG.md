@@ -1,3 +1,20 @@
+# FunkPlan BOS 1.1 – Änderungen und Prüfstand
+
+- Regionale TMO-Basisgruppen aller 54 NRW-Gebiete, städtische Poolgrundkontingente und Duisburg bis DU_26. Stadt-/Funktionsnamen und ELW-/WLF-Abkürzungen sind durchsuchbar.
+- Speichern eigener Rufgruppen: sichtbare Schaltfläche, kein Fokusverlust beim Bearbeiten, Filterrücksetzung und sofort auffindbarer gespeicherter Eintrag. Neue Projekte behalten die lokalen Kataloge und Favoriten.
+- Drucklayout ohne untere Legende/Schriftfeld. Version, Bearbeitung, Stand und Datumsangaben stehen oben. Elemente sind vollständig eingerahmt, ohne sichtbare Zusatzinformationen schmal und mit kleineren Abständen angeordnet. Lange Feldbezeichnungen erhalten eigenen Platz statt den Inhalt zu überdecken.
+- OPTA statt „Funk“, direkt erreichbare Ansprechpartner-/Telefonfelder, getrennte Stärkefelder mit berechneter unterstrichener Summe.
+- Neutrale seitliche Elemente links/rechts und allgemeine Unterelemente; nur automatische Bezeichnungen folgen einem Typwechsel. Freie Kommunikation erhält eine Zielauswahl und vermeidet Duplikate bestehender Verbindungen.
+- Korrigierte generische Grundzeichen, Organisationsfarben und ein Zeichengenerator mit Grundform, Größenordnung, Zusatzzeichen und Beschriftung.
+- Projektlogo im Eigenschafteneditor und portable Vorgaben einschließlich Kopfzeile und Logo. Quellen & Hilfe gekürzt und Bedienhinweise erweitert.
+- Bestehende Projektdateien bleiben lesbar. Manuelle/fixierte Positionen, eigene Symbole, Kontakte, eigene Rufgruppen und Favoriten werden beibehalten.
+
+Prüfungen: 51 Fachtests sowie 9 Browserabläufe; TypeScript und Produktionsbuild erfolgreich. Die Browserabläufe decken regionale/eigene Rufgruppen, Filter, Projektwechsel, Kontakte, Typwechsel, Stärke, Vorgabendateien mit Logo, Zeichengenerator, freie Verbindungen, Offlinebetrieb und PDF-Export bis 120 Elemente ab.
+
+Die regionalen Listen sind weiterhin keine vollständige Musterprogrammierung: Lokale Zusatzkontingente außerhalb der belegten Bereiche werden nicht erfunden.
+
+---
+
 # Prüfstand – FunkPlan BOS 1.0
 
 Stand: 07.12.2026.

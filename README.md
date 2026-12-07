@@ -30,13 +30,19 @@ npm run test:e2e
 
 `npm run review` erzeugt mit lokal installiertem Chrome eine Beispieldatei, ein A1-PDF und Bildschirmvorschauen unter `review/`. Dieses Verzeichnis wird nicht in Git übernommen.
 
+## Neu in Version 1.1
+
+Regionale TMO-Basisgruppen für alle 54 NRW-Gebiete, städtische Grundkontingente und Duisburg bis `DU_26`; sichtbares Speichern eigener Rufgruppen und zurückgesetzte Filter; kompakte vollständig umrandete Elemente; OPTA, Ansprechpartner, Telefon und berechnete Mannschaftsstärke; Druckkopf mit sämtlichen Planangaben oben; portable Vorgabendateien; neutrale seitliche Elemente und ein eigener taktischer Zeichengenerator.
+
+Beim Typwechsel werden nur automatisch vergebene Bezeichnungen umbenannt. Die Nummer bezeichnet weiterhin z. B. einen Einsatzabschnitt; Kurzbezeichnung ist eine zusätzliche Kennung. Freie Kommunikation wählt Ausgangspunkt und Ziele vor dem Anlegen ausdrücklich aus.
+
 ## Bedienung
 
 1. Über **Neu** ein leeres Projekt oder eine Musterplanung anlegen. Unter **Projekt** rechts Titel, Dienststelle und Planungsdaten bearbeiten.
 2. Im linken Organisationsbaum ein Element auswählen. Unten einen Elementtyp wählen und ein Unterelement ergänzen. Unterstellung, seitliche Zuordnung und Reihenfolge werden rechts bearbeitet. Rechtsklick auf ein Element öffnet weitere Aktionen.
 3. Rechts die Anordnung der Unterelemente horizontal oder vertikal festlegen. Diese Einstellungen sind beliebig kombinierbar. **Automatisch anordnen** berechnet die Skizze neu; fixierte Positionen bleiben erhalten. Manuelle Positionen werden bei normalen Bearbeitungen beibehalten, eine ausdrücklich ausgelöste Gesamtanordnung setzt nicht fixierte manuelle Positionen zurück.
 4. Unter **Taktische Zeichen** ein Zeichen suchen und dem ausgewählten Element zuweisen. Eigene SVGs werden bereinigt, lokal gespeichert und in Projektdateien eingebettet. Informationsfelder können rechts frei ergänzt werden; leere Felder können zum Ausfüllen stehen bleiben.
-5. Eine Verbindung anklicken, um ihre Rufgruppen und die gemeinsam zugeordneten Ziele zu bearbeiten. Ein gemeinsamer Kommunikationsknoten ist eine echte Mehrpunktbeziehung mit bis zu drei Kommunikationswegen. Doppelklick auf eine unbelegte Führungslinie legt eine Kommunikation an. Zusätzliche Verbindungen ändern keine Unterstellung.
+5. Eine Verbindung anklicken, um ihre Rufgruppen und die gemeinsam zugeordneten Ziele zu bearbeiten. Ein gemeinsamer Kommunikationsknoten ist eine echte Mehrpunktbeziehung mit bis zu drei Kommunikationswegen. Doppelklick auf eine unbelegte Führungslinie legt eine Kommunikation an. Die Werkzeugleiste öffnet für freie Verbindungen eine ausdrückliche Auswahl von Ausgangspunkt und Zielen. Zusätzliche Verbindungen ändern keine Unterstellung.
 6. Im Katalog suchen, filtern, Favoriten markieren oder eigene Einträge/JSON-/CSV-Kataloge importieren. Ein Klick weist eine Rufgruppe der ausgewählten Verbindung oder als interne Rufgruppe dem ausgewählten Element zu.
 7. Mit **Speichern** eine portable `.funkplan.json`-Datei herunterladen. **Öffnen** stellt sie vollständig wieder her. Über **Vorlagen** lassen sich unabhängige Projektkopien erzeugen.
 8. **Druckvorschau / Export** zeigt das tatsächliche SVG-Drucklayout. A4 bis A0, Hoch-/Querformat und unabhängige Skizzenskalierung werden unterstützt. PDF erhält Vektoren und echten Text. SVG und PNG können wahlweise nur die Skizze enthalten; dabei ist auch transparenter Hintergrund möglich.
@@ -65,7 +71,7 @@ Das öffentliche Repository ist `Starfire8445/FunkPlan-BOS`. GitHub Pages wird �
 
 Die 661 mitgegebenen BBK/BABZ-SVGs liegen getrennt vom Anwendungscode unter `src/assets/bbk/`. Jedes Zeichen besitzt Bezeichnung, Referenz, Kategorie, Suchbegriffe und Quellenmetadaten. Das Paket wird als **überarbeitete Empfehlung** bezeichnet; es wird keine verbindliche Einführung einer Dienstvorschrift behauptet. Organisationsbezogene Vorgaben haben Vorrang. Details: [Zeichenquellen und Nutzungsbedingungen](docs/SYMBOL_SOURCES.md).
 
-Der Rufgruppenkatalog ist ein dokumentierter Auszug aus den mitgegebenen NRW-Unterlagen, keine vollständige Musterprogrammierung. Regionale Platzhalter wurden nicht zu angeblich offiziellen Einzelrufgruppen ergänzt. Schaltberechtigungen, Zuweisungen und Verfügbarkeit werden nicht überprüft. Details: [Katalogformat und Quellen](docs/TALKGROUP_CATALOG.md).
+Der Rufgruppenkatalog enthält die regionalen Basisgruppen aller 54 Gebiete, die dokumentierten städtischen Grundkontingente, Duisburg bis DU_26 gemäß ergänzender Projektvorgabe sowie den überregionalen Auszug. Vollständige lokale Zusatzkontingente anderer Städte und Kreise liegen nicht vor und werden nicht erfunden. Schaltberechtigungen, Zuweisungen und Verfügbarkeit werden nicht überprüft. Details: [Katalogformat und Quellen](docs/TALKGROUP_CATALOG.md).
 
 Für eine Auslieferung ohne BBK-Grafiken:
 

@@ -51,6 +51,16 @@ test("bearbeitet, speichert, stellt wieder her und exportiert vektorbasierte Fü
     })
     .click();
   await expect(
+    page.getByRole("dialog", { name: "Kommunikation frei verbinden" }),
+  ).toBeVisible();
+  await page
+    .getByRole("dialog")
+    .getByLabel("Leitstelle Musterstadt", { exact: true })
+    .check();
+  await page
+    .getByRole("button", { name: "Verbindung anlegen", exact: true })
+    .click();
+  await expect(
     page.getByText("Kommunikationsverbindung", { exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Freie Eingabe" }).click();
@@ -278,13 +288,11 @@ test("exportiert kleine, mittlere und große Organigramme ohne Beschnitt als PDF
         },
       ];
     page.once("dialog", (d) => d.accept());
-    await page
-      .locator('.app-shell > input[type="file"]')
-      .setInputFiles({
-        name: "Exporttest.funkplan.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(p)),
-      });
+    await page.locator('.app-shell > input[type="file"]').setInputFiles({
+      name: "Exporttest.funkplan.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(p)),
+    });
     await expect(page.locator(".react-flow__node")).toHaveCount(count);
     await page
       .getByRole("button", { name: "Druckvorschau", exact: true })

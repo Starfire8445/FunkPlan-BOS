@@ -37,6 +37,7 @@ type Store = {
   layoutVersion: number;
   offlineReady: boolean;
   updateReady: boolean;
+  communicationDraftSource: string | null;
   commit: (edit: (p: Project) => void, relayout?: boolean) => void;
   load: (p: Project) => void;
   newProject: (sample?: boolean) => void;
@@ -80,6 +81,7 @@ export const useStore = create<Store>((set, get) => ({
   layoutVersion: 0,
   offlineReady: false,
   updateReady: false,
+  communicationDraftSource: null,
   notify: (message) => {
     set({ toast: message });
     setTimeout(() => {
@@ -158,7 +160,7 @@ export const useStore = create<Store>((set, get) => ({
   select: (selected) => set({ selected, selectedComm: null }),
   selectComm: (selectedComm) => set({ selectedComm, selected: [] }),
   addNode: (kind = "Einsatzabschnitt", parent, placement = "main") => {
-    const n = newNode(kind);
+    const n = newNode(kind, kind === "Sonstiges" ? "Neues Element" : kind);
     n.symbolId = defaultSymbol(kind);
     const target = parent ?? get().selected[0];
     get().commit((p) => {
@@ -266,11 +268,23 @@ export const useStore = create<Store>((set, get) => ({
   addCommunication: (source, target) => {
     const p0 = get().project;
     const from = source || get().selected[0] || p0.nodes[0]?.id;
-    const to = target || p0.nodes.find((n) => n.id !== from)?.id;
-    if (!from || !to || from === to) {
-      get().notify(
-        "Für eine Verbindung sind mindestens zwei Elemente erforderlich.",
-      );
+    if (!target) {
+      if (p0.nodes.length < 2) {
+        get().notify(
+          "Für eine Verbindung sind mindestens zwei Elemente erforderlich.",
+        );
+        return;
+      }
+      set({ communicationDraftSource: from || "" });
+      return;
+    }
+    const to = target;
+    if (!from || from === to) return;
+    const existing = p0.communications.find(
+      (c) => c.sourceId === from && c.targetIds.includes(to),
+    );
+    if (existing) {
+      get().selectComm(existing.id);
       return;
     }
     const id = uid();

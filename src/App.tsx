@@ -37,6 +37,7 @@ import { buildScene } from "./render/scene";
 import { useStore } from "./state/store";
 import { Library, type LibraryTab } from "./ui/Library";
 import { Diagram } from "./ui/Diagram";
+import { CommunicationDialog } from "./ui/CommunicationDialog";
 import { Inspector } from "./ui/Inspector";
 import { PrintDialog } from "./ui/PrintDialog";
 import { SettingsDialog } from "./ui/SettingsDialog";
@@ -203,13 +204,17 @@ export default function App() {
       <header className="app-header">
         <div className="brand">
           <div className="brand-mark">
-            <Network size={25} />
+            {project.metadata.logo ? (
+              <img src={project.metadata.logo} alt="Logo der Einheit" />
+            ) : (
+              <Network size={25} />
+            )}
           </div>
           <div>
-            <strong>
-              FunkPlan <span>BOS</span>
+            <strong className="unit-brand">
+              {project.metadata.service || "Einheit / Dienststelle"}
             </strong>
-            <small>Einsatzorganisation. Klar verbunden.</small>
+            <small>FunkPlan BOS · Einsatzorganisation</small>
           </div>
         </div>
         <div className="header-document">
@@ -480,6 +485,7 @@ export default function App() {
           </button>
         </div>
       )}
+      {state.communicationDraftSource !== null && <CommunicationDialog />}
       {dialog === "print" && (
         <PrintDialog scene={scene} onClose={closeDialog} />
       )}

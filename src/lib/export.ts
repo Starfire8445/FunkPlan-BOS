@@ -16,7 +16,12 @@ export async function exportPdf(sheet: PrintResult, name: string) {
     orientation: sheet.width > sheet.height ? "landscape" : "portrait",
     compress: true,
   });
-  pdf.setProperties({ title: name, creator: "FunkPlan BOS" });
+  pdf.setProperties({
+    title: name,
+    creator: "FunkPlan BOS",
+    subject:
+      "Taktische Zeichen: BBK / BABZ; Quellen und Nutzungsbedingungen in FunkPlan BOS",
+  });
   await pdf.svg(element, {
     x: 0,
     y: 0,

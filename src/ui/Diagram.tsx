@@ -380,12 +380,10 @@ export function Diagram({
           <Button
             icon={Plus}
             onClick={() =>
-              act(() =>
-                useStore.getState().addNode("Einsatzabschnitt", context.id),
-              )
+              act(() => useStore.getState().addNode("Sonstiges", context.id))
             }
           >
-            Unterelement hinzufügen
+            Unterelement nach unten hinzufügen
           </Button>
           <Button
             icon={GitBranch}
@@ -406,27 +404,20 @@ export function Diagram({
           <Button
             onClick={() =>
               act(() =>
-                useStore.getState().addNode("Stabsstelle", context.id, "left"),
+                useStore.getState().addNode("Sonstiges", context.id, "left"),
               )
             }
           >
-            Stabsstelle links
+            Seitliches Element links
           </Button>
           <Button
             onClick={() =>
               act(() =>
-                useStore.getState().addNode("Fachberater", context.id, "right"),
+                useStore.getState().addNode("Sonstiges", context.id, "right"),
               )
             }
           >
             Seitliches Element rechts
-          </Button>
-          <Button
-            onClick={() =>
-              act(() => useStore.getState().addNode("Fahrzeug", context.id))
-            }
-          >
-            Fahrzeug hinzufügen
           </Button>
           <Button
             icon={Radio}
