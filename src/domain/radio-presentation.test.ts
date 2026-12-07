@@ -4,6 +4,7 @@ import { autoLayout, nodeMetrics, visibleRows } from "./layout";
 import { buildScene, labelGraphic, nodeGraphic } from "../render/scene";
 import { renderPrint } from "../render/print";
 import { baseCatalog, distinctCatalog, matchingCatalogIds } from "./catalog";
+import { useStore } from "../state/store";
 import { radioColors, radioPalette } from "./radio-display";
 import { rectIntersects } from "../render/routing";
 
@@ -83,6 +84,29 @@ describe("Gemeinsame Rufgruppen an der Verzweigung", () => {
           ),
         ).toBe(false);
     });
+  it("berechnet den Platz beim nachträglichen Zuweisen weiterer Rufgruppen neu", () => {
+    const p = branched(true),
+      id = p.communications[0].id;
+    useStore.setState({
+      project: p,
+      selected: [],
+      selectedComm: id,
+      past: [],
+      future: [],
+    });
+    useStore.getState().assignTalk({ mode: "TMO", name: "NRW_RTZ_9701" });
+    const next = useStore.getState().project,
+      s = buildScene(next, []),
+      r = s.routes[0],
+      root = s.nodes[0],
+      first = s.nodes[1];
+    expect(r.label?.chips).toHaveLength(3);
+    expect(r.label?.x).toBe(root.x + root.width / 2);
+    expect(r.label?.y).toBe(first.y + first.height / 2);
+    expect(next.positions[first.id].x).not.toBe(p.positions[first.id].x);
+    useStore.getState().undo();
+    expect(useStore.getState().project).toEqual(p);
+  });
   it("übernimmt die Farbfolgen der Taschenkarte und lässt unbekannte Einträge neutral", () => {
     expect(radioColors({ name: "DU_Fw", mode: "TMO" })).toEqual([
       radioPalette.fire,

@@ -1,6 +1,6 @@
 # FunkPlan BOS 1.4 – Gemeinsame Funkverbindungen und Darstellung
 
-- Gemeinsame Rufgruppenfelder am Verzweigungspunkt; bei vertikalen Listen am ersten Abzweig. Mehrere Rufgruppen bleiben als einzelne Sechsecke nebeneinander auf derselben Leitung, mit einem gemeinsamen verschiebbaren Anker.
+- Gemeinsame Rufgruppenfelder am Verzweigungspunkt; bei vertikalen Listen am ersten Abzweig. Mehrere Rufgruppen bleiben als einzelne Sechsecke nebeneinander auf derselben Leitung, mit einem gemeinsamen verschiebbaren Anker. Nachträgliche Änderungen der Rufgruppenbreite berechnen die nötigen Abstände neu.
 - Dezente Hintergrundstreifen gemäß den Nutzerkreis-Farben der bereitgestellten Taschenkarte. Layout und Exporte verwenden dieselbe Geometrie und Farbzuordnung.
 - Interne Rufgruppen in der seitlichen Informationstabelle. Leere Organisationen bleiben auch bei aktivierten Ausfüllzeilen unsichtbar.
 - Ergänzte Objektfunkgruppen 382/383 und 385/386 ohne Stern nach Fußnote 57 des Konzepts.
@@ -8,7 +8,7 @@
 - Eigener SVG-Import nur im Bereich „Eigene Symbole“. Icons für die vier Anordnungsaktionen im Kontextmenü; Gruppenrahmen einige Pixel tiefer und mit Abstand zu nahen Querleitungen.
 - Gleichnamige Katalogeinträge je Betriebsart in der Standardansicht unabhängig von Groß-/Kleinschreibung zusammengefasst. Eigene Einträge, Favoriten und bestehende Projektzuweisungen bleiben erhalten. Neue Dubletten werden erkannt. Favoriten werden über einen vorbereiteten Namensindex zugeordnet.
 
-Prüfungen: 85 Fachtests und 15 Browserabläufe; TypeScript und Produktionsbuild. Zusätzliche Abdeckung für erste Verzweigungen, nebeneinander liegende Sechsecke, Farben, interne Angaben, leere Organisationen, Druckkopf mit Logo, eigene Schreibvarianten und Favoriten, Importoberfläche, Objektfunkgruppen und Kontextmenü-Icons.
+Prüfungen: 86 Fachtests und 15 Browserabläufe; TypeScript und Produktionsbuild. Zusätzliche Abdeckung für erste Verzweigungen, nebeneinander liegende Sechsecke, Farben, interne Angaben, leere Organisationen, Druckkopf mit Logo, eigene Schreibvarianten und Favoriten, Importoberfläche, Objektfunkgruppen und Kontextmenü-Icons.
 
 ---
 

@@ -43,12 +43,7 @@ test("gemeinsame farbige Rufgruppen bleiben am ersten Abzweig; interne Angaben u
       shortName: i ? `EA ${i}` : "EL",
       callsign: "",
       fields: [],
-      internalTalkgroups: i
-        ? []
-        : [
-            { mode: "DMO", name: "307_F*" },
-            { mode: "DMO", name: "403_K*" },
-          ],
+      internalTalkgroups: i ? [] : [{ mode: "DMO", name: "307_F*" }],
       childrenLayout: i ? "horizontal" : "vertical",
       keepEmptyFields: true,
     };
@@ -72,19 +67,29 @@ test("gemeinsame farbige Rufgruppen bleiben am ersten Abzweig; interne Angaben u
       talkgroups: [
         { mode: "TMO", name: "DU_Fw" },
         { mode: "DMO", name: "307_F*" },
-        { mode: "DMO", name: "403_K*" },
       ],
     },
   ];
   page.once("dialog", (d) => d.accept());
-  await page
-    .locator(".app-shell > input[type=file]")
-    .setInputFiles({
-      name: "Rufgruppen.funkplan.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(p)),
-    });
+  await page.locator(".app-shell > input[type=file]").setInputFiles({
+    name: "Rufgruppen.funkplan.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(p)),
+  });
   await expect(page.locator(".react-flow__node")).toHaveCount(4);
+  await page.locator(".tree-name").first().click();
+  await page.locator(".connection-list-item").first().click();
+  await page
+    .getByRole("button", { name: "Rufgruppenkatalog", exact: true })
+    .click();
+  await page
+    .getByRole("textbox", { name: "Bibliothek durchsuchen" })
+    .fill("403_K*");
+  await page.locator(".talkgroup-select").click();
+  await page
+    .getByRole("button", { name: "Organisationsstruktur", exact: true })
+    .click();
+
   await expect(page.locator(".communication-label")).toHaveCount(1);
   await expect(
     page.locator(".communication-label [data-radio-chip]"),

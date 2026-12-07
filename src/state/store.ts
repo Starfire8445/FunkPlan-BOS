@@ -15,7 +15,12 @@ import {
 } from "../domain/model";
 import { defaultSymbol } from "../domain/symbols";
 import { exampleProject } from "../domain/example";
-import { autoLayout, nodeSize } from "../domain/layout";
+import {
+  autoLayout,
+  nodeSize,
+  communicationLabelSize,
+  verticalBranchGap,
+} from "../domain/layout";
 import {
   defaultPreferences,
   savePreferences,
@@ -101,7 +106,23 @@ export const useStore = create<Store>((set, get) => ({
           b = nodeSize(n, p);
         return a.width !== b.width || a.height !== b.height;
       });
-      if (relayout || sizeChanged) p.positions = autoLayout(p, undefined, true);
+      const sources = new Set(
+        [...state.project.communications, ...p.communications]
+          .filter((c) => !c.additional)
+          .map((c) => c.sourceId),
+      );
+      const radioSizeChanged = [...sources].some((source) => {
+        const a = communicationLabelSize(state.project, source),
+          b = communicationLabelSize(p, source);
+        return (
+          a.width !== b.width ||
+          a.height !== b.height ||
+          verticalBranchGap(state.project, source) !==
+            verticalBranchGap(p, source)
+        );
+      });
+      if (relayout || sizeChanged || radioSizeChanged)
+        p.positions = autoLayout(p, undefined, true);
       p.metadata.modified = new Date().toISOString();
     } catch (e) {
       get().notify((e as Error).message);
