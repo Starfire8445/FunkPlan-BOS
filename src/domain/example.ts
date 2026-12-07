@@ -32,6 +32,7 @@ export function exampleProject(): Project {
   ) => {
     const n = newNode(kind, label);
     n.symbolId = defaultSymbol(kind);
+    n.organization = "Feuerwehr";
     p.nodes.push(n);
     if (parent)
       p.hierarchy.push({
@@ -134,5 +135,9 @@ export function exampleProject(): Project {
     "Zusätzliche Abstimmung",
     true,
   );
+  for (const n of p.nodes) {
+    n.shortName = n.callsign;
+    n.callsign = "";
+  }
   return p;
 }

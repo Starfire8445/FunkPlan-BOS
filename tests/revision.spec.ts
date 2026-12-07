@@ -120,9 +120,9 @@ test("Typwechsel, Kontakte, Stärke, Projektlogo und portable Kopfzeilen-Vorgabe
     .fill("MUSTER-TELEFON");
   await page.getByLabel("Telefonnummer", { exact: true }).press("Tab");
   await page
-    .getByLabel("OPTA / Funkrufname", { exact: true })
+    .getByLabel("Kurzbezeichnung / OPTA", { exact: true })
     .fill("MUSTER_OPTA");
-  await page.getByLabel("OPTA / Funkrufname", { exact: true }).press("Tab");
+  await page.getByLabel("Kurzbezeichnung / OPTA", { exact: true }).press("Tab");
   await page.getByLabel("VF / ZF", { exact: true }).fill("0");
   await page.getByLabel("Gruppenführer", { exact: true }).fill("1");
   await page.getByLabel("Mannschaft", { exact: true }).fill("1");

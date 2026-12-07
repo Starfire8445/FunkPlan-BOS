@@ -107,6 +107,7 @@ describe("Kompakte Elemente und taktische Grundauswahl", () => {
       n = newNode("Fahrzeug");
     n.symbolId = defaultSymbol(n.kind);
     const symbols = new Map(allSymbols([]).map((s) => [s.id, s]));
+    n.organization = "Feuerwehr";
     expect(nodeGraphic(n, p, symbols)).toContain('fill="#fa1919"');
     n.organization = "THW";
     expect(nodeGraphic(n, p, symbols)).toContain('fill="#0055cc"');
@@ -146,14 +147,16 @@ describe("Mannschaftsstärke und Druckkopf", () => {
     expect(svg).toContain("0/1/1/2");
     expect(svg).toContain('data-strength-total="true"');
   });
-  it("zeigt OPTA und legt Version, Bearbeitung und Stand oben ab, ohne untere Legende", () => {
+  it("zeigt die Kurzbezeichnung und legt Version, Bearbeitung und Stand oben ab, ohne untere Legende", () => {
     const p = exampleProject();
     p.metadata.author = "Musterbearbeitung";
     p.metadata.status = "Freigabe";
     p.positions = autoLayout(p);
     const scene = buildScene(p, allSymbols([])),
       print = renderPrint(p, scene);
-    expect(scene.nodes.some((n) => n.svg.includes(">OPTA<"))).toBe(true);
+    expect(
+      scene.nodes.some((n) => n.svg.includes('data-symbol-caption="true"')),
+    ).toBe(true);
     expect(print.svg).not.toContain("LEGENDE");
     expect(print.svg).not.toContain("Schriftfeld");
     const doc = new DOMParser().parseFromString(print.svg, "image/svg+xml");

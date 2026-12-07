@@ -15,6 +15,7 @@ Dateiendung: `.funkplan.json`. UTF-8-JSON, keine externen Projektressourcen erfo
 | `positions` | Kartenobjekt pro Element-ID mit x, y, `fixed` sowie optional `manual` |
 | `view` | Ansichtsmodus und rein visuelle Anzeigeoptionen |
 | `print` | Papier, Ausrichtung, Skalierungsmodus, Skalierungswert und Rahmenoption; alte Legendenflags bleiben nur zur Dateikompatibilität erhalten |
+| `areas` | Optionale Gruppenrahmen mit ID, Name, Hex-Farbe und zugehörigen Element-IDs; Position und Größe folgen den Mitgliedern |
 | `ownSymbols` | Eigene verwendbare SVGs samt Metadaten und Quellenhinweisen |
 
 Talkgroup: `{ "mode": "TMO", "name": "MUSTER_FÜHRUNG", "catalogId": "optional-stabile-id" }`. Zulässige Modi: TMO, DMO, TMOa, Telefon, Mobiltelefon, Analogfunk, Sonstige. Die freie Bezeichnung bleibt gespeichert, auch wenn der Katalogeintrag später entfällt.
@@ -36,3 +37,11 @@ Vorgaben verwenden ein separates Format: `{ "format": "FunkPlanBOS-Settings", "v
 ## Erweiterungen in Anwendungsversion 1.2
 
 `layoutRevision` kennzeichnet die bereits angewendete Layoutberechnung. Ältere Projekte, Sitzungen und Vorlagen erhalten die einheitlichen Elementmaße und neue Baumgeometrie einmalig beim Laden. Positionen mit `manual: true` oder `fixed: true` werden erhalten. Inhalte, Unterstellungen und Kommunikationszuordnungen bleiben erhalten. Bei Dateien mit aktuellem Darstellungsstand bleiben auch automatische Positionen beim normalen Import unverändert. Das portable Dateiformat bleibt Version 1.
+
+## Erweiterungen in Anwendungsversion 1.3
+
+`areas` enthält Gruppenrahmen, standardmäßig ein leeres Array. Ein optionaler `waypoint: {x,y}` in einer Kommunikationsgruppe bestimmt den manuell gewählten gemeinsamen Verbindungsweg; die Anschlüsse werden aus den aktuellen Elementpositionen abgeleitet. Zurücksetzen entfernt den Wegpunkt. Beide Angaben gehören zum Projekt, Undo/Redo, Vorlagen und Exporten.
+
+Darstellungsstand `layoutRevision: 3` führt die bisher getrennten Angaben `shortName` und `callsign` in `shortName` zusammen. Unterschiedliche vorhandene Werte werden mit „ · “ verbunden, gleiche Werte nicht dupliziert. `callsign` bleibt als leeres Kompatibilitätsfeld erhalten. Die gemeinsame Kennung erscheint unter dem Symbol. Bestehende Organisationen bleiben erhalten, neue Elemente beginnen mit leerer Organisation. Automatische Positionen werden einmalig erneuert; manuelle/fixierte Positionen bleiben erhalten.
+
+Katalogeinträge unterstützen zusätzlich optionale Arrays `organizations` und `regions` zur Zuordnung gemeinsam genutzter Rufgruppen und Leitstellen. Bestehende Einträge mit einzelnen Organisations-/Regionswerten bleiben lesbar.

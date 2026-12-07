@@ -1,0 +1,391 @@
+[
+  {
+    "code": "AC",
+    "regions": [
+      "AC",
+      "ACL"
+    ],
+    "dial": "7201",
+    "callsign": "Robert"
+  },
+  {
+    "code": "BI",
+    "regions": [
+      "BI"
+    ],
+    "dial": "7202",
+    "callsign": "Osning"
+  },
+  {
+    "code": "BM",
+    "regions": [
+      "BM"
+    ],
+    "dial": "7203",
+    "callsign": "Ville"
+  },
+  {
+    "code": "BN",
+    "regions": [
+      "BN"
+    ],
+    "dial": "7204",
+    "callsign": "Uni"
+  },
+  {
+    "code": "BO",
+    "regions": [
+      "BO",
+      "HER"
+    ],
+    "dial": "7205",
+    "callsign": "Irma"
+  },
+  {
+    "code": "BOR",
+    "regions": [
+      "BOR"
+    ],
+    "dial": "7206",
+    "callsign": "Tilly"
+  },
+  {
+    "code": "COE",
+    "regions": [
+      "COE"
+    ],
+    "dial": "7207",
+    "callsign": "Ludger"
+  },
+  {
+    "code": "D",
+    "regions": [
+      "D"
+    ],
+    "dial": "7208",
+    "callsign": "Düssel"
+  },
+  {
+    "code": "DN",
+    "regions": [
+      "DN"
+    ],
+    "dial": "7209",
+    "callsign": "Karol"
+  },
+  {
+    "code": "DO",
+    "regions": [
+      "DO"
+    ],
+    "dial": "7210",
+    "callsign": "Union"
+  },
+  {
+    "code": "DU",
+    "regions": [
+      "DU"
+    ],
+    "dial": "7211",
+    "callsign": "Egon"
+  },
+  {
+    "code": "E",
+    "regions": [
+      "E",
+      "MH"
+    ],
+    "dial": "7212",
+    "callsign": "Gruga"
+  },
+  {
+    "code": "EN",
+    "regions": [
+      "EN"
+    ],
+    "dial": "7213",
+    "callsign": "Ennepe"
+  },
+  {
+    "code": "EU",
+    "regions": [
+      "EU"
+    ],
+    "dial": "7214",
+    "callsign": "Eule"
+  },
+  {
+    "code": "GE",
+    "regions": [
+      "GE"
+    ],
+    "dial": "7215",
+    "callsign": "Erna"
+  },
+  {
+    "code": "GL",
+    "regions": [
+      "GL"
+    ],
+    "dial": "7216",
+    "callsign": "Rhena"
+  },
+  {
+    "code": "GM",
+    "regions": [
+      "GM"
+    ],
+    "dial": "7217",
+    "callsign": "Agger"
+  },
+  {
+    "code": "GT",
+    "regions": [
+      "GT"
+    ],
+    "dial": "7218",
+    "callsign": "Dalke"
+  },
+  {
+    "code": "HA",
+    "regions": [
+      "HA"
+    ],
+    "dial": "7219",
+    "callsign": "Hermes"
+  },
+  {
+    "code": "HAM",
+    "regions": [
+      "HAM"
+    ],
+    "dial": "7220",
+    "callsign": "Paulus"
+  },
+  {
+    "code": "HF",
+    "regions": [
+      "HF"
+    ],
+    "dial": "7221",
+    "callsign": "Werre"
+  },
+  {
+    "code": "HS",
+    "regions": [
+      "HS"
+    ],
+    "dial": "7222",
+    "callsign": "Heino"
+  },
+  {
+    "code": "HSK",
+    "regions": [
+      "HSK"
+    ],
+    "dial": "7223",
+    "callsign": "Sorpe"
+  },
+  {
+    "code": "HX",
+    "regions": [
+      "HX"
+    ],
+    "dial": "7224",
+    "callsign": "Egge"
+  },
+  {
+    "code": "K",
+    "regions": [
+      "K",
+      "LEV"
+    ],
+    "dial": "7225",
+    "callsign": "Arnold"
+  },
+  {
+    "code": "KLE",
+    "regions": [
+      "KLE"
+    ],
+    "dial": "7226",
+    "callsign": "Klette"
+  },
+  {
+    "code": "KR",
+    "regions": [
+      "KR"
+    ],
+    "dial": "7227",
+    "callsign": "Christa"
+  },
+  {
+    "code": "LIP",
+    "regions": [
+      "LIP"
+    ],
+    "dial": "7228",
+    "callsign": "Hermann"
+  },
+  {
+    "code": "ME",
+    "regions": [
+      "ME"
+    ],
+    "dial": "7230",
+    "callsign": "Bodo"
+  },
+  {
+    "code": "MG",
+    "regions": [
+      "MG"
+    ],
+    "dial": "7231",
+    "callsign": "Ottokar"
+  },
+  {
+    "code": "MI",
+    "regions": [
+      "MI"
+    ],
+    "dial": "7232",
+    "callsign": "Bastau"
+  },
+  {
+    "code": "MK",
+    "regions": [
+      "MK"
+    ],
+    "dial": "7233",
+    "callsign": "Lenne"
+  },
+  {
+    "code": "MS",
+    "regions": [
+      "MS"
+    ],
+    "dial": "7234",
+    "callsign": "Moritz"
+  },
+  {
+    "code": "NE",
+    "regions": [
+      "NE"
+    ],
+    "dial": "7235",
+    "callsign": "Gregor"
+  },
+  {
+    "code": "OB",
+    "regions": [
+      "OB"
+    ],
+    "dial": "7236",
+    "callsign": "Olga"
+  },
+  {
+    "code": "OE",
+    "regions": [
+      "OE"
+    ],
+    "dial": "7237",
+    "callsign": "Bigge"
+  },
+  {
+    "code": "PB",
+    "regions": [
+      "PB"
+    ],
+    "dial": "7238",
+    "callsign": "Atlas"
+  },
+  {
+    "code": "RE",
+    "regions": [
+      "RE",
+      "BOT"
+    ],
+    "dial": "7239",
+    "callsign": "Herta"
+  },
+  {
+    "code": "SI",
+    "regions": [
+      "SI"
+    ],
+    "dial": "7240",
+    "callsign": "Wieland"
+  },
+  {
+    "code": "SO",
+    "regions": [
+      "SO"
+    ],
+    "dial": "7241",
+    "callsign": "Börde"
+  },
+  {
+    "code": "ST",
+    "regions": [
+      "ST"
+    ],
+    "dial": "7242",
+    "callsign": "Banjo"
+  },
+  {
+    "code": "SU",
+    "regions": [
+      "SU"
+    ],
+    "dial": "7243",
+    "callsign": "Sigurd"
+  },
+  {
+    "code": "UN",
+    "regions": [
+      "UN"
+    ],
+    "dial": "7244",
+    "callsign": "Hellweg"
+  },
+  {
+    "code": "VIE",
+    "regions": [
+      "VIE"
+    ],
+    "dial": "7245",
+    "callsign": "Viktor"
+  },
+  {
+    "code": "W",
+    "regions": [
+      "W",
+      "SG",
+      "RS"
+    ],
+    "dial": "7246",
+    "callsign": "Alex"
+  },
+  {
+    "code": "WAF",
+    "regions": [
+      "WAF"
+    ],
+    "dial": "7247",
+    "callsign": "Pony"
+  },
+  {
+    "code": "WES",
+    "regions": [
+      "WES"
+    ],
+    "dial": "7248",
+    "callsign": "Wespe"
+  },
+  {
+    "code": "LZPD",
+    "regions": [],
+    "dial": "7249",
+    "callsign": "Gabriel"
+  }
+]

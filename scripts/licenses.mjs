@@ -34,7 +34,8 @@ const doc =
       (p) =>
         `## ${p.name} ${p.version}\n\nLizenz: ${p.license}\n\n\`\`\`text\n${p.notices || "Keine separate Lizenzdatei im installierten Paket; Lizenzangabe aus package.json beachten."}\n\`\`\`\n`,
     )
-    .join("\n");
+    .join("\n") +
+  "\n## Zusätzliche Datenquelle\n\nIT.NRW, Bevölkerung der Gemeinden Nordrhein-Westfalens am 30. Juni 2026, Tabelle 1, Seiten 8–9. Quelle: https://statistik.nrw/system/files/statistic_reports/a12.pdf . Datenlizenz Deutschland – Namensnennung – Version 2.0: https://www.govdata.de/dl-de/by-2-0 . Verwendet zur Ableitung regionaler Rufgruppen-Grundkontingente nach dem vom Nutzer bereitgestellten IdF-Konzept; örtliche Zusatzkontingente sind damit nicht bestimmt.\n";
 fs.writeFileSync(path.join(root, "THIRD_PARTY_NOTICES.md"), doc);
 fs.mkdirSync(path.join(root, "public"), { recursive: true });
 fs.writeFileSync(path.join(root, "public/third-party-notices.txt"), doc);

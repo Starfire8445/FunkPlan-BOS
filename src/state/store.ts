@@ -203,12 +203,22 @@ export const useStore = create<Store>((set, get) => ({
           childId: mapping.get(r.childId)!,
           order: r.order + 0.1,
         });
+      for (const area of p0.areas) {
+        if (area.nodeIds.length && area.nodeIds.every((id) => setIds.has(id)))
+          p.areas.push({
+            ...area,
+            id: uid(),
+            name: area.name + " (Kopie)",
+            nodeIds: area.nodeIds.map((id) => mapping.get(id)!),
+          });
+      }
       for (const c of p0.communications) {
         if (setIds.has(c.sourceId)) {
           const targets = c.targetIds.filter((id) => setIds.has(id));
           if (targets.length)
             p.communications.push({
               ...structuredClone(c),
+              waypoint: undefined,
               id: uid(),
               sourceId: mapping.get(c.sourceId)!,
               targetIds: targets.map((id) => mapping.get(id)!),

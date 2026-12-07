@@ -1,4 +1,5 @@
 import { strengthParts, strengthText } from "../domain/strength";
+import { AreaEditor } from "./AreaEditor";
 import { LogoControl } from "./LogoControl";
 import {
   Copy,
@@ -139,28 +140,28 @@ function NodeInspector({
         action={<span className="tag">{n.kind}</span>}
       >
         <TextField
+          label="Nummer"
+          value={n.number}
+          onCommit={(number) => patch({ number })}
+          placeholder="z. B. 1 für EA 1"
+        />
+        <TextField
           label="Bezeichnung"
           value={n.label}
           onCommit={(label) => patch({ label })}
         />
-        <div className="field-columns">
-          <TextField
-            label="Nummer"
-            value={n.number}
-            onCommit={(number) => patch({ number })}
-            placeholder="z. B. 1 für EA 1"
-          />
-          <TextField
-            label="Kurzbezeichnung"
-            value={n.shortName}
-            onCommit={(shortName) => patch({ shortName })}
-            placeholder="Optionale Kennung"
-          />
-        </div>
-        <p className="small muted">
-          Nummer: z. B. Einsatzabschnitt 1. Kurzbezeichnung: optionale Kennung
-          mittig unter dem taktischen Zeichen.
-        </p>
+      </Section>
+      <Section title="Taktisches Zeichen">
+        <Button icon={Image} className="full" onClick={onSymbols}>
+          Zeichen auswählen
+        </Button>
+        <TextField
+          label="Ergänzende taktische Angabe"
+          value={n.tacticalText}
+          onCommit={(tacticalText) => patch({ tacticalText })}
+        />
+      </Section>
+      <Section title="Elementtyp und Organisation">
         <Select
           label="Elementtyp"
           value={n.kind}
@@ -180,15 +181,18 @@ function NodeInspector({
           ))}
         </Select>
         <TextField
-          label="OPTA / Funkrufname"
-          value={n.callsign}
-          onCommit={(callsign) => patch({ callsign })}
-        />
-        <TextField
           label="Organisation"
           value={n.organization}
           onCommit={(organization) => patch({ organization })}
         />
+        <TextField
+          label="Kurzbezeichnung / OPTA"
+          value={n.shortName || n.callsign}
+          onCommit={(shortName) => patch({ shortName, callsign: "" })}
+          placeholder="Kennung unter dem Zeichen"
+        />
+      </Section>
+      <Section title="Weitere Informationen">
         <TextField
           label="Ansprechpartner"
           value={contactValue([
@@ -245,7 +249,7 @@ function NodeInspector({
               </label>
             ))}
           </div>
-          <div className="strength-result">
+          <div className="strength-result" hidden={!parts && !n.strength}>
             {parts ? (
               <>
                 <span>
@@ -253,9 +257,7 @@ function NodeInspector({
                 </span>
                 <u>{parts.leaders + parts.groupLeaders + parts.crew}</u>
               </>
-            ) : (
-              "Summe wird automatisch berechnet"
-            )}
+            ) : null}
             {(n.strength || n.strengthParts) && (
               <Button
                 onClick={() =>
@@ -267,16 +269,6 @@ function NodeInspector({
             )}
           </div>
         </div>
-      </Section>
-      <Section title="Taktisches Zeichen">
-        <Button icon={Image} className="full" onClick={onSymbols}>
-          Zeichen auswählen
-        </Button>
-        <TextField
-          label="Ergänzende taktische Angabe"
-          value={n.tacticalText}
-          onCommit={(tacticalText) => patch({ tacticalText })}
-        />
       </Section>
       <Section title="Unterstellung und Anordnung">
         <Select
@@ -400,7 +392,7 @@ function NodeInspector({
           onChange={(showInfo) => patch({ showInfo })}
         />
         <Check
-          label="Leere Felder zum Ausfüllen anzeigen"
+          label="Leere Zusatzfelder als Ausfüllzeilen anzeigen"
           checked={n.keepEmptyFields}
           onChange={(keepEmptyFields) => patch({ keepEmptyFields })}
         />
@@ -412,64 +404,85 @@ function NodeInspector({
           <option value="right">Rechts neben dem Zeichen</option>
           <option value="bottom">Unter dem Zeichen</option>
         </Select>
-        {n.fields.map((field, i) => (
-          <div className="contact-editor" key={field.id}>
-            <div className="contact-editor-heading">
-              <strong>Feld {i + 1}</strong>
-              <Button
-                icon={Trash2}
-                aria-label={`Feld ${i + 1} löschen`}
-                onClick={() =>
-                  patch({ fields: n.fields.filter((f) => f.id !== field.id) })
+        <p className="small muted">
+          Zeigt angelegte, leere Zusatzfelder als Ausfüllzeilen, etwa zum
+          handschriftlichen Ergänzen im Ausdruck. Lege dafür unten ein
+          Informationsfeld mit leerem Inhalt an.
+        </p>
+        {(!n.showInfo || !project.view.showInfo) && (
+          <p className="small muted">
+            Aktiviere zusätzlich die Anzeige der Informationsfelder.
+          </p>
+        )}
+        {n.fields
+          .filter(
+            (f) =>
+              ![
+                "ansprechpartner",
+                "verantwortlich",
+                "kontaktperson",
+                "telefon",
+                "telefonnummer",
+              ].includes(f.label.toLowerCase()),
+          )
+          .map((field, i) => (
+            <div className="contact-editor" key={field.id}>
+              <div className="contact-editor-heading">
+                <strong>Feld {i + 1}</strong>
+                <Button
+                  icon={Trash2}
+                  aria-label={`Feld ${i + 1} löschen`}
+                  onClick={() =>
+                    patch({ fields: n.fields.filter((f) => f.id !== field.id) })
+                  }
+                />
+              </div>
+              <TextField
+                label="Feldbezeichnung"
+                value={field.label}
+                onCommit={(label) =>
+                  patch({
+                    fields: n.fields.map((f) =>
+                      f.id === field.id ? { ...f, label } : f,
+                    ),
+                  })
+                }
+              />
+              <TextField
+                label="Inhalt"
+                value={field.value}
+                onCommit={(value) =>
+                  patch({
+                    fields: n.fields.map((f) =>
+                      f.id === field.id ? { ...f, value } : f,
+                    ),
+                  })
+                }
+              />
+              <Check
+                label="Feld anzeigen"
+                checked={field.visible}
+                onChange={(visible) =>
+                  patch({
+                    fields: n.fields.map((f) =>
+                      f.id === field.id ? { ...f, visible } : f,
+                    ),
+                  })
+                }
+              />
+              <Check
+                label="Als Kontaktdaten behandeln"
+                checked={field.contact}
+                onChange={(contact) =>
+                  patch({
+                    fields: n.fields.map((f) =>
+                      f.id === field.id ? { ...f, contact } : f,
+                    ),
+                  })
                 }
               />
             </div>
-            <TextField
-              label="Feldbezeichnung"
-              value={field.label}
-              onCommit={(label) =>
-                patch({
-                  fields: n.fields.map((f) =>
-                    f.id === field.id ? { ...f, label } : f,
-                  ),
-                })
-              }
-            />
-            <TextField
-              label="Inhalt"
-              value={field.value}
-              onCommit={(value) =>
-                patch({
-                  fields: n.fields.map((f) =>
-                    f.id === field.id ? { ...f, value } : f,
-                  ),
-                })
-              }
-            />
-            <Check
-              label="Feld anzeigen"
-              checked={field.visible}
-              onChange={(visible) =>
-                patch({
-                  fields: n.fields.map((f) =>
-                    f.id === field.id ? { ...f, visible } : f,
-                  ),
-                })
-              }
-            />
-            <Check
-              label="Als Kontaktdaten behandeln"
-              checked={field.contact}
-              onChange={(contact) =>
-                patch({
-                  fields: n.fields.map((f) =>
-                    f.id === field.id ? { ...f, contact } : f,
-                  ),
-                })
-              }
-            />
-          </div>
-        ))}
+          ))}
         <Button
           icon={Plus}
           className="full"
@@ -479,7 +492,7 @@ function NodeInspector({
                 ...n.fields,
                 {
                   id: uid(),
-                  label: "Telefon",
+                  label: "Zusatzinformation",
                   value: "",
                   visible: true,
                   contact: true,
@@ -602,6 +615,18 @@ function CommunicationInspector({
           Diese Beziehung verändert keine organisatorische Unterstellung.
         </p>
       </Section>
+      <Section title="Verbindungsweg">
+        <p className="small muted">
+          Ziehe den blauen Griff in der Skizze, um den Verbindungsweg zu
+          verschieben. Die Endpunkte bleiben an den Elementen.
+        </p>
+        <Button
+          disabled={!c.waypoint}
+          onClick={() => patch({ waypoint: undefined })}
+        >
+          Verbindungsweg zurücksetzen
+        </Button>
+      </Section>
       <Section title="Gemeinsam zugeordnete Ziele">
         <p className="small muted">
           Alle markierten Ziele teilen einen Kommunikationsknoten.
@@ -707,6 +732,7 @@ export function ProjectInspector({ project: p }: { project: Project }) {
           onCommit={(v) => metadata("status", v)}
         />
       </Section>
+      <AreaEditor />
       <Section title="Anzeigeoptionen">
         <Check
           label="Kompakte Abstände"
@@ -723,7 +749,7 @@ export function ProjectInspector({ project: p }: { project: Project }) {
             ["showTalkgroups", "Rufgruppen"],
             ["showInfo", "Informationsfelder"],
             ["showContacts", "Kontaktdaten"],
-            ["showCallsigns", "Funkrufnamen"],
+            ["showCallsigns", "Kurzbezeichnung / OPTA anzeigen"],
             ["showStrength", "Mannschaftsstärken"],
             ["showNotes", "Bemerkungen"],
             ["showAdditional", "Zusätzliche Verbindungen"],
@@ -814,6 +840,7 @@ export function Inspector({
             >
               Auswahl löschen
             </Button>
+            <AreaEditor selectedIds={selected} />
           </Section>
         ) : comm ? (
           <CommunicationInspector key={comm} id={comm} onCatalog={onCatalog} />

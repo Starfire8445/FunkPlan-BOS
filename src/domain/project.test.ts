@@ -293,7 +293,8 @@ describe("Katalogaktualisierung und Drucklayout", () => {
         expect(result.clipped).toBe(false);
         expect(result.svg).toContain("<text");
         expect(result.svg).not.toContain("foreignObject");
-        expect(result.svg).toContain("MUSTER-001");
+        expect(result.svg).not.toContain("MUSTER-001");
+        expect(result.svg).toContain("Feuerwehr Musterstadt");
         expect(result.width > result.height).toBe(orientation === "landscape");
       });
   it("meldet zu große manuelle Skalierung und empfiehlt lesbare Papierformate", () => {

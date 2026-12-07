@@ -5,15 +5,21 @@ Mitgelieferte Quellen:
 - IdF NRW: **Nutzungskonzept Rufgruppen nichtpolizeiliche Gefahrenabwehr Nordrhein-Westfalen**, Version 4.1, Stand 05.10.2026 (vom Nutzer lokal bereitgestellt).
 - IdF NRW: **Taschenkarte Digitalfunk BOS**, Stand 10/2026 (vom Nutzer lokal bereitgestellt).
 
-Der Standardkatalog ist ein dokumentierter Auszug: NRW_RTZ_9701–9760, NRW_ZBV_9801–9860, TBZ_8301_BOS–8360_BOS, die in der Taschenkarte genannten DMO-F-, K-, R- und TBZ-Bereiche, Marsch*, vier Objektfunk-DMO-Rufgruppen und die beiden TMOa-Objektfunkbereiche. Die Schreibweise einschließlich Stern und Unterstrichen wird beibehalten.
+Der Katalog enthält die konkret benannten Bereiche der Taschenkarte und weitere eindeutig benannte Gruppen des Nutzungskonzepts: regionale Basis- und Poolgruppen, NRW_RTZ, NRW_ZBV, TBZ_BOS, TBZ_NW und TBZ_UNI, DMO-F/K/R/TBZ, Marsch, EURO, EUCOM, DMO- und TMOa-Objektfunk sowie Polizei-Anrufgruppen, Bundeswehr-Pools, THW-Landesgruppen, ATF-, Aufsichtsbehörden-, Hilfsorganisations- und Sondergruppen. Platzhalter wie `Kfz_XX` werden nicht als echte Rufgruppe ausgegeben. Telefonnummern, Mobiltelefon, Analogfunk und sonstige Verbindungen können frei oder als eigene Katalogeinträge angelegt werden.
 
 ## Regionale TMO-Gruppen
 
-Tabelle 1 liefert die Vorwahlen aller 54 Gebietskörperschaften. Tabellen 2 und 3 liefern die gemeinsame Systematik für `Kfz_Anruf`, `Kfz_BOS`, `Kfz_Fw`, `Kfz_RD` und `Kfz_HiOrg`. Diese fünf Gruppen sind für alle Gebiete enthalten, z. B. `DU_Anruf` (2301), `DU_BOS` (2302), `DU_Fw` (2303), `DU_RD` (2304), `DU_HiOrg` (2305). Stadt-/Kreisnamen und ausgeschriebene Funktionen sind zusätzlich durchsuchbar.
+Die Tabellen 1–3 liefern Vorwahlen und Systematik der fünf Basisgruppen aller 54 Gebiete. Beispielsweise sind `DU_Anruf` (2301), `DU_BOS` (2302), `DU_Fw` (2303), `DU_RD` (2304) und `DU_HiOrg` (2305) enthalten. Stadt- und Kreisnamen sowie ausgeschriebene Funktionen sind suchbar.
 
-Abschnitt 3.4.3.3 belegt elf Poolgruppen ab Nummer 10 als Grundstock kreisfreier Städte. Diese Gruppen von `_10` bis `_20` sind enthalten. Für Duisburg ist nach ausdrücklicher lokaler Projektvorgabe bis `DU_26` ergänzt. Zusätzliche Kontingente anderer Städte und die vollständigen Poolkontingente der Kreise sind ohne örtliche Liste nicht abschließend bestimmt. Sie werden nicht aus unbekannten Werkfeuerwehrzahlen abgeleitet und können als eigene Einträge oder Katalogdatei ergänzt werden.
+Die Grundkontingente der Poolgruppen ab Nummer 10 werden nach Abschnitt 3.4.3.3 abgeleitet: Gemeindenanzahl plus drei bei Kreisen; elf plus je vollendete 200.000 Einwohner bei kreisfreien Städten. Die zugrunde liegenden Gemeinde- und Bevölkerungszahlen stammen aus **IT.NRW, Bevölkerung der Gemeinden Nordrhein-Westfalens am 30. Juni 2026, Tabelle 1, Seiten 8–9**, [Originalquelle](https://statistik.nrw/system/files/statistic_reports/a12.pdf). Lizenz: Datenlizenz Deutschland – Namensnennung – Version 2.0. Die daraus abgeleiteten Grundkontingente stehen in `src/assets/regional-baseline.json`; zusätzliche Werkfeuerwehr-Kontingente sind damit nicht bestimmt. Duisburg bleibt nach lokaler Projektvorgabe bis `DU_26` ergänzt. Weitere örtliche Gruppen lassen sich importieren oder anlegen.
 
-Favoriten und eigene Gruppen bleiben bei Projektwechseln erhalten. Beim Wechsel der Bibliothek oder des Projekts werden Suchfilter zurückgesetzt. Eigene gespeicherte Gruppen werden unmittelbar im Katalog angezeigt.
+Polizeiliche Anrufgruppen sind nach Tabelle 6 den jeweiligen Zuständigkeitsgebieten zugeordnet, auch bei gemeinsamen Leitstellen wie Essen/Mülheim oder Wuppertal/Solingen/Remscheid. Abweichende Teilzuständigkeiten in einzelnen Gemeinden bleiben im Konzept beschrieben.
+
+## Filter und Zuordnung
+
+Der Organisationsfilter berücksichtigt gemeinsame BOS-Gruppen und die im Konzept aufgeführten Nutzerkreise regionaler Gruppen. DMO-Gruppen werden nach ihrem bevorzugten Nutzungsbereich unterschieden; gemeinsame Gruppen wie TBZ oder Marsch bleiben sichtbar. Die Filter sind Suchhilfen, keine Prüfung einer tatsächlichen Funkberechtigung. Außerhalb von TMO gibt es keinen Regionsfilter. Betriebsartwechsel setzen unpassende Kategorie-/Regionsfilter zurück.
+
+Ein Klick auf einen Katalogeintrag weist ihn der ausgewählten Verbindung oder als interne Rufgruppe dem ausgewählten Element zu. Favoriten und eigene Gruppen bleiben bei Projektwechseln erhalten. Beim Wechsel der Bibliothek oder des Projekts werden Suchfilter zurückgesetzt; gespeicherte eigene Gruppen sind sofort auffindbar.
 
 ## JSON
 

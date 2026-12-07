@@ -25,44 +25,47 @@ const date = (raw: string) => {
     : d.toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" });
 };
 function header(p: Project, width: number) {
-  const hx = p.metadata.logo ? 35 : 12;
+  const hx = p.metadata.logo ? 35 : 12,
+    metaX = Math.max(hx + 45, width * 0.58),
+    metaWidth = width - 12 - metaX;
   const titles = wrapText(
     p.metadata.title,
-    Math.max(20, Math.floor((width - hx - 76) / 2.45)),
+    Math.max(14, Math.floor((metaX - hx - 8) / 2.45)),
   );
   const locationY = 24 + titles.length * 5.5;
-  const top = p.metadata.location ? locationY + 3 : locationY - 1;
-  const columns = width >= 280 ? 6 : 3,
-    cellWidth = (width - 24) / columns;
   const fields = [
-    ["Version", p.metadata.revision],
+    ["Version", p.metadata.revision || "—"],
     ["Bearbeitung", p.metadata.author || "—"],
     ["Stand", p.metadata.status || "—"],
     ["Geändert", date(p.metadata.modified)],
-    ["Plannummer", p.metadata.planNumber || "—"],
     ["Erstellt", date(p.metadata.created)],
   ];
-  const rows = [];
-  for (let i = 0; i < fields.length; i += columns) {
-    const cells = fields.slice(i, i + columns).map(([label, value]) => ({
-      label,
-      lines: wrapText(value, Math.max(10, Math.floor((cellWidth - 5) / 1.65))),
-    }));
-    rows.push({
-      cells,
-      height: 5 + Math.max(...cells.map((c) => c.lines.length)) * 3.5,
+  let y = 13;
+  const rows = fields
+    .filter(([, v]) => v)
+    .map(([label, value]) => {
+      const lines = wrapText(
+        value,
+        Math.max(10, Math.floor((metaWidth - 24) / 1.55)),
+      );
+      const row = { label, lines, y };
+      y += Math.max(3.7, lines.length * 3.3 + 0.4);
+      return row;
     });
-  }
   return {
     hx,
+    metaX,
     titles,
     locationY,
-    top,
-    cellWidth,
     rows,
-    bottom: top + rows.reduce((a, r) => a + r.height, 0),
+    bottom: Math.max(
+      p.metadata.location ? locationY + 2 : 22 + titles.length * 5.5,
+      y + 1,
+      p.metadata.logo ? 30 : 0,
+    ),
   };
 }
+
 function metricsFor(
   p: Project,
   scene: Scene,
@@ -126,33 +129,13 @@ export function renderPrint(p: Project, scene: Scene): PrintResult {
   hh.titles.forEach((s, i) => {
     content += tx(hh.hx, 22 + i * 5.5, s, 5, true);
   });
-  content += tx(
-    w - 76,
-    15,
-    p.view.mode === "organization"
-      ? "Einsatzorganigramm"
-      : p.metadata.purpose || "Funkskizze",
-    3.5,
-    true,
-  );
-  content += tx(
-    w - 76,
-    21,
-    `${p.print.paper} · ${p.print.orientation === "landscape" ? "Querformat" : "Hochformat"} · Blatt 1/1`,
-    2.7,
-  );
   if (p.metadata.location)
     content += tx(hh.hx, hh.locationY, p.metadata.location, 3.1);
-  let y = hh.top;
   for (const row of hh.rows) {
-    row.cells.forEach((cell, i) => {
-      const x = 12 + i * hh.cellWidth;
-      content += tx(x + 1, y + 2.6, cell.label, 2.1);
-      cell.lines.forEach((line, j) => {
-        content += tx(x + 1, y + 6 + j * 3.5, line, 2.9);
-      });
+    content += tx(hh.metaX, row.y, row.label, 2.4);
+    row.lines.forEach((line, i) => {
+      content += tx(hh.metaX + 24, row.y + i * 3.3, line, 2.7);
     });
-    y += row.height;
   }
   content += `<path d="M8 ${hh.bottom + 1}H${w - 8}" stroke="#111" stroke-width="0.35"/>`;
   const sx =

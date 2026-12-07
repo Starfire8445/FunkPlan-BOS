@@ -138,7 +138,7 @@ describe("Einheitliche Elementdarstellung", () => {
     const p = blankProject(),
       plain = newNode("Leitstelle"),
       info = newNode("Einsatzleitung");
-    info.callsign = "Florian Musterstadt 1";
+    info.shortName = "ELW 1";
     info.strengthParts = { leaders: 0, groupLeaders: 1, crew: 8 };
     expect(nodeSize(plain, p)).toEqual({ width: 280, height: 160 });
     expect(nodeSize(info, p)).toEqual(nodeSize(plain, p));

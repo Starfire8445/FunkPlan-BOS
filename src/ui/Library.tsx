@@ -16,7 +16,7 @@ import {
   Layers,
   FilePlus2,
 } from "lucide-react";
-import { baseCatalog, mergeCatalog } from "../domain/catalog";
+import { baseCatalog, mergeCatalog, filterCatalog } from "../domain/catalog";
 import {
   childrenOf,
   kinds,
@@ -110,18 +110,41 @@ export function Library({
         .toLocaleLowerCase("de")
         .includes(q),
   );
-  const talkList = catalog
+  const scoped = filterCatalog(catalog, {
+    mode,
+    region: !mode || mode === "TMO" ? region : "",
+  });
+  const organizations = [
+    ...new Set(
+      scoped
+        .flatMap((t) =>
+          t.organizations?.length ? t.organizations : [t.organization],
+        )
+        .filter(Boolean),
+    ),
+  ].sort();
+  const categories = [
+    ...new Set(filterCatalog(scoped, { organization }).map((t) => t.category)),
+  ].sort();
+  useEffect(() => {
+    if (organization && !organizations.includes(organization))
+      setOrganization("");
+  }, [mode, region]);
+  useEffect(() => {
+    setCategory("");
+    setLimit(60);
+  }, [mode, region, organization]);
+  const talkList = filterCatalog(catalog, {
+    query,
+    mode,
+    region: !mode || mode === "TMO" ? region : "",
+    organization,
+    category,
+  })
     .filter(
       (t) =>
         (tab !== "favorites" || preferences.favorites.includes(t.id)) &&
-        (!ownOnly || t.own) &&
-        (!category || t.category === category) &&
-        (!mode || t.mode === mode) &&
-        (!region || t.region === region) &&
-        (!organization || t.organization === organization) &&
-        `${t.name} ${t.quickDial} ${t.region} ${t.category} ${t.displayName || ""} ${(t.aliases || []).join(" ")}`
-          .toLocaleLowerCase("de")
-          .includes(q),
+        (!ownOnly || t.own),
     )
     .sort(
       (a, b) =>
@@ -430,7 +453,15 @@ export function Library({
                 Alle Filter zurücksetzen
               </button>
               <div className="field-columns">
-                <Select label="Betriebsart" value={mode} onChange={setMode}>
+                <Select
+                  label="Betriebsart"
+                  value={mode}
+                  onChange={(v) => {
+                    setMode(v);
+                    setCategory("");
+                    if (v && v !== "TMO") setRegion("");
+                  }}
+                >
                   <option value="">Alle</option>
                   {[
                     "TMO",
@@ -450,41 +481,38 @@ export function Library({
                   onChange={setCategory}
                 >
                   <option value="">Alle</option>
-                  {[...new Set(catalog.map((t) => t.category))]
-                    .sort()
-                    .map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
-                </Select>
-              </div>
-              <details>
-                <summary>Region und Organisation</summary>
-                <Select label="Region" value={region} onChange={setRegion}>
-                  <option value="">Alle</option>
-                  {[
-                    ...new Set(catalog.map((t) => t.region).filter(Boolean)),
-                  ].map((c) => (
+                  {categories.map((c) => (
                     <option key={c}>{c}</option>
                   ))}
                 </Select>
+              </div>
+              <div className="catalog-scope">
+                {(!mode || mode === "TMO") && (
+                  <Select label="Region" value={region} onChange={setRegion}>
+                    <option value="">Alle</option>
+                    {[
+                      ...new Set(
+                        catalog
+                          .filter((t) => t.mode === "TMO")
+                          .flatMap((t) => [t.region, ...(t.regions || [])])
+                          .filter(Boolean),
+                      ),
+                    ].map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </Select>
+                )}
                 <Select
                   label="Organisation"
                   value={organization}
                   onChange={setOrganization}
                 >
                   <option value="">Alle</option>
-                  {[
-                    ...new Set(
-                      catalog.map((t) => t.organization).filter(Boolean),
-                    ),
-                  ].map((c) => (
+                  {organizations.map((c) => (
                     <option key={c}>{c}</option>
                   ))}
                 </Select>
-              </details>
-              <p className="small muted">
-                {talkList.length} Rufgruppen · Auswahl weist zu
-              </p>
+              </div>
             </div>
             {talkList.slice(0, limit).map((t) => (
               <div className="talkgroup-item" key={t.id}>
@@ -554,10 +582,6 @@ export function Library({
                   : "Keine passenden Rufgruppen."}
               </p>
             )}
-            <p className="library-source">
-              Dokumentierter Auszug NRW · Stand 10/2026. Keine Prüfung der
-              tatsächlichen Freigabe oder Verfügbarkeit.
-            </p>
           </>
         )}
         {tab === "templates" && (

@@ -2179,3 +2179,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ```
+
+## Zusätzliche Datenquelle
+
+IT.NRW, Bevölkerung der Gemeinden Nordrhein-Westfalens am 30. Juni 2026, Tabelle 1, Seiten 8–9. Quelle: https://statistik.nrw/system/files/statistic_reports/a12.pdf . Datenlizenz Deutschland – Namensnennung – Version 2.0: https://www.govdata.de/dl-de/by-2-0 . Verwendet zur Ableitung regionaler Rufgruppen-Grundkontingente nach dem vom Nutzer bereitgestellten IdF-Konzept; örtliche Zusatzkontingente sind damit nicht bestimmt.

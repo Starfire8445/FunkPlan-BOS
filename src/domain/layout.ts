@@ -48,8 +48,8 @@ export type InfoRow = {
 export function visibleRows(n: OrganizationNode, p: Project): InfoRow[] {
   if (!p.view.showInfo || !n.showInfo) return [];
   const rows: InfoRow[] = [];
-  if (p.view.showCallsigns && n.callsign)
-    rows.push({ label: "OPTA", value: n.callsign });
+  if (n.organization || n.keepEmptyFields)
+    rows.push({ label: "Organisation", value: n.organization });
   const strength = strengthText(n);
   if (p.view.showStrength && strength)
     rows.push({ label: "Stärke", value: strength, underlineTotal: true });
@@ -86,9 +86,10 @@ export function nodeMetrics(n: OrganizationNode, p: Project) {
   const side = rows.length > 0 && n.infoPlacement === "right";
   const symbolX = side ? ELEMENT_PADDING : (width - 82) / 2,
     symbolY = bodyTop;
-  const caption = n.shortName
-    ? wrapToWidth(n.shortName, side ? 84 : width - 24, 12)
-    : [];
+  const caption =
+    p.view.showCallsigns && (n.shortName || n.callsign)
+      ? wrapToWidth(n.shortName || n.callsign, side ? 84 : width - 24, 12)
+      : [];
   const captionY = symbolY + 78 + (caption.length ? 16 : 0);
   const symbolBlockHeight = 78 + (caption.length ? caption.length * 16 + 4 : 0);
   const tableX = side ? 98 : ELEMENT_PADDING,

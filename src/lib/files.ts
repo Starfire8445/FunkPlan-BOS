@@ -60,6 +60,13 @@ export function migrateProject(raw: unknown): Project {
         n.symbolId = defaultSymbol(n.kind);
     }
   }
+  if (p.layoutRevision < 3)
+    for (const n of p.nodes) {
+      n.shortName = [
+        ...new Set([n.shortName, n.callsign].filter((v) => v.trim())),
+      ].join(" · ");
+      n.callsign = "";
+    }
   if (p.layoutRevision < LAYOUT_REVISION) {
     p.positions = autoLayout(p, undefined, true);
     p.layoutRevision = LAYOUT_REVISION;

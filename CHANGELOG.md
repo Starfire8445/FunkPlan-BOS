@@ -1,3 +1,17 @@
+# FunkPlan BOS 1.3 – Rufgruppen, Angaben und freie Gestaltung
+
+- Regions-/Organisationsfilter korrigiert: gemeinsame BOS-/Poolgruppen bleiben passend sichtbar, DMO-Bereiche sind den richtigen Organisationen zugeordnet, Nicht-TMO-Modi verwenden keine Ortsfilter. Unpassende Filter werden beim Wechsel bereinigt; die entfallenen Hinweise und Zähler sind aus der Katalogoberfläche entfernt.
+- Regionale Poolgrundkontingente für alle 54 Gebiete nach IdF-Systematik, Gemeindezahl und Bevölkerung ergänzt. Weitere belegte TBZ-, EURO-, EUCOM-, ATF-, Polizei-, Hilfsorganisations- und Sondergruppen aufgenommen. Örtliche Werkfeuerwehr-Zuschläge außerhalb der bekannten Duisburger Liste bleiben ergänzbar.
+- Nummer vor Bezeichnung, anschließend Zeichen und weitere Angaben. Gemeinsames Feld Kurzbezeichnung / OPTA unter dem Symbol; vorhandene getrennte Werte bleiben bei der Zusammenführung erhalten. Organisation ist bei neuen Elementen leer und erscheint ausgefüllt in den Informationen. Der erklärende Text zur Stärkesumme entfällt.
+- Die bestehende Option für leere angelegte Zusatzfelder ist verständlicher beschriftet und erklärt.
+- Druckkopf kompakt mit Metadaten rechts; zusätzliche Blatt-/Formatbezeichnung und Plannummer entfallen im Ausdruck.
+- Verbindungsweg per blauem Griff oder Pfeiltasten verschiebbar, mit freier Vorschau, gespeicherten Wegpunkten, Undo und Zurücksetzen auf automatische Führung.
+- Benannte, dezent farbige Gruppenrahmen mit auswählbaren Mitgliedern; sie folgen den Elementen und sind in Projektdatei, Vorlage und Export enthalten.
+
+Prüfungen: 76 Fachtests und 13 Browserabläufe; TypeScript und Produktionsbuild. Zusätzliche Abdeckung für kombinierte Rufgruppenfilter, Ortskontingente, leere Organisation, Zusammenführung alter Kennungen, Ausfüllzeilen, rechten Druckkopf, Ziehen von Verbindungswegen, Gruppenrahmen, Wiederherstellung und PDF-Export.
+
+---
+
 # FunkPlan BOS 1.2 – Darstellung und Linienführung
 
 - Einheitliche Grundbreite und Mindesthöhe; Bezeichnungen sind mittig, einzeilig und vollständig. Lange Bezeichnungen verwenden kleinere Schrift bis 12 px, erst danach wächst der Kasten.

@@ -1741,3 +1741,32 @@ a {
   background: #fff;
   border: 1px solid var(--line);
 }
+
+.catalog-scope {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.area-editor {
+  padding: 12px 0;
+  border-top: 1px solid #dce3eb;
+}
+.area-editor > summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.area-editor details {
+  margin: 10px 0;
+  max-height: 240px;
+  overflow: auto;
+}
+.route-handle:focus {
+  outline: none;
+  stroke: #f0ad32;
+  stroke-width: 3px;
+}
+
+.strength-result[hidden] {
+  display: none;
+}

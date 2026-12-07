@@ -30,6 +30,16 @@ npm run test:e2e
 
 `npm run review` erzeugt mit lokal installiertem Chrome eine Beispieldatei, ein A1-PDF und Bildschirmvorschauen unter `review/`. Dieses Verzeichnis wird nicht in Git übernommen.
 
+## Neu in Version 1.3
+
+Korrigierte Regions-/Organisationsfilter und erweiterte regionale Poolgrundkontingente aus dem IdF-Konzept. Allgemeine Betriebsarten zeigen keinen Regionsfilter. Die übrigen eindeutig benannten Bereiche der Taschenkarte und des Nutzungskonzepts sind ergänzt; örtliche Werkfeuerwehr-Zuschläge können weiterhin importiert werden. Details und Datenquellen stehen in [Rufgruppenkatalog](docs/TALKGROUP_CATALOG.md).
+
+Elemente werden in der Reihenfolge Nummer, Bezeichnung, taktisches Zeichen und weitere Angaben bearbeitet. Organisation beginnt leer und erscheint ausgefüllt im Informationsfeld. **Kurzbezeichnung / OPTA** ersetzt die getrennten Eingaben und erscheint unter dem Symbol; ältere Werte werden zusammengeführt. Leere angelegte Zusatzfelder lassen sich als Ausfüllzeilen im Ausdruck anzeigen.
+
+Ausgewählte Verbindungen besitzen einen **blauen Ziehgriff** zum Verschieben ihres Verbindungswegs; Pfeiltasten funktionieren ebenfalls. **Verbindungsweg zurücksetzen** stellt die automatische Linienführung her. Mehrere Elemente mit Strg/⌘ markieren und **Auswahl gruppieren** wählen: Ein benannter farblich dezenter Gruppenrahmen folgt den Elementen und erscheint im Export. Namen, Farben und Mitglieder werden unter den Projekteigenschaften bearbeitet.
+
+Der Druckkopf zeigt Planangaben links und Metadaten kompakt rechts. Die zusätzliche Blatt-/Formatbezeichnung und Plannummer entfallen im Ausdruck.
+
 ## Neu in Version 1.2
 
 Einheitliche Grundbreite und Mindesthöhe der Elemente, mittige einzeilige Bezeichnungen und Kurzbezeichnungen direkt unter dem Symbol. Informationsfelder liegen mit festem Innenabstand vollständig im Außenrahmen. Lange Bezeichnungen bleiben vollständig erhalten; zunächst wird ihre Schrift bis auf 12 px angepasst, erst bei noch längeren Bezeichnungen wächst die Breite.

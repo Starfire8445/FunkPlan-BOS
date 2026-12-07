@@ -13,6 +13,7 @@ import {
   wrapText,
   type Rect,
 } from "../domain/layout";
+import { withWaypoint } from "./manual-routing";
 import { childrenOf, descendants } from "../domain/model";
 import { organizations } from "../domain/symbol-builder";
 import { escapeXml as esc } from "../lib/sanitize";
@@ -40,8 +41,20 @@ export type SceneRoute = {
   };
   additional: boolean;
   communication: boolean;
+  handle?: Point;
 };
-export type Scene = { nodes: SceneNode[]; routes: SceneRoute[]; bounds: Rect };
+export type SceneArea = Rect & {
+  id: string;
+  name: string;
+  color: string;
+  title: string[];
+};
+export type Scene = {
+  nodes: SceneNode[];
+  routes: SceneRoute[];
+  areas: SceneArea[];
+  bounds: Rect;
+};
 export const pathD = (points: Point[]) =>
   points.map((p, i) => `${i ? "L" : "M"}${p.x},${p.y}`).join(" ");
 function svgText(
@@ -340,6 +353,21 @@ export function groupRoute(
       if (free) route.label = { ...free, ...labelSize, lines };
     }
   }
+  if (c.waypoint) {
+    route.label = labelSize
+      ? { ...c.waypoint, ...labelSize, lines }
+      : undefined;
+    return withWaypoint(
+      route,
+      c.waypoint,
+      [...rects.entries()].map(([id, r]) => ({ ...r, id, svg: "" })),
+      labelObstacles,
+    );
+  }
+  route.handle = route.label
+    ? { x: route.label.x, y: route.label.y }
+    : labelPosition(route.paths, { width: 12, height: 12 }, allRects) ||
+      route.paths[0]?.[0];
   return route;
 }
 export function buildScene(p: Project, symbols: SymbolDefinition[]): Scene {
@@ -410,7 +438,32 @@ export function buildScene(p: Project, symbols: SymbolDefinition[]): Scene {
         ]
       : []),
   ]);
-  return { nodes, routes, bounds: bounds([...nodes, ...extras]) };
+  const areas: SceneArea[] = p.areas.flatMap((area) => {
+    const members = nodes.filter((n) => area.nodeIds.includes(n.id));
+    if (!members.length) return [];
+    const b = bounds(members),
+      title = wrapText(area.name, Math.max(12, Math.floor(b.width / 8))),
+      top = 18 + title.length * 18;
+    return [
+      {
+        ...b,
+        id: area.id,
+        name: area.name,
+        color: area.color,
+        title,
+        x: b.x - 18,
+        y: b.y - top,
+        width: b.width + 36,
+        height: b.height + top + 18,
+      },
+    ];
+  });
+  return {
+    nodes,
+    routes,
+    areas,
+    bounds: bounds([...nodes, ...extras, ...areas]),
+  };
 }
 export function labelGraphic(label: NonNullable<SceneRoute["label"]>): string {
   const { x, y, width: w, height: h, lines } = label;
@@ -429,9 +482,13 @@ export function labelGraphic(label: NonNullable<SceneRoute["label"]>): string {
     )
   );
 }
+export function areaGraphic(area: SceneArea): string {
+  return `<g data-area-frame="${esc(area.id)}"><rect x="${area.x}" y="${area.y}" width="${area.width}" height="${area.height}" rx="6" fill="${area.color}" fill-opacity="0.07" stroke="${area.color}" stroke-width="1"/>${svgText(area.title, area.x + 12, area.y + 19, 14, "bold", "start", 18)}</g>`;
+}
 export function sceneContent(scene: Scene): string {
   return (
     `<g font-family="Arial, Helvetica, sans-serif" fill="#161d25">` +
+    scene.areas.map(areaGraphic).join("") +
     scene.routes
       .map(
         (r) =>

@@ -89,6 +89,10 @@ export const relationSchema = z.object({
   placement: z.enum(["main", "left", "right"]),
   order: z.number().finite(),
 });
+export const pointSchema = z.object({
+  x: z.number().finite(),
+  y: z.number().finite(),
+});
 export const groupSchema = z.object({
   id: identifier,
   sourceId: identifier,
@@ -96,6 +100,7 @@ export const groupSchema = z.object({
   talkgroups: z.array(talkSchema).max(3),
   label: text,
   additional: z.boolean(),
+  waypoint: pointSchema.optional(),
 });
 export const symbolSchema = z.object({
   id: identifier,
@@ -144,7 +149,13 @@ export const metadataSchema = z.object({
   modified: text,
   logo: text,
 });
-export const LAYOUT_REVISION = 2;
+export const LAYOUT_REVISION = 3;
+export const areaSchema = z.object({
+  id: identifier,
+  name: text,
+  color: z.string().regex(/^#[0-9a-f]{6}$/i),
+  nodeIds: z.array(identifier).max(5000),
+});
 export const projectSchema = z.object({
   format: z.literal("FunkPlanBOS"),
   version: z.literal(1),
@@ -166,6 +177,7 @@ export const projectSchema = z.object({
   view: viewSchema,
   print: printSchema,
   ownSymbols: z.array(symbolSchema).max(1000),
+  areas: z.array(areaSchema).max(1000).default([]),
 });
 export const catalogEntrySchema = z.object({
   id: text,
@@ -180,6 +192,8 @@ export const catalogEntrySchema = z.object({
   own: z.boolean(),
   displayName: text.optional(),
   aliases: z.array(text).optional(),
+  organizations: z.array(text).optional(),
+  regions: z.array(text).optional(),
 });
 export const catalogSchema = z.object({
   format: z.literal("FunkPlanBOS-Talkgroups"),
@@ -239,7 +253,7 @@ export function newNode(
     shortName: "",
     symbolId: "",
     callsign: "",
-    organization: "Feuerwehr",
+    organization: "",
     strength: "",
     notes: "",
     tacticalText: "",
@@ -276,6 +290,7 @@ export function blankProject(settings = defaultSettings): Project {
     communications: [],
     positions: {},
     ownSymbols: [],
+    areas: [],
     view: settings.view
       ? structuredClone(settings.view)
       : {
@@ -345,6 +360,16 @@ export function assertStructure(p: Project) {
       current = parents.get(current);
     }
   }
+  const areaIds = new Set<string>();
+  for (const area of p.areas) {
+    if (areaIds.has(area.id)) throw new Error("Doppelte Gruppenrahmen-ID.");
+    areaIds.add(area.id);
+    if (
+      new Set(area.nodeIds).size !== area.nodeIds.length ||
+      area.nodeIds.some((id) => !ids.has(id))
+    )
+      throw new Error("Ein Gruppenrahmen verweist auf ungültige Elemente.");
+  }
   const commIds = new Set<string>();
   for (const c of p.communications) {
     if (commIds.has(c.id)) throw new Error("Doppelte Kommunikations-IDs.");
@@ -371,5 +396,8 @@ export function removeNodes(p: Project, ids: string[]) {
       targetIds: c.targetIds.filter((id) => !remove.has(id)),
     }))
     .filter((c) => c.targetIds.length);
+  p.areas = p.areas
+    .map((a) => ({ ...a, nodeIds: a.nodeIds.filter((id) => !remove.has(id)) }))
+    .filter((a) => a.nodeIds.length);
   for (const id of remove) delete p.positions[id];
 }

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import {
   ReactFlow,
+  useReactFlow,
   Background,
   BackgroundVariant,
   Handle,
@@ -29,11 +30,15 @@ import {
 } from "lucide-react";
 import { useStore } from "../state/store";
 import {
+  areaGraphic,
   labelGraphic,
   pathD,
   type Scene,
   type SceneRoute,
+  type SceneNode,
+  type Point,
 } from "../render/scene";
+import { withWaypoint } from "../render/manual-routing";
 import { Button } from "./common";
 import { sheetMetrics } from "../render/print";
 
@@ -41,7 +46,7 @@ type DiagramNode = Node<
   { svg: string; width: number; height: number; locked: boolean },
   "organization"
 >;
-type DiagramEdge = Edge<{ route: SceneRoute }, "bus">;
+type DiagramEdge = Edge<{ route: SceneRoute; nodes: SceneNode[] }, "bus">;
 function OrganizationGraphic({ data, selected }: NodeProps<DiagramNode>) {
   return (
     <div
@@ -70,8 +75,27 @@ function OrganizationGraphic({ data, selected }: NodeProps<DiagramNode>) {
   );
 }
 function BusEdge({ data, selected }: EdgeProps<DiagramEdge>) {
+  const flow = useReactFlow();
+  const [preview, setPreview] = useState<Point>();
+  const dragging = useRef(false),
+    moved = useRef(false);
   if (!data) return null;
-  const r = data.route;
+  const r = preview
+    ? withWaypoint(data.route, preview, data.nodes)
+    : data.route;
+  const gripOffset = {
+    x: r.label ? r.label.width / 2 - 10 : 0,
+    y: r.label ? -r.label.height / 2 : 0,
+  };
+  const pointer = (e: { clientX: number; clientY: number }) => {
+    const p = flow.screenToFlowPosition({ x: e.clientX, y: e.clientY });
+    return { x: p.x - gripOffset.x, y: p.y - gripOffset.y };
+  };
+  const commit = (point: Point) =>
+    useStore.getState().commit((p) => {
+      const c = p.communications.find((c) => c.id === r.id);
+      if (c) c.waypoint = withWaypoint(r, point, data.nodes).handle;
+    });
   return (
     <g className={`bus-edge ${selected ? "selected" : ""}`}>
       {r.paths.map((points, i) => (
@@ -97,6 +121,64 @@ function BusEdge({ data, selected }: EdgeProps<DiagramEdge>) {
           dangerouslySetInnerHTML={{ __html: labelGraphic(r.label) }}
           className="communication-label"
         />
+      )}
+      {selected && r.communication && r.handle && (
+        <circle
+          data-route-handle={r.id}
+          className="nodrag nopan route-handle"
+          role="button"
+          aria-label="Verbindungsweg verschieben"
+          tabIndex={0}
+          cx={r.handle.x + gripOffset.x}
+          cy={r.handle.y + gripOffset.y}
+          r={7}
+          fill="#2868ba"
+          stroke="white"
+          strokeWidth={2}
+          style={{ cursor: "move", pointerEvents: "all" }}
+          onPointerDown={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            dragging.current = true;
+            moved.current = false;
+          }}
+          onPointerMove={(e) => {
+            if (!dragging.current) return;
+            e.stopPropagation();
+            moved.current = true;
+            setPreview(pointer(e));
+          }}
+          onPointerUp={(e) => {
+            if (!dragging.current) return;
+            e.stopPropagation();
+            dragging.current = false;
+            if (moved.current) commit(pointer(e));
+            setPreview(undefined);
+          }}
+          onPointerCancel={() => {
+            dragging.current = false;
+            setPreview(undefined);
+          }}
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => {
+            const d = (
+              {
+                ArrowLeft: [-10, 0],
+                ArrowRight: [10, 0],
+                ArrowUp: [0, -10],
+                ArrowDown: [0, 10],
+              } as Record<string, number[]>
+            )[e.key];
+            if (d) {
+              e.preventDefault();
+              e.stopPropagation();
+              commit({ x: r.handle!.x + d[0], y: r.handle!.y + d[1] });
+            }
+          }}
+        >
+          <title>Verbindungsweg ziehen oder mit Pfeiltasten verschieben</title>
+        </circle>
       )}
     </g>
   );
@@ -151,7 +233,7 @@ export function Diagram({
         target: r.targets[0],
         type: "bus",
         selected: selectedComm === r.id,
-        data: { route: r },
+        data: { route: r, nodes: scene.nodes },
       })),
     [scene.routes, selectedComm],
   );
@@ -309,6 +391,23 @@ export function Diagram({
           });
         }}
       >
+        <ViewportPortal>
+          <svg
+            className="area-frames"
+            width="1"
+            height="1"
+            style={{
+              position: "absolute",
+              overflow: "visible",
+              pointerEvents: "none",
+              zIndex: -1,
+            }}
+            fontFamily="Arial, Helvetica, sans-serif"
+            dangerouslySetInnerHTML={{
+              __html: scene.areas.map(areaGraphic).join(""),
+            }}
+          />
+        </ViewportPortal>
         {project.view.grid && (
           <Background
             variant={BackgroundVariant.Dots}
