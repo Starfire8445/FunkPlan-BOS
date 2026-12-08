@@ -30,6 +30,10 @@ npm run test:e2e
 
 `npm run review` erzeugt mit lokal installiertem Chrome eine Beispieldatei, ein A1-PDF und Bildschirmvorschauen unter `review/`. Dieses Verzeichnis wird nicht in Git übernommen.
 
+## Neu in Version 1.5.1
+
+Analoge Kanäle enthalten Betriebsart und Bandlage: G/U als änderbare Vorbelegung des üblichen 4m-Relaisbetriebs und W/U bei historisch dokumentierten NRW-2m-Kanälen. Nicht belegte 2m-Kombinationen bleiben offen. Nach dem Zuweisen lässt sich **Betriebsart / Bandlage** direkt an der Rufgruppe auswählen oder ändern; die Kombination erscheint in Skizze, PDF und Projektdatei. Alte Kanalnamen bleiben erhalten und können dort ebenfalls ergänzt werden. Quellen und Abgrenzung stehen in der [Katalogdokumentation](docs/TALKGROUP_CATALOG.md).
+
 ## Neu in Version 1.5
 
 Die Anwendung heißt **FEplan**. In der Kopfleiste steht darunter die Einheit/Dienststelle. Die bisherige Webadresse bleibt erreichbar; vorhandene Projekte, eigene Kataloge und Symbole sowie lokale Daten bleiben erhalten.

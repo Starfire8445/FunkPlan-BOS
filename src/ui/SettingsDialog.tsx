@@ -361,7 +361,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               </a>
             </p>
             <p className="small muted">
-              FEplan 1.5 · React Flow, jsPDF, SVG2PDF, DOMPurify, idb, Zustand
+              FEplan 1.5.1 · React Flow, jsPDF, SVG2PDF, DOMPurify, idb, Zustand
               und weitere freie Bibliotheken. Vollständige Quellen und
               Lizenzhinweise im Projektverzeichnis.
             </p>

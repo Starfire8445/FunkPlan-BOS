@@ -183,8 +183,8 @@ describe("Analoge BOS-Kanäle", () => {
       query: "Duisburg",
     });
     expect(du.map((e) => e.name).sort()).toEqual([
-      "4m Kanal 467",
-      "4m Kanal 496",
+      "4m Kanal 467 G/U",
+      "4m Kanal 496 G/U",
     ]);
     expect(
       analogCatalog.find((e) => e.id === "analog-4m-nrw-491")?.regions,

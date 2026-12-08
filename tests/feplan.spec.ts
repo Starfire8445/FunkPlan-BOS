@@ -183,15 +183,58 @@ test("Fahrzeugkürzel und analoge 4m-/2m-Kanäle sind im Katalog auffindbar", as
   await expect(page.getByLabel("Region", { exact: true })).toHaveCount(0);
   await search.fill("Duisburg");
   await expect(page.locator(".talkgroup-select strong")).toHaveText([
-    "4m Kanal 467",
-    "4m Kanal 496",
+    "4m Kanal 467 G/U",
+    "4m Kanal 496 G/U",
   ]);
   await search.fill("2m 50");
   await expect(page.locator(".talkgroup-select strong")).toHaveText(
-    "2m Kanal 50",
+    "2m Kanal 50 W/U",
   );
   await search.fill("2m 125");
   await expect(page.locator(".talkgroup-select strong")).toHaveText(
     "2m Kanal 125",
   );
+});
+
+test("analoge G/W- und U/O-Kombinationen sind sichtbar, änderbar und bleiben gespeichert", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator(".react-flow__node")).toHaveCount(13);
+  await page.locator(".tree-name").first().click();
+  await page
+    .getByRole("button", { name: "Rufgruppenkatalog", exact: true })
+    .click();
+  await page
+    .getByLabel("Betriebsart", { exact: true })
+    .selectOption("Analogfunk");
+  await page
+    .getByRole("textbox", { name: "Bibliothek durchsuchen" })
+    .fill("4m 467");
+  await expect(page.locator(".talkgroup-select strong")).toHaveText(
+    "4m Kanal 467 G/U",
+  );
+  await page.locator(".talkgroup-select").click();
+  const setting = page.getByLabel("Betriebsart / Bandlage 1", { exact: true });
+  await expect(setting).toHaveValue("G/U");
+  for (const choice of ["G/O", "W/U", "bG/U", "W/O"]) {
+    await setting.selectOption(choice);
+    await expect(
+      page.getByLabel("Rufgruppe / Erreichbarkeit 1", { exact: true }),
+    ).toHaveValue(`4m Kanal 467 ${choice}`);
+  }
+  const saved = await snapshot(page);
+  expect(saved.nodes[0].internalTalkgroups[0].name).toBe("4m Kanal 467 W/O");
+  await expect(
+    page.getByRole("status").filter({ hasText: "Lokal gespeichert" }),
+  ).toBeVisible();
+  await page.reload();
+  await page.locator(".tree-name").first().click();
+  await expect(
+    page.getByLabel("Betriebsart / Bandlage 1", { exact: true }),
+  ).toHaveValue("W/O");
+  await page
+    .getByRole("button", { name: "Druckvorschau", exact: true })
+    .click();
+  await expect(page.locator(".paper")).toContainText("W/O");
 });

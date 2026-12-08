@@ -1,4 +1,10 @@
 import { compareNodes, isCommandVehicle } from "../domain/ordering";
+import {
+  analogName,
+  analogSetting,
+  analogSettings,
+  type AnalogSetting,
+} from "../domain/analog-settings";
 import { strengthParts, strengthText } from "../domain/strength";
 import { AreaEditor } from "./AreaEditor";
 import { LogoControl } from "./LogoControl";
@@ -79,6 +85,35 @@ export function TalkEditor({
               )
             }
           />
+          {t.mode === "Analogfunk" && (
+            <Select
+              label={`Betriebsart / Bandlage ${i + 1}`}
+              value={analogSetting(t.name)}
+              onChange={(setting) =>
+                onChange(
+                  value.map((a, j) =>
+                    i === j
+                      ? {
+                          ...a,
+                          name: analogName(
+                            a.name,
+                            setting as AnalogSetting | "",
+                          ),
+                          catalogId: undefined,
+                        }
+                      : a,
+                  ),
+                )
+              }
+            >
+              <option value="">Nicht festgelegt</option>
+              {Object.entries(analogSettings).map(([key, label]) => (
+                <option key={key} value={key}>
+                  {key} · {label}
+                </option>
+              ))}
+            </Select>
+          )}
         </div>
       ))}
       <div className="button-row">

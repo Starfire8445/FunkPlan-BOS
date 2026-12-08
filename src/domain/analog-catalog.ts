@@ -15,7 +15,7 @@ export const analogCatalog: CatalogEntry[] = [
     );
     return {
       id: `analog-4m-nrw-${channel}`,
-      name: `4m Kanal ${channel}`,
+      name: `4m Kanal ${channel} G/U`,
       mode: "Analogfunk" as const,
       category: "Analog · 4m NRW (03/2013)",
       region: "",
@@ -24,27 +24,48 @@ export const analogCatalog: CatalogEntry[] = [
       quickDial: "",
       own: false,
       source:
-        "Feuerwehr Kanalübersicht – 4 m, Stand 03.2013 (bereitgestellte PDF)",
-      note: "Historische örtliche Zuordnung, Stand 03/2013. Betriebsart und Bandlage sind in der Vorlage nicht angegeben.",
-      displayName: places.join(" / ") + " · Stand 03/2013",
-      aliases: [...places, ...codes, `4m${channel}`, `Kanal ${channel}`],
+        "Feuerwehr Kanalübersicht – 4 m, Stand 03.2013 (bereitgestellte PDF); G/U-Regelbetrieb: IdF NRW, Einführung Taktisches Arbeitsblatt, S. 4; TTB Rhein-Sieg-Kreis, Nutzerhandbuch 2.8, S. 15",
+      note: "Historische örtliche Kanalzuordnung, Stand 03/2013. G/U ist eine Vorbelegung für den üblichen Teilnehmerbetrieb über Relais; die Ortsliste selbst nennt keine Betriebsart/Bandlage. Im Projekt änderbar.",
+      displayName: places.join(" / ") + " · Stand 03/2013 · G/U-Vorbelegung",
+      aliases: [
+        ...places,
+        ...codes,
+        `4m${channel}`,
+        `Kanal ${channel}`,
+        `${channel} GU`,
+        `${channel} G U`,
+      ],
     };
   }),
   ...[
     ...Array.from({ length: 92 }, (_, i) => i + 1),
     ...Array.from({ length: 25 }, (_, i) => 101 + i),
-  ].map((channel) => ({
-    id: `analog-2m-bos-${channel}`,
-    name: `2m Kanal ${String(channel).padStart(2, "0")}`,
-    mode: "Analogfunk" as const,
-    category: "Analog · 2m BOS",
-    region: "",
-    organization: "BOS",
-    quickDial: "",
-    own: false,
-    source:
-      "Bundesnetzagentur, VV BOS-Funk, Stand Januar 2026, Abschnitt 1.6.3, Tabelle 7, S. 30–33",
-    note: "Allgemeines 2m-Kanalraster. Keine örtliche Zuweisung und keine Vorgabe einer Betriebsart/Bandlage.",
-    aliases: [`2m${channel}`, `2m ${channel}`, `Kanal ${channel}`],
-  })),
+  ].map((channel) => {
+    const wu = [20, 21, 25, 31, 50, 53, 55, 56].includes(channel);
+    return {
+      id: `analog-2m-bos-${channel}`,
+      name: `2m Kanal ${String(channel).padStart(2, "0")}${wu ? " W/U" : ""}`,
+      mode: "Analogfunk" as const,
+      category: "Analog · 2m BOS",
+      region: "",
+      organization: "BOS",
+      quickDial: "",
+      own: false,
+      source:
+        "Bundesnetzagentur, VV BOS-Funk, Stand Januar 2026, Abschnitt 1.6.3, Tabelle 7, S. 30–33" +
+        (wu ? "; W/U: Feuerwehr Meschede, Funkkonzept 04/2009, S. 2" : ""),
+      note: wu
+        ? "Historisch dokumentierte W/U-Nutzung für Feuerwehr/BOS in NRW (04/2009), keine aktuelle örtliche Zuweisung. Bei anderer Verwendung im Projekt änderbar."
+        : "Allgemeines 2m-Kanalraster. Keine örtliche Zuweisung. Betriebsart/Bandlage nicht festgelegt; im Projekt auswählen.",
+      displayName: wu
+        ? "Historisch dokumentierte W/U-Nutzung · NRW 04/2009"
+        : "Betriebsart / Bandlage auswählen",
+      aliases: [
+        `2m${channel}`,
+        `2m ${channel}`,
+        `Kanal ${channel}`,
+        ...(wu ? [`${channel} WU`, `${channel} W U`] : []),
+      ],
+    };
+  }),
 ];

@@ -1,3 +1,13 @@
+# FEplan 1.5.1 – Analoge Betriebsarten und Bandlagen
+
+- 4m-Kanäle mit G/U als änderbare Planungsvorbelegung für den üblichen Teilnehmerbetrieb über Relais. Die ursprüngliche Ortsliste bleibt Quelle der historischen Kanalzuordnung; sie belegt selbst keine Betriebsart. Ergänzende Grundlagen: IdF-Arbeitsblatt und TTB Rhein-Sieg-Kreis.
+- 2m-Kanäle 20, 21, 25, 31, 50, 53, 55 und 56 mit historisch belegtem W/U nach dem Funkkonzept der Feuerwehr Meschede (04/2009). Andere 2m-Kombinationen bleiben offen.
+- Direktes Auswahlfeld für Betriebsart/Bandlage an zugewiesenen analogen Rufgruppen, auch bei bisher gespeicherten bloßen Kanalnummern. G/U, G/O, W/U, W/O und bG/U bzw. bG/O sind auswählbar. Kein automatisches Überschreiben bereits gespeicherter Namen. Die gewählte Kombination gehört zur Bezeichnung und erscheint in Projektdatei und Exporten.
+
+Prüfungen: 100 Fachtests und 18 Browserabläufe; TypeScript und Produktionsbuild. Kombinationen, Wechsel ohne doppelte Kürzel, Vorbelegungen, Projektdatei, Kommunikationsfeld, Wiederherstellung und Druckdarstellung geprüft.
+
+---
+
 # FEplan 1.5 – Nummerierung, Vorgaben und analoge Kanäle
 
 - Umbenennung der Anwendung in FEplan, einschließlich Kopfleiste, PWA, Downloadnamen und Hilfe. Einheit/Dienststelle steht kleiner darunter. Bisherige Webadresse, Projekt-/Katalogkennungen und lokale Datenbank bleiben kompatibel.
