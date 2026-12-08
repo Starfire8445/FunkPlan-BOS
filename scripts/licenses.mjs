@@ -28,7 +28,7 @@ for (const [location, info] of Object.entries(lock.packages)) {
 }
 entries.sort((a, b) => a.name.localeCompare(b.name));
 const doc =
-  "# Drittanbieter-Hinweise – FunkPlan BOS\n\nAutomatisch aus den installierten Laufzeitpaketen und ausgelieferten Workbox-Komponenten erzeugt. Die BBK/BABZ-Grafiken sind separat in docs/SYMBOL_SOURCES.md behandelt. Nicht alle optionalen Pakete werden zur Laufzeit verwendet.\n\n" +
+  "# Drittanbieter-Hinweise – FEplan\n\nAutomatisch aus den installierten Laufzeitpaketen und ausgelieferten Workbox-Komponenten erzeugt. Die BBK/BABZ-Grafiken sind separat in docs/SYMBOL_SOURCES.md behandelt. Nicht alle optionalen Pakete werden zur Laufzeit verwendet.\n\n" +
   entries
     .map(
       (p) =>

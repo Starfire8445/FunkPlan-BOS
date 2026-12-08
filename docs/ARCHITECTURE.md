@@ -14,11 +14,13 @@
 | Import | `src/lib/files.ts`, `sanitize.ts` | Formatversionen, validierte Referenzen, SVG-Bereinigung und CSV/JSON |
 | Ausgabe | `src/render/print.ts`, `src/lib/export.ts` | Gemeinsames SVG-Drucklayout, Vektor-PDF, PNG und SVG |
 
-Ein OrganizationNode besitzt keine implizite organisatorische Unterstellung in einer React-Flow-Position. HierarchyRelation speichert die fachliche Zuordnung separat. Das Bewegen eines Elements verändert ausschließlich NodePosition. CommunicationGroup speichert Quelle, mehrere Ziele und bis zu drei Talkgroups. Diese Gruppe wird als eine Verbindung mit mehreren Ästen gezeichnet. Die bis zu drei Rufgruppenfelder liegen nebeneinander auf derselben Leitung und besitzen einen gemeinsamen Anker am Verzweigungspunkt, bei vertikalen Listen am ersten Abzweig.
+Ein OrganizationNode besitzt keine implizite organisatorische Unterstellung in einer React-Flow-Position. HierarchyRelation speichert die fachliche Zuordnung separat. Das Bewegen eines Elements verändert ausschließlich NodePosition. CommunicationGroup speichert Quelle, mehrere Ziele und bis zu drei Talkgroups. Diese Gruppe wird als eine Verbindung mit mehreren Ästen gezeichnet. Die bis zu drei Rufgruppenfelder folgen der Anordnung der Haupt-Unterelemente: horizontal nebeneinander, vertikal untereinander. Sie besitzen einen gemeinsamen Anker am Verzweigungspunkt; bei vertikalen Listen sitzt das erste Sechseck am ersten Abzweig.
 
 ## Layoutentscheidung
 
 Ein spezialisierter deterministischer Layoutalgorithmus ersetzt ELK. Für Baumstrukturen mit horizontalen Ebenen, vertikalen Listen und seitlichen Stabsstellen können Teilbaumrechtecke direkt zusammengefügt werden. Elemente verwenden eine Grundbreite von 280 px und eine Mindesthöhe von 160 px. Bezeichnungen bleiben einzeilig, zentriert und vollständig; bei langen Titeln sinkt die Schrift bis 12 px, danach wächst die Breite. Informationshöhen werden anhand derselben Zeilenumbrüche und einer deterministischen Helvetica-/Arial-Breitenmetrik im SVG-Renderer bemessen. Innenrahmen sind um 8 px eingerückt. Die Kurzbezeichnung hat einen eigenen Bereich mittig unter dem Symbol. Lange Feldbezeichnungen werden oberhalb ihrer Werte angeordnet. Seitliche Teilbäume erhalten eigenen Raum; darunterliegende Ebenen berücksichtigen ihre Höhe.
+
+`ordering.ts` priorisiert Führungsfahrzeuge, anschließend numerische Nummern und bei Gleichstand die bestehende Reihenfolge. Die Originalzeichen bleiben unverändert; `symbol-search.ts` ergänzt Suchkürzel mit einer reproduzierbaren vollständigen CSV-Prüfliste.
 
 Größenänderungen lösen eine Neuberechnung aus. Bei normalen Bearbeitungen werden manuelle und fixierte Positionen übernommen. Eine ausdrücklich ausgelöste Anordnung setzt manuelle Positionen zurück, fixierte Positionen bleiben erhalten. Das Fachmodell bleibt unabhängig und kann später mit ELK oder einem anderen Layoutverfahren verwendet werden.
 
@@ -37,6 +39,8 @@ Bildschirmknoten und Druckknoten stammen aus derselben SVG-Geometrie. Die Druckv
 Drucklayoutmaße sind Millimeter, Szenenmaße logische Pixel. Kopfzeile einschließlich Planmetadaten wird in Millimetern gezeichnet, nur die Szene erhält den berechneten Skalierungsfaktor. Die Ausgabe verweigert versehentlichen Beschnitt bei zu großer manueller Skalierung.
 
 ## Datensicherheit und Wartbarkeit
+
+Projektangaben und Anwendungsvorgaben werden mit `settings.ts` in beiden Ansichten gemeinsam bearbeitet. Store-Commits, Laden und Undo/Redo aktualisieren die persistierten Vorgaben, ohne Bibliothekseinträge zu verändern. Ältere Datei-/Datenbankkennungen bleiben trotz Software-Umbenennung erhalten.
 
 Alle Browserdaten bleiben im jeweiligen Ursprung. Schreiboperationen werden serialisiert, damit eine Löschung nicht durch bereits ausstehende Schreiboperationen rückgängig gemacht wird. Projektimporte prüfen Format, Version, Schema, eindeutige Referenzen und Zyklen. Unbekannte zukünftige Versionen werden abgelehnt.
 

@@ -1,3 +1,4 @@
+import { symbolAliases } from "./symbol-search";
 import metadata from "../assets/symbols.json";
 import type { OrganizationNode, SymbolDefinition } from "./model";
 import { presetDefinitions } from "./symbol-builder";
@@ -14,34 +15,13 @@ export const builtInSymbols: SymbolDefinition[] = metadata
   .filter((s) => !!files[`../assets/bbk/${s.file}`])
   .map((s) => ({
     ...s,
-    keywords: [
-      ...s.keywords,
-      ...Object.entries({
-        ELW: "Einsatzleitwagen",
-        WLF: "Wechselladerfahrzeug",
-        LF: "Löschgruppenfahrzeug",
-        HLF: "Hilfeleistungs-Löschgruppenfahrzeug",
-        TLF: "Tanklöschfahrzeug",
-        DLK: "Automatikdrehleiter",
-        DLAK: "Automatikdrehleiter",
-        KdoW: "Kommandowagen",
-        MTF: "Mannschaftstransport",
-        MTW: "Mannschaftstransport",
-        RW: "Rüstwagen",
-        GW: "Gerätewagen",
-        RTW: "Rettungswagen",
-        KTW: "Krankentransport",
-        NEF: "Notarzteinsatzfahrzeug",
-        AB: "Abrollbehälter",
-      })
-        .filter(([, label]) =>
-          s.label.toLowerCase().includes(label.toLowerCase()),
-        )
-        .map(([abbr]) => abbr),
-    ],
+    keywords: [...s.keywords, ...symbolAliases(s)],
     svg: files[`../assets/bbk/${s.file}`],
   }));
-export const presetSymbols = presetDefinitions(builtInSymbols);
+export const presetSymbols = presetDefinitions(builtInSymbols).map((s) => ({
+  ...s,
+  keywords: [...s.keywords, ...symbolAliases(s)],
+}));
 export const symbolByReference = (reference: string) =>
   builtInSymbols.find((s) => s.reference === reference)?.id || "";
 export function defaultSymbol(kind: OrganizationNode["kind"]): string {

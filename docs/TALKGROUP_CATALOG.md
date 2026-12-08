@@ -5,7 +5,14 @@ Mitgelieferte Quellen:
 - IdF NRW: **Nutzungskonzept Rufgruppen nichtpolizeiliche Gefahrenabwehr Nordrhein-Westfalen**, Version 4.1, Stand 05.10.2026 (vom Nutzer lokal bereitgestellt).
 - IdF NRW: **Taschenkarte Digitalfunk BOS**, Stand 10/2026 (vom Nutzer lokal bereitgestellt).
 
-Der Katalog enthält die konkret benannten Bereiche der Taschenkarte und weitere eindeutig benannte Gruppen des Nutzungskonzepts: regionale Basis- und Poolgruppen, NRW_RTZ, NRW_ZBV, TBZ_BOS, TBZ_NW und TBZ_UNI, DMO-F/K/R/TBZ, Marsch, EURO, EUCOM, DMO- und TMOa-Objektfunk sowie Polizei-Anrufgruppen, Bundeswehr-Pools, THW-Landesgruppen, ATF-, Aufsichtsbehörden-, Hilfsorganisations- und Sondergruppen. Platzhalter wie `Kfz_XX` werden nicht als echte Rufgruppe ausgegeben. Telefonnummern, Mobiltelefon, Analogfunk und sonstige Verbindungen können frei oder als eigene Katalogeinträge angelegt werden.
+Der Katalog enthält die konkret benannten Bereiche der Taschenkarte und weitere eindeutig benannte Gruppen des Nutzungskonzepts: regionale Basis- und Poolgruppen, NRW_RTZ, NRW_ZBV, TBZ_BOS, TBZ_NW und TBZ_UNI, DMO-F/K/R/TBZ, Marsch, EURO, EUCOM, DMO- und TMOa-Objektfunk sowie Polizei-Anrufgruppen, Bundeswehr-Pools, THW-Landesgruppen, ATF-, Aufsichtsbehörden-, Hilfsorganisations- und Sondergruppen. Platzhalter wie `Kfz_XX` werden nicht als echte Rufgruppe ausgegeben. Analoge Kanäle sind zusätzlich aus den unten genannten Quellen enthalten. Telefonnummern, Mobiltelefon, analoge Verbindungen und sonstige Verbindungen können frei oder als eigene Katalogeinträge angelegt werden.
+
+## Analoge Kanäle (ab FEplan 1.5)
+
+- **4m NRW:** „Funkkanäle 4m NRW Stand 03.2013.pdf“, vom Nutzer bereitgestellt. Alle 54 örtlichen Zeilen mit ihren Kanalnummern wurden übernommen (`src/assets/analog-4m-nrw.json`). Gemeinsam genutzte Kanalnummern ergeben einen Eintrag mit mehreren Ortsnamen und Suchkürzeln. Duisburg ist Kanal 467/496, Dortmund 467/491. Der historische Stand 03/2013 bleibt sichtbar; eine aktuelle örtliche Zuweisung wird daraus nicht abgeleitet. Die Vorlage nennt keine Bandlage/Betriebsart.
+- **2m BOS:** [Bundesnetzagentur, VV BOS-Funk, Stand Januar 2026](https://www.bundesnetzagentur.de/DE/Fachthemen/Telekommunikation/Frequenzen/Firmennetze/BOS-Funk/VV_BOS.pdf?__blob=publicationFile&v=4), Abschnitt 1.6.3, Tabelle 7, Seiten 30–33. Enthalten sind die 117 Kanalnummern 01–92 und 101–125. Das ist das allgemeine Kanalraster, keine NRW-Ortsliste; Bandlage/Betriebsart oder lokale Nutzung werden nicht vorgegeben. Frequenzen werden nicht übernommen.
+
+Beide Bereiche erscheinen unter **Analogfunk** als Kanäle. Der Regionsfilter bleibt hier ausgeblendet; Ortsnamen der historischen 4m-Liste sind über die Suche auffindbar. Ein Kanal kann wie eine Rufgruppe einer Verbindung zugewiesen werden.
 
 ## Regionale TMO-Gruppen
 

@@ -108,9 +108,9 @@ test("gemeinsame farbige Rufgruppen bleiben am ersten Abzweig; interne Angaben u
         y: Number(el.getAttribute("y")),
       })),
     );
-  expect(new Set(geometry.map((p) => p.y)).size).toBe(1);
+  expect(new Set(geometry.map((p) => p.x)).size).toBe(1);
   expect(geometry[0].y - 4).toBeCloseTo(placed.positions.n1.y + height / 2);
-  expect(geometry[0].x).toBeLessThan(geometry[1].x);
+  expect(geometry[0].y).toBeLessThan(geometry[1].y);
   await expect(root.locator("[data-information-table]")).toBeVisible();
   await expect(root.locator(".organization-graphic")).toContainText("Intern");
   await expect(root.locator(".organization-graphic")).not.toContainText(

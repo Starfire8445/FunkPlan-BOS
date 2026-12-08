@@ -1,3 +1,5 @@
+import { projectSettings } from "../domain/settings";
+import { isCommandVehicle } from "../domain/ordering";
 import { create } from "zustand";
 import {
   assertStructure,
@@ -66,8 +68,24 @@ type Store = {
   assignTalk: (t: Talkgroup) => void;
   preferencesEdit: (edit: (p: Preferences) => void) => void;
   templatesEdit: (edit: (templates: Template[]) => void) => void;
+  syncSettings: () => void;
+  addDispatch: (parent: string) => void;
   notify: (message: string) => void;
 };
+function synchronized(p: Project, prefs: Preferences): Preferences {
+  const settings = projectSettings(p);
+  return JSON.stringify(settings) === JSON.stringify(prefs.settings)
+    ? prefs
+    : { ...prefs, settings };
+}
+function persistSettings(before: Preferences, after: Preferences) {
+  if (before !== after)
+    void savePreferences(after).catch(() =>
+      useStore
+        .getState()
+        .notify("Vorgaben konnten nicht lokal gespeichert werden."),
+    );
+}
 function initialized(p: Project) {
   p.positions = autoLayout(p);
   return p;
@@ -106,6 +124,10 @@ export const useStore = create<Store>((set, get) => ({
           b = nodeSize(n, p);
         return a.width !== b.width || a.height !== b.height;
       });
+      const commandChanged = p.nodes.some((n) => {
+        const before = state.project.nodes.find((a) => a.id === n.id);
+        return before && isCommandVehicle(before) !== isCommandVehicle(n);
+      });
       const sources = new Set(
         [...state.project.communications, ...p.communications]
           .filter((c) => !c.additional)
@@ -121,27 +143,39 @@ export const useStore = create<Store>((set, get) => ({
             verticalBranchGap(p, source)
         );
       });
-      if (relayout || sizeChanged || radioSizeChanged)
+      if (
+        relayout ||
+        commandChanged ||
+        sizeChanged ||
+        radioSizeChanged ||
+        p.view.compactLayout !== state.project.view.compactLayout
+      )
         p.positions = autoLayout(p, undefined, true);
       p.metadata.modified = new Date().toISOString();
     } catch (e) {
       get().notify((e as Error).message);
       return;
     }
+    const preferences = synchronized(p, state.preferences);
     set({
       project: p,
+      preferences,
       past: [...state.past.slice(-79), state.project],
       future: [],
       saveState: "Änderungen werden gespeichert …",
       ...(relayout ? { layoutVersion: state.layoutVersion + 1 } : {}),
     });
+    persistSettings(state.preferences, preferences);
   },
   load: (p) => {
     const copy = structuredClone(p);
     if (copy.nodes.some((n) => !copy.positions[n.id]))
       copy.positions = autoLayout(copy);
+    const before = get().preferences,
+      preferences = synchronized(copy, before);
     set((s) => ({
       project: copy,
+      preferences,
       past: [],
       future: [],
       selected: [],
@@ -149,6 +183,7 @@ export const useStore = create<Store>((set, get) => ({
       layoutVersion: s.layoutVersion + 1,
       saveState: "Änderungen werden gespeichert …",
     }));
+    persistSettings(before, preferences);
   },
   newProject: (sample) =>
     get().load(
@@ -159,24 +194,64 @@ export const useStore = create<Store>((set, get) => ({
   undo: () => {
     const { past, project, future } = get();
     if (!past.length) return;
+    const before = get().preferences,
+      preferences = synchronized(past[past.length - 1], before);
     set({
       project: past[past.length - 1],
+      preferences,
       past: past.slice(0, -1),
       future: [project, ...future],
       selected: [],
       selectedComm: null,
     });
+    persistSettings(before, preferences);
   },
   redo: () => {
     const { future, project, past } = get();
     if (!future.length) return;
+    const before = get().preferences,
+      preferences = synchronized(future[0], before);
     set({
       project: future[0],
+      preferences,
       past: [...past, project],
       future: future.slice(1),
       selected: [],
       selectedComm: null,
     });
+    persistSettings(before, preferences);
+  },
+  syncSettings: () => {
+    const s = get(),
+      preferences = synchronized(s.project, s.preferences);
+    set({ preferences });
+    persistSettings(s.preferences, preferences);
+  },
+  addDispatch: (id) => {
+    const s = get(),
+      parent = parentOf(s.project, id),
+      existing = s.project.nodes.find(
+        (n) => n.id === parent?.parentId && n.kind === "Leitstelle",
+      );
+    if (existing) {
+      s.select([existing.id]);
+      return;
+    }
+    const n = newNode("Leitstelle");
+    n.symbolId = defaultSymbol("Leitstelle");
+    s.commit((p) => {
+      p.nodes.push(n);
+      const old = parentOf(p, id);
+      if (old) old.childId = n.id;
+      p.hierarchy.push({
+        id: uid(),
+        parentId: n.id,
+        childId: id,
+        placement: "main",
+        order: p.hierarchy.length,
+      });
+    }, true);
+    get().select([n.id]);
   },
   select: (selected) => set({ selected, selectedComm: null }),
   selectComm: (selectedComm) => set({ selectedComm, selected: [] }),
@@ -187,9 +262,15 @@ export const useStore = create<Store>((set, get) => ({
     get().commit((p) => {
       if (kind === "Einsatzabschnitt" && target)
         n.number = String(
-          childrenOf(p, target).filter(
-            (r) => p.nodes.find((a) => a.id === r.childId)?.kind === kind,
-          ).length + 1,
+          Math.max(
+            0,
+            ...childrenOf(p, target).map((r) => {
+              const child = p.nodes.find((a) => a.id === r.childId);
+              return child?.kind === kind && /^\d+$/.test(child.number)
+                ? Number(child.number)
+                : 0;
+            }),
+          ) + 1,
         );
       p.nodes.push(n);
       if (target)

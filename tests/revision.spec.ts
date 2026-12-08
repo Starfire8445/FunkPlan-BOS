@@ -18,6 +18,7 @@ test("regionale Rufgruppen und eigene Einträge bleiben nach Speichern und Proje
   await blank(page);
   await page.getByRole("button", { name: "Rufgruppenkatalog öffnen" }).click();
   const search = page.getByRole("textbox", { name: "Bibliothek durchsuchen" });
+  await page.getByLabel("Betriebsart", { exact: true }).selectOption("TMO");
   await search.fill("Duisburg Feuerwehr");
   await expect(page.locator(".talkgroup-select strong")).toHaveText("DU_Fw");
   await search.fill("Duisburg 26");
@@ -149,9 +150,14 @@ test("Typwechsel, Kontakte, Stärke, Projektlogo und portable Kopfzeilen-Vorgabe
   await expect(page.getByAltText("Projektlogo", { exact: true })).toBeVisible();
   await expect(page.locator(".unit-brand")).toHaveText("Feuerwehr Prüfstadt");
   await page.getByRole("button", { name: "Einstellungen öffnen" }).click();
-  await page
-    .getByRole("button", { name: "Aktuelles Projekt als Vorgaben übernehmen" })
-    .click();
+  await expect(page.getByLabel("Dienststelle / Organisation")).toHaveValue(
+    "Feuerwehr Prüfstadt",
+  );
+  await expect(
+    page.getByRole("button", {
+      name: /auf aktuelles Projekt anwenden|als Vorgaben übernehmen|als Vorgabe speichern/,
+    }),
+  ).toHaveCount(0);
   const downloaded = page.waitForEvent("download");
   await page
     .getByRole("button", { name: "Vorgaben als Datei speichern" })
@@ -163,6 +169,7 @@ test("Typwechsel, Kontakte, Stärke, Projektlogo und portable Kopfzeilen-Vorgabe
   expect(settings.settings.logo).toMatch(/^data:image\/png/);
   await page.getByLabel("Dienststelle / Organisation").fill("Andere Einheit");
   await page.getByLabel("Dienststelle / Organisation").press("Tab");
+  await expect(page.locator(".unit-brand")).toHaveText("Andere Einheit");
   await page
     .getByRole("dialog")
     .locator('input[type=file][accept=".json"]')
@@ -175,6 +182,10 @@ test("Typwechsel, Kontakte, Stärke, Projektlogo und portable Kopfzeilen-Vorgabe
     "Feuerwehr Prüfstadt",
   );
   await page.getByRole("button", { name: "Schließen", exact: true }).click();
+  await expect(page.getByLabel("Dienststelle", { exact: true })).toHaveValue(
+    "Feuerwehr Prüfstadt",
+  );
+  await expect(page.locator(".unit-brand")).toHaveText("Feuerwehr Prüfstadt");
   await page
     .getByRole("button", { name: "Druckvorschau", exact: true })
     .click();

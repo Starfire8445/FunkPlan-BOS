@@ -1,3 +1,18 @@
+# FEplan 1.5 – Nummerierung, Vorgaben und analoge Kanäle
+
+- Umbenennung der Anwendung in FEplan, einschließlich Kopfleiste, PWA, Downloadnamen und Hilfe. Einheit/Dienststelle steht kleiner darunter. Bisherige Webadresse, Projekt-/Katalogkennungen und lokale Datenbank bleiben kompatibel.
+- Automatische Anordnung nach numerischer Nummer (1, 2, 10); Führungsfahrzeuge stehen zuerst. Erkennung bekannter ELW/KdoW/THW-Führungsfahrzeuge mit ausdrücklicher Übersteuerung am Fahrzeug. Zahlenfeld für Nummern; neue Einsatzabschnittsnummern schließen an die höchste vorhandene Nummer an.
+- Leitstelle oberhalb und Bereitstellungsraum seitlich über das Kontextmenü der Einsatzleitung. Gleichgeordnete Elemente beginnen neutral als „Neues Element“.
+- Rufgruppen-Sechsecke folgen vertikalen Unterelementen untereinander, mit dem ersten Feld am ersten Abzweig. Gemeinsame Verbindung, Farben, manuelle Wegpunkte und Exporte bleiben erhalten.
+- Gemeinsame Projekt-/Vorgabenwerte einschließlich Logo, Druck- und Anzeigeeinstellungen. Bearbeiten, Laden und Undo/Redo aktualisieren beide Ansichten. Die drei Übernahme-Schaltflächen entfallen; Vorgaben werden als Datei gespeichert oder direkt geladen. Alte Vorgabendateien bleiben lesbar.
+- Alle 661 Originalzeichen für Suchkürzel geprüft; 352 mit ergänzten Suchbegriffen, dokumentiert in einer reproduzierbaren CSV-Prüfliste. Gezielt auffindbare Fahrzeugkürzel, etwa RW, WLF, LF20, ELW1, GW-L2, TSF-W, BtKombi und weitere Organisations-/Funktionskürzel. RW trifft nicht allein wegen „Feuerwehr“. Ein beschriftetes HLF-Grundzeichen ergänzt die unveränderten Originale.
+- Analoge 4m-Kanäle aller 54 örtlichen Zeilen aus der bereitgestellten NRW-Liste (Stand 03/2013), nach Kanal zusammengefasst und über Ortsnamen auffindbar. 117 allgemeine 2m-Kanäle nach Bundesnetzagentur, VV BOS-Funk Januar 2026, ergänzt. Keine erfundenen Bandlagen, Betriebsarten oder örtlichen 2m-Zuweisungen.
+- SVG bleibt der vorhandene Importweg für Visio Desktop und Draw. Direkter VSDX-/ODG-Export wurde wegen nicht zuverlässig prüfbarer Konvertierung ausgelassen. Die vollständige FEplan-Projektdatei bleibt für die weitere Arbeit in FEplan vorgesehen.
+
+Prüfungen: 97 Fachtests und 17 Browserabläufe; TypeScript und Produktionsbuild. Nummernsortierung, Führungsfahrzeuge, Kontextmenü, Suchkürzel, analoge Kanäle, gemeinsame Vorgaben, alte Vorgabendateien, vertikale Rufgruppen, PDF und Offlinebetrieb sind abgedeckt. Kontrollierter PWA-Wechsel 1.4 → 1.5 mit gespeicherten Testdaten: Projektinhalte, eigene Rufgruppen, Favoriten und manuelle/fixierte Positionen bleiben erhalten; Vorgaben sind synchronisiert.
+
+---
+
 # FunkPlan BOS 1.4 – Gemeinsame Funkverbindungen und Darstellung
 
 - Gemeinsame Rufgruppenfelder am Verzweigungspunkt; bei vertikalen Listen am ersten Abzweig. Mehrere Rufgruppen bleiben als einzelne Sechsecke nebeneinander auf derselben Leitung, mit einem gemeinsamen verschiebbaren Anker. Nachträgliche Änderungen der Rufgruppenbreite berechnen die nötigen Abstände neu.

@@ -60,7 +60,7 @@ describe("Portable Projekte und Modellvalidierung", () => {
       "nicht unterstützt",
     );
     expect(() => migrateProject({ ...sample(), format: "anders" })).toThrow(
-      "kein FunkPlan",
+      "kein FEplan",
     );
     expect(() => parseProject("{ nope")).toThrow("gültiges JSON");
   });

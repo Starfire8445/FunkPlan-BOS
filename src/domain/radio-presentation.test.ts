@@ -42,7 +42,7 @@ function branched(vertical = false) {
 }
 describe("Gemeinsame Rufgruppen an der Verzweigung", () => {
   for (const vertical of [false, true])
-    it(`bleibt eine Verbindung mit zwei nebeneinander liegenden Sechsecken (${vertical ? "vertikal" : "horizontal"})`, () => {
+    it(`bleibt eine Verbindung mit zwei Sechsecken passend zur Anordnung (${vertical ? "vertikal" : "horizontal"})`, () => {
       const p = branched(vertical),
         s = buildScene(p, []),
         r = s.routes[0],
@@ -55,7 +55,7 @@ describe("Gemeinsame Rufgruppen an der Verzweigung", () => {
       expect(l.x).toBe(root.x + root.width / 2);
       expect(l.y).toBe(
         vertical
-          ? first.y + first.height / 2
+          ? first.y + first.height / 2 + (l.height - 32) / 2
           : (root.y + root.height + first.y) / 2,
       );
       const doc = new DOMParser().parseFromString(
@@ -65,10 +65,20 @@ describe("Gemeinsame Rufgruppen an der Verzweigung", () => {
         chips = [...doc.querySelectorAll("[data-radio-chip]")];
       expect(chips).toHaveLength(2);
       const texts = chips.map((c) => c.querySelector("text")!);
-      expect(texts[0].getAttribute("y")).toBe(texts[1].getAttribute("y"));
-      expect(Number(texts[0].getAttribute("x"))).toBeLessThan(
-        Number(texts[1].getAttribute("x")),
-      );
+      if (vertical) {
+        expect(texts[0].getAttribute("x")).toBe(texts[1].getAttribute("x"));
+        expect(Number(texts[0].getAttribute("y"))).toBeLessThan(
+          Number(texts[1].getAttribute("y")),
+        );
+        expect(Number(texts[0].getAttribute("y")) - 4).toBe(
+          first.y + first.height / 2,
+        );
+      } else {
+        expect(texts[0].getAttribute("y")).toBe(texts[1].getAttribute("y"));
+        expect(Number(texts[0].getAttribute("x"))).toBeLessThan(
+          Number(texts[1].getAttribute("x")),
+        );
+      }
       expect(texts.map((t) => t.textContent)).toEqual(["DU_Fw", "307_F*"]);
       expect(doc.querySelector("[data-radio-bridge]")).not.toBeNull();
       for (const n of s.nodes)
@@ -102,7 +112,9 @@ describe("Gemeinsame Rufgruppen an der Verzweigung", () => {
       first = s.nodes[1];
     expect(r.label?.chips).toHaveLength(3);
     expect(r.label?.x).toBe(root.x + root.width / 2);
-    expect(r.label?.y).toBe(first.y + first.height / 2);
+    expect(r.label!.y - (r.label!.height - 32) / 2).toBe(
+      first.y + first.height / 2,
+    );
     expect(next.positions[first.id].x).not.toBe(p.positions[first.id].x);
     useStore.getState().undo();
     expect(useStore.getState().project).toEqual(p);

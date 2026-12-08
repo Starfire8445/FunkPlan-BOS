@@ -14,6 +14,7 @@ import {
 } from "../domain/layout";
 import {
   radioLabelMetrics,
+  radioLayout,
   RADIO_GAP,
   type RadioChip,
 } from "../domain/radio-display";
@@ -43,6 +44,7 @@ export type SceneRoute = {
     height: number;
     lines: string[];
     chips?: RadioChip[];
+    layout?: "horizontal" | "vertical";
   };
   additional: boolean;
   communication: boolean;
@@ -196,7 +198,7 @@ export function groupRoute(
   const labelRects = [...allRects, ...labelObstacles];
   const metrics =
     p.view.showTalkgroups && p.view.mode === "radio"
-      ? radioLabelMetrics(c.talkgroups, p)
+      ? radioLabelMetrics(c.talkgroups, p, radioLayout(p, c))
       : undefined;
   const labelSize = metrics?.chips.length ? metrics : undefined;
   const lines = labelSize?.lines || [];
@@ -299,6 +301,8 @@ export function groupRoute(
   }
   route.paths = route.paths.map(simplifyPath).filter((path) => path.length > 1);
   if (labelSize) {
+    const offsetY =
+      labelSize.layout === "vertical" ? (labelSize.height - 32) / 2 : 0;
     const fits = (pt: Point) =>
       route.paths.some((path) =>
         path.some(
@@ -318,7 +322,7 @@ export function groupRoute(
         rectIntersects(
           {
             x: pt.x - labelSize.width / 2 - 3,
-            y: pt.y - labelSize.height / 2 - 3,
+            y: pt.y + offsetY - labelSize.height / 2 - 3,
             width: labelSize.width + 6,
             height: labelSize.height + 6,
           },
@@ -327,7 +331,7 @@ export function groupRoute(
       );
     const position =
       preferred && fits(preferred)
-        ? preferred
+        ? { ...preferred, y: preferred.y + offsetY }
         : labelPosition(route.paths, labelSize, labelRects);
     if (position) route.label = { ...position, ...labelSize, lines };
     else {
@@ -498,31 +502,34 @@ export function labelGraphic(label: NonNullable<SceneRoute["label"]>): string {
       colors: ["#ffffff"],
     },
   ];
-  let x = label.x - label.width / 2;
+  const vertical = label.layout === "vertical";
+  let x = label.x - label.width / 2,
+    y = label.y - label.height / 2;
   let svg =
     chips.length > 1
-      ? `<path data-radio-bridge="true" d="M${x} ${label.y}H${x + label.width}" fill="none" stroke="#26313e" stroke-width="1.5"/>`
+      ? `<path data-radio-bridge="true" d="${vertical ? `M${label.x} ${y}V${y + label.height}` : `M${x} ${label.y}H${x + label.width}`}" fill="none" stroke="#26313e" stroke-width="1.5"/>`
       : "";
   for (const chip of chips) {
     const w = chip.width,
       h = chip.height,
-      y = label.y,
-      y0 = y - h / 2,
+      chipX = vertical ? label.x - w / 2 : x,
+      chipY = vertical ? y + h / 2 : label.y,
+      y0 = chipY - h / 2,
       points = [
-        { x, y },
-        { x: x + 15, y: y0 },
-        { x: x + w - 15, y: y0 },
-        { x: x + w, y },
-        { x: x + w - 15, y: y0 + h },
-        { x: x + 15, y: y0 + h },
+        { x: chipX, y: chipY },
+        { x: chipX + 15, y: y0 },
+        { x: chipX + w - 15, y: y0 },
+        { x: chipX + w, y: chipY },
+        { x: chipX + w - 15, y: y0 + h },
+        { x: chipX + 15, y: y0 + h },
       ];
     const polygon = points.map((p) => `${p.x},${p.y}`).join(" ");
     svg += `<g data-radio-chip="true"><polygon points="${polygon}" fill="white"/>`;
     chip.colors.forEach((color, i) => {
       const stripe = clipStripe(
         points,
-        x + (i * w) / chip.colors.length,
-        x + ((i + 1) * w) / chip.colors.length,
+        chipX + (i * w) / chip.colors.length,
+        chipX + ((i + 1) * w) / chip.colors.length,
       );
       svg += `<polygon data-radio-color="${color}" points="${stripe.map((p) => `${p.x},${p.y}`).join(" ")}" fill="${color}" fill-opacity="0.2"/>`;
     });
@@ -530,15 +537,16 @@ export function labelGraphic(label: NonNullable<SceneRoute["label"]>): string {
       `<polygon points="${polygon}" fill="none" stroke="#26313e" stroke-width="1.5"/>` +
       svgText(
         chip.lines,
-        x + w / 2,
-        y - (chip.lines.length - 1) * 9 + 4,
+        chipX + w / 2,
+        chipY - (chip.lines.length - 1) * 9 + 4,
         13,
         "normal",
         "middle",
         18,
       ) +
       "</g>";
-    x += w + RADIO_GAP;
+    if (vertical) y += h + RADIO_GAP;
+    else x += w + RADIO_GAP;
   }
   return svg;
 }

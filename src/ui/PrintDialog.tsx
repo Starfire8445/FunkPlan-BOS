@@ -94,6 +94,11 @@ export function PrintDialog({
             onChange={(frame) => patch({ frame })}
           />
           <p className="small muted">
+            SVG eignet sich zum Import in Visio Desktop und
+            LibreOffice/OpenOffice Draw. Für die Weiterarbeit in FEplan
+            zusätzlich die Projektdatei speichern.
+          </p>
+          <p className="small muted">
             Die Kopfzeile mit Version, Bearbeitung und Stand bleibt gleich groß.
             Die Skizze wird separat skaliert.
           </p>

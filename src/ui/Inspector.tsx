@@ -1,3 +1,4 @@
+import { compareNodes, isCommandVehicle } from "../domain/ordering";
 import { strengthParts, strengthText } from "../domain/strength";
 import { AreaEditor } from "./AreaEditor";
 import { LogoControl } from "./LogoControl";
@@ -113,6 +114,33 @@ function NodeInspector({
       if (node) Object.assign(node, data);
     }, layout);
   const excluded = new Set(descendants(project, n.id));
+  const siblings = parent
+    ? childrenOf(project, parent.parentId).filter(
+        (r) => r.placement === parent.placement,
+      )
+    : [];
+  const siblingIndex = siblings.findIndex((r) => r.childId === n.id);
+  const canMove = (delta: number) => {
+    const other = project.nodes.find(
+      (a) => a.id === siblings[siblingIndex + delta]?.childId,
+    );
+    return !!other && compareNodes(n, other) === 0;
+  };
+  const move = (delta: number) => {
+    if (!canMove(delta)) return;
+    const reordered = [...siblings];
+    [reordered[siblingIndex], reordered[siblingIndex + delta]] = [
+      reordered[siblingIndex + delta],
+      reordered[siblingIndex],
+    ];
+    commit(
+      (p) =>
+        reordered.forEach((r, i) => {
+          p.hierarchy.find((a) => a.id === r.id)!.order = i;
+        }),
+      true,
+    );
+  };
   const parts = strengthParts(n);
   const contactValue = (labels: string[]) =>
     n.fields.find((f) => labels.includes(f.label.toLowerCase()))?.value || "";
@@ -141,8 +169,13 @@ function NodeInspector({
       >
         <TextField
           label="Nummer"
+          type="number"
+          min={0}
+          step={1}
           value={n.number}
-          onCommit={(number) => patch({ number })}
+          onCommit={(number) => {
+            if (/^\d*$/.test(number)) patch({ number });
+          }}
           placeholder="z. B. 1 für EA 1"
         />
         <TextField
@@ -180,6 +213,13 @@ function NodeInspector({
             <option key={k}>{k}</option>
           ))}
         </Select>
+        {(n.kind === "Fahrzeug" || isCommandVehicle(n)) && (
+          <Check
+            label="Führungsfahrzeug"
+            checked={isCommandVehicle(n)}
+            onChange={(commandVehicle) => patch({ commandVehicle }, true)}
+          />
+        )}
         <TextField
           label="Organisation"
           value={n.organization}
@@ -347,42 +387,20 @@ function NodeInspector({
           Teilstruktur automatisch anordnen
         </Button>
         {parent && (
-          <div className="button-row">
-            <Button
-              onClick={() =>
-                commit((p) => {
-                  const siblings = childrenOf(p, parent.parentId);
-                  const index = siblings.findIndex((r) => r.childId === n.id);
-                  if (index > 0) {
-                    const other = p.hierarchy.find(
-                      (r) => r.id === siblings[index - 1].id,
-                    )!;
-                    const mine = p.hierarchy.find((r) => r.id === parent.id)!;
-                    [other.order, mine.order] = [mine.order, other.order];
-                  }
-                }, true)
-              }
-            >
-              Reihenfolge früher
-            </Button>
-            <Button
-              onClick={() =>
-                commit((p) => {
-                  const siblings = childrenOf(p, parent.parentId);
-                  const index = siblings.findIndex((r) => r.childId === n.id);
-                  if (index < siblings.length - 1) {
-                    const other = p.hierarchy.find(
-                      (r) => r.id === siblings[index + 1].id,
-                    )!;
-                    const mine = p.hierarchy.find((r) => r.id === parent.id)!;
-                    [other.order, mine.order] = [mine.order, other.order];
-                  }
-                }, true)
-              }
-            >
-              Später
-            </Button>
-          </div>
+          <>
+            <div className="button-row">
+              <Button disabled={!canMove(-1)} onClick={() => move(-1)}>
+                Reihenfolge früher
+              </Button>
+              <Button disabled={!canMove(1)} onClick={() => move(1)}>
+                Später
+              </Button>
+            </div>
+            <p className="small muted">
+              Führungsfahrzeuge und Nummern bestimmen die Anordnung. Bei
+              gleichem Vorrang kannst du die Reihenfolge ändern.
+            </p>
+          </>
         )}
       </Section>
       <Section title="Informationsfeld">

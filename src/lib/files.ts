@@ -19,7 +19,7 @@ export function migrateProject(raw: unknown): Project {
     throw new Error("Ungültige Projektdatei.");
   const data = raw as Record<string, unknown>;
   if (data.format !== "FunkPlanBOS")
-    throw new Error("Diese Datei ist kein FunkPlan-BOS-Projekt.");
+    throw new Error("Diese Datei ist kein FEplan-Projekt.");
   if (data.version !== 1)
     throw new Error(
       `Projektversion ${String(data.version)} wird nicht unterstützt. Bitte eine passende Anwendungsversion verwenden.`,
@@ -97,12 +97,11 @@ export function download(
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 export const filename = (name: string) =>
-  name.replace(/[^\p{L}\p{N}._-]+/gu, "-").replace(/^-|-$/g, "") ||
-  "FunkPlan-BOS";
+  name.replace(/[^\p{L}\p{N}._-]+/gu, "-").replace(/^-|-$/g, "") || "FEplan";
 export const saveProject = (p: Project) =>
   download(
     JSON.stringify(p, null, 2),
-    filename(p.metadata.title) + ".funkplan.json",
+    filename(p.metadata.title) + ".feplan.json",
   );
 export async function readTextFile(file: File, max = 30 * 1024 * 1024) {
   if (file.size > max) throw new Error("Die Datei ist zu groß.");
@@ -154,22 +153,21 @@ const settingsSchema = z.object({
 export function saveSettings(settings: ApplicationSettings) {
   download(
     JSON.stringify(
-      { format: "FunkPlanBOS-Settings", version: 1, settings },
+      { format: "FEplan-Settings", version: 1, settings },
       null,
       2,
     ),
-    "FunkPlan-BOS-Vorgaben.json",
+    "FEplan-Vorgaben.json",
   );
 }
 export function parseSettings(text: string): ApplicationSettings {
   const parsed = z
     .object({
-      format: z.literal("FunkPlanBOS-Settings"),
+      format: z.enum(["FEplan-Settings", "FunkPlanBOS-Settings"]),
       version: z.literal(1),
       settings: settingsSchema,
     })
     .safeParse(JSON.parse(text));
-  if (!parsed.success)
-    throw new Error("Keine gültige FunkPlan-BOS-Vorgabendatei.");
+  if (!parsed.success) throw new Error("Keine gültige FEplan-Vorgabendatei.");
   return { ...parsed.data.settings, logo: safeLogo(parsed.data.settings.logo) };
 }

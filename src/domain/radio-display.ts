@@ -1,4 +1,4 @@
-import type { Talkgroup, Project } from "./model";
+import type { Talkgroup, Project, CommunicationGroup } from "./model";
 import { textWidth } from "./text";
 
 // Farbfolge der Nutzerkreis-Streifen auf der bereitgestellten IdF-Taschenkarte.
@@ -49,6 +49,21 @@ export type RadioChip = {
   colors: string[];
 };
 export const RADIO_GAP = 8;
+export type RadioLayout = "horizontal" | "vertical";
+export function radioLayout(p: Project, c: CommunicationGroup): RadioLayout {
+  return p.nodes.find((n) => n.id === c.sourceId)?.childrenLayout ===
+    "vertical" &&
+    c.targetIds.every((id) =>
+      p.hierarchy.some(
+        (r) =>
+          r.parentId === c.sourceId &&
+          r.childId === id &&
+          r.placement === "main",
+      ),
+    )
+    ? "vertical"
+    : "horizontal";
+}
 export function radioChips(talkgroups: Talkgroup[], p: Project): RadioChip[] {
   return talkgroups.map((t) => {
     const text = p.view.showCommunicationModes
@@ -63,14 +78,23 @@ export function radioChips(talkgroups: Talkgroup[], p: Project): RadioChip[] {
     };
   });
 }
-export function radioLabelMetrics(talkgroups: Talkgroup[], p: Project) {
+export function radioLabelMetrics(
+  talkgroups: Talkgroup[],
+  p: Project,
+  layout: RadioLayout = "horizontal",
+) {
   const chips = radioChips(talkgroups, p);
-  return {
-    chips,
-    lines: chips.flatMap((c) => c.lines),
-    width:
-      chips.reduce((s, c) => s + c.width, 0) +
-      Math.max(0, chips.length - 1) * RADIO_GAP,
-    height: chips.length ? 32 : 0,
-  };
+  const width =
+    layout === "vertical"
+      ? Math.max(0, ...chips.map((c) => c.width))
+      : chips.reduce((s, c) => s + c.width, 0) +
+        Math.max(0, chips.length - 1) * RADIO_GAP;
+  const height =
+    layout === "vertical"
+      ? chips.reduce((s, c) => s + c.height, 0) +
+        Math.max(0, chips.length - 1) * RADIO_GAP
+      : chips.length
+        ? 32
+        : 0;
+  return { chips, layout, lines: chips.flatMap((c) => c.lines), width, height };
 }

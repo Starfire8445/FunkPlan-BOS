@@ -5,20 +5,21 @@ import {
   defaultSettings,
   type ApplicationSettings,
 } from "../domain/model";
+import { applySettings, projectSettings } from "../domain/settings";
 import { useStore } from "../state/store";
 import { clearLocalData, defaultPreferences } from "../lib/db";
 import { saveSettings, parseSettings, readTextFile } from "../lib/files";
 import { safeLogo } from "../lib/sanitize";
 import { Button, Modal, Select, TextField } from "./common";
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
-  const preferences = useStore((s) => s.preferences);
+  const project = useStore((s) => s.project);
   const [tab, setTab] = useState("defaults"),
     [clearing, setClearing] = useState(false);
   const input = useRef<HTMLInputElement>(null),
     settingsInput = useRef<HTMLInputElement>(null);
-  const settings = preferences.settings;
+  const settings = projectSettings(project);
   const patch = (p: Partial<ApplicationSettings>) =>
-    useStore.getState().preferencesEdit((a) => Object.assign(a.settings, p));
+    useStore.getState().commit((project) => applySettings(project, p));
   return (
     <Modal title="Einstellungen" onClose={onClose}>
       <nav className="settings-tabs">
@@ -40,7 +41,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         {tab === "defaults" && (
           <>
             <p className="muted">
-              Diese Angaben werden bei neuen Projekten übernommen.
+              Diese Angaben gelten direkt für das aktuelle Projekt und werden
+              für neue Projekte übernommen.
             </p>
             <TextField
               label="Dienststelle / Organisation"
@@ -48,7 +50,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               onCommit={(service) => patch({ service })}
             />
             <TextField
-              label="Standardbearbeiter"
+              label="Bearbeiter"
               value={settings.author}
               onCommit={(author) => patch({ author })}
             />
@@ -79,24 +81,24 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               </Select>
             </div>
             <TextField
-              label="Standard-Unterlagenart"
+              label="Unterlagenart"
               value={settings.purpose || "Funkskizze"}
               onCommit={(purpose) => patch({ purpose })}
             />
             <div className="field-columns">
               <TextField
-                label="Standard-Version"
+                label="Version"
                 value={settings.revision || "1.0"}
                 onCommit={(revision) => patch({ revision })}
               />
               <TextField
-                label="Standard-Stand"
+                label="Stand"
                 value={settings.status || "Entwurf"}
                 onCommit={(status) => patch({ status })}
               />
             </div>
             <TextField
-              label="Standard-Plannummer"
+              label="Plannummer"
               value={settings.planNumber || ""}
               onCommit={(planNumber) => patch({ planNumber })}
             />
@@ -121,71 +123,6 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             <p className="small muted">
               PNG, JPEG oder WebP · bis 2 MB · nur lokal gespeichert.
             </p>
-            <Button
-              className="full"
-              onClick={() => {
-                useStore.getState().commit((p) => {
-                  p.metadata.service = settings.service;
-                  p.metadata.author = settings.author;
-                  p.metadata.logo = settings.logo;
-                  p.print.paper = settings.paper;
-                  p.print.orientation = settings.orientation;
-                  for (const key of [
-                    "purpose",
-                    "revision",
-                    "status",
-                    "planNumber",
-                  ] as const)
-                    if (settings[key] !== undefined)
-                      p.metadata[key] = settings[key]!;
-                });
-                useStore
-                  .getState()
-                  .notify("Vorgaben in das aktuelle Projekt übernommen.");
-              }}
-            >
-              Vorgaben auf aktuelles Projekt anwenden
-            </Button>
-            <Button
-              className="full"
-              onClick={() => {
-                patch({
-                  view: structuredClone(useStore.getState().project.view),
-                });
-                useStore
-                  .getState()
-                  .notify(
-                    "Aktuelle Anzeige als Vorgabe für neue Projekte gespeichert.",
-                  );
-              }}
-            >
-              Aktuelle Anzeige als Vorgabe speichern
-            </Button>
-            <Button
-              className="full"
-              onClick={() => {
-                const p = useStore.getState().project;
-                patch({
-                  service: p.metadata.service,
-                  author: p.metadata.author,
-                  logo: p.metadata.logo,
-                  purpose: p.metadata.purpose,
-                  revision: p.metadata.revision,
-                  status: p.metadata.status,
-                  planNumber: p.metadata.planNumber,
-                  paper: p.print.paper,
-                  orientation: p.print.orientation,
-                  view: structuredClone(p.view),
-                });
-                useStore
-                  .getState()
-                  .notify(
-                    "Kopfzeile, Logo und Darstellung aus dem aktuellen Projekt als Vorgaben übernommen.",
-                  );
-              }}
-            >
-              Aktuelles Projekt als Vorgaben übernehmen
-            </Button>
             <div className="button-row">
               <Button
                 icon={Download}
@@ -218,7 +155,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                   useStore
                     .getState()
                     .notify(
-                      "Vorgaben geladen. Über „Vorgaben auf aktuelles Projekt anwenden“ werden sie in die offene Planung übernommen.",
+                      "Vorgaben geladen und im aktuellen Projekt übernommen.",
                     );
                 } catch (e) {
                   useStore.getState().notify((e as Error).message);
@@ -265,8 +202,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                 <h3>Deine Einsatzdaten bleiben lokal</h3>
                 <p>
                   Projekte, Kontakte, eigene Zeichen, Kataloge und Favoriten
-                  werden in diesem Browser verarbeitet. FunkPlan BOS überträgt
-                  sie nicht an einen Server und verwendet kein Tracking.
+                  werden in diesem Browser verarbeitet. FEplan überträgt sie
+                  nicht an einen Server und verwendet kein Tracking.
                 </p>
               </div>
             </div>
@@ -402,10 +339,12 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             </p>
             <p>
               Projektlogo und Kopfzeile bearbeitest du unter
-              Projektinformationen. In den Einstellungen können diese Angaben
-              als Vorgaben übernommen, als Datei gespeichert und später geladen
-              werden. Die Druckvorschau enthält alle Planangaben oben und lässt
-              den unteren Bereich für die Skizze frei.
+              Projektinformationen. Projektinformationen und Vorgaben verwenden
+              dieselben Angaben. Änderungen gelten sofort für das Projekt und
+              neue Projekte. Speichere die Vorgaben als Datei, um Kopfzeile,
+              Logo und Anzeigeeinstellungen später gemeinsam zu laden. Die
+              Druckvorschau enthält alle Planangaben oben und lässt den unteren
+              Bereich für die Skizze frei.
             </p>
             <p>
               Strg/⌘+S: Projektdatei · Strg/⌘+Z: Rückgängig · Strg/⌘+Umschalt+Z:
@@ -422,8 +361,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               </a>
             </p>
             <p className="small muted">
-              FunkPlan BOS 1.4 · React Flow, jsPDF, SVG2PDF, DOMPurify, idb,
-              Zustand und weitere freie Bibliotheken. Vollständige Quellen und
+              FEplan 1.5 · React Flow, jsPDF, SVG2PDF, DOMPurify, idb, Zustand
+              und weitere freie Bibliotheken. Vollständige Quellen und
               Lizenzhinweise im Projektverzeichnis.
             </p>
           </>

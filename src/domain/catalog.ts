@@ -1,4 +1,5 @@
 import type { CatalogEntry, TalkgroupCatalog } from "./model";
+import { analogCatalog } from "./analog-catalog";
 import regions from "../assets/regions-nrw.json";
 import police from "../assets/police-calls-nrw.json";
 import baseline from "../assets/regional-baseline.json";
@@ -42,6 +43,7 @@ export const baseCatalog: TalkgroupCatalog = {
   title: "Rufgruppenkatalog NRW",
   updated: "2026-10-05",
   entries: [
+    ...analogCatalog,
     ...regions.flatMap((region) => {
       const standard = [
         ["Anruf", "01", "Anruf"],

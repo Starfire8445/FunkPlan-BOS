@@ -1,4 +1,4 @@
-# Drittanbieter-Hinweise – FunkPlan BOS
+# Drittanbieter-Hinweise – FEplan
 
 Automatisch aus den installierten Laufzeitpaketen und ausgelieferten Workbox-Komponenten erzeugt. Die BBK/BABZ-Grafiken sind separat in docs/SYMBOL_SOURCES.md behandelt. Nicht alle optionalen Pakete werden zur Laufzeit verwendet.
 

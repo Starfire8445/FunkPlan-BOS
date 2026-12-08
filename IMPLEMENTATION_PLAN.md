@@ -1,4 +1,4 @@
-# FunkPlan BOS – Umsetzungsplan
+# FEplan – Umsetzungsplan
 
 ## Fachliche Grundlage
 

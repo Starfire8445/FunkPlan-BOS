@@ -121,6 +121,11 @@ export function presetDefinitions(
       { base: "1.6", organization: "Führung", label: "KS" },
     ],
     ["vehicle", "Fahrzeug – Grundzeichen", { base: "1.3" }],
+    [
+      "hlf",
+      "Hilfeleistungs-Löschgruppenfahrzeug – Grundzeichen",
+      { base: "1.3", organization: "Feuerwehr", label: "HLF" },
+    ],
     ["staffel", "Staffel – Grundzeichen", { marker: "Staffel" }],
     ["group", "Gruppe – Grundzeichen", { marker: "Gruppe" }],
     ["platoon", "Zug – Grundzeichen", { marker: "Zug" }],

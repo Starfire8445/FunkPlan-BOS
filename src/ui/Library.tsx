@@ -1,3 +1,4 @@
+import { matchesSymbol } from "../domain/symbol-search";
 import { useEffect, useRef, useState } from "react";
 import {
   ChevronRight,
@@ -121,9 +122,7 @@ export function Library({
     (s) =>
       (tab !== "own" || s.id.startsWith("own-")) &&
       (!category || s.category === category) &&
-      `${s.label} ${s.reference} ${s.category} ${s.keywords.join(" ")}`
-        .toLocaleLowerCase("de")
-        .includes(q),
+      matchesSymbol(s, query),
   );
   const scoped = filterCatalog(catalog, {
     mode,
@@ -780,13 +779,13 @@ export function Library({
                     JSON.stringify(
                       {
                         ...baseCatalog,
-                        title: "FunkPlan BOS – Katalogexport",
+                        title: "FEplan – Katalogexport",
                         entries: catalog,
                       },
                       null,
                       2,
                     ),
-                    "funkplan-rufgruppen.json",
+                    "feplan-rufgruppen.json",
                   )
                 }
               >

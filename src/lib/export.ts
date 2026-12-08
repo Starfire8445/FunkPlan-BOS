@@ -18,9 +18,9 @@ export async function exportPdf(sheet: PrintResult, name: string) {
   });
   pdf.setProperties({
     title: name,
-    creator: "FunkPlan BOS",
+    creator: "FEplan",
     subject:
-      "Taktische Zeichen: BBK / BABZ; Quellen und Nutzungsbedingungen in FunkPlan BOS",
+      "Taktische Zeichen: BBK / BABZ; Quellen und Nutzungsbedingungen in FEplan",
   });
   await pdf.svg(element, {
     x: 0,

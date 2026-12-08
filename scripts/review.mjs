@@ -33,7 +33,7 @@ try {
   await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await (
     await initial
-  ).saveAs(path.join(out, "FunkPlan-BOS-Muster.funkplan.json"));
+  ).saveAs(path.join(out, "FEplan-Muster.feplan.json"));
   await page
     .getByRole("button", { name: "Gesamtansicht", exact: true })
     .click();
@@ -49,7 +49,7 @@ try {
     }
   });
   await page.screenshot({
-    path: path.join(out, "FunkPlan-BOS-Editor.png"),
+    path: path.join(out, "FEplan-Editor.png"),
     fullPage: true,
   });
   await page
@@ -60,9 +60,9 @@ try {
   await page
     .getByRole("button", { name: "PDF exportieren", exact: true })
     .click();
-  await (await pdf).saveAs(path.join(out, "FunkPlan-BOS-Muster-A1.pdf"));
+  await (await pdf).saveAs(path.join(out, "FEplan-Muster-A1.pdf"));
   await page.screenshot({
-    path: path.join(out, "FunkPlan-BOS-Druckvorschau.png"),
+    path: path.join(out, "FEplan-Druckvorschau.png"),
     fullPage: true,
   });
   console.log("Review-Artefakte erstellt in " + out);

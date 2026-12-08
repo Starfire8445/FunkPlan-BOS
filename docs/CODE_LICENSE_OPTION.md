@@ -1,6 +1,6 @@
 # Lizenzoption für den Anwendungscode
 
-Für den selbst erstellten FunkPlan-BOS-Code bietet sich die MIT-Lizenz an. Sie ist mit den wesentlichen eingesetzten Bibliotheken vereinbar und erlaubt Nutzung und Weiterentwicklung bei Erhaltung des Lizenzhinweises.
+Für den selbst erstellten FEplan-Code bietet sich die MIT-Lizenz an. Sie ist mit den wesentlichen eingesetzten Bibliotheken vereinbar und erlaubt Nutzung und Weiterentwicklung bei Erhaltung des Lizenzhinweises.
 
 Die endgültige Lizenzwahl und der Rechteinhaber wurden vom Projektverantwortlichen noch nicht festgelegt. Deshalb wird durch diese Dokumentation keine pauschale Lizenz für alle Projektdateien behauptet.
 

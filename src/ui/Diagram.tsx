@@ -19,6 +19,7 @@ import "@xyflow/react/style.css";
 import {
   Maximize,
   ArrowDown,
+  Warehouse,
   ArrowLeft,
   ArrowRight,
   Minus,
@@ -479,6 +480,32 @@ export function Diagram({
           style={{ left: context.x, top: context.y }}
           onMouseDown={(e) => e.stopPropagation()}
         >
+          {project.nodes
+            .find((n) => n.id === context.id)
+            ?.kind.includes("Einsatzleitung") && (
+            <>
+              <Button
+                icon={Radio}
+                onClick={() =>
+                  act(() => useStore.getState().addDispatch(context.id))
+                }
+              >
+                Leitstelle hinzufügen
+              </Button>
+              <Button
+                icon={Warehouse}
+                onClick={() =>
+                  act(() =>
+                    useStore
+                      .getState()
+                      .addNode("Bereitstellungsraum", context.id, "right"),
+                  )
+                }
+              >
+                Bereitstellungsraum hinzufügen
+              </Button>
+            </>
+          )}
           <Button
             icon={ArrowDown}
             onClick={() =>
@@ -497,7 +524,7 @@ export function Diagram({
                 );
                 useStore
                   .getState()
-                  .addNode("Einsatzabschnitt", parent?.parentId || "");
+                  .addNode("Sonstiges", parent?.parentId || "");
               })
             }
           >

@@ -148,7 +148,7 @@ test("lädt die Anwendung nach Erstaufruf offline aus dem Service Worker", async
   await expect(page.locator(".react-flow__node")).toHaveCount(13);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.locator(".brand")).toContainText("FunkPlan");
+  await expect(page.locator(".brand")).toContainText("FEplan");
   await expect(page.locator(".react-flow__node")).toHaveCount(13);
   await expect(page.locator(".header-local")).toContainText("Offline");
   await page

@@ -1,4 +1,4 @@
-# FunkPlan BOS
+# FEplan
 
 [Anwendung öffnen](https://starfire8445.github.io/FunkPlan-BOS/) · [GitHub-Repository](https://github.com/Starfire8445/FunkPlan-BOS)
 
@@ -29,6 +29,20 @@ npm run test:e2e
 ```
 
 `npm run review` erzeugt mit lokal installiertem Chrome eine Beispieldatei, ein A1-PDF und Bildschirmvorschauen unter `review/`. Dieses Verzeichnis wird nicht in Git übernommen.
+
+## Neu in Version 1.5
+
+Die Anwendung heißt **FEplan**. In der Kopfleiste steht darunter die Einheit/Dienststelle. Die bisherige Webadresse bleibt erreichbar; vorhandene Projekte, eigene Kataloge und Symbole sowie lokale Daten bleiben erhalten.
+
+**Automatisch anordnen** sortiert Geschwister nach ihren numerischen Nummern (1, 2, 10). Führungsfahrzeuge stehen zuerst, bei vertikaler Anordnung oben. ELW/KdoW und THW-Führungsfahrzeuge werden erkannt; bei Fahrzeugen lässt sich die Zuordnung ausdrücklich ändern. Nummern haben ein Zahlenfeld mit Pfeiltasten. Gleichgeordnete neue Elemente heißen neutral „Neues Element“. Im Rechtsklickmenü der Einsatzleitung lassen sich Leitstelle oberhalb und Bereitstellungsraum seitlich ergänzen. Vertikale Unterelemente erhalten auch vertikal angeordnete Rufgruppen; das erste Sechseck bleibt am ersten Abzweig.
+
+Projektinformationen und Einstellungen verwenden dieselben Werte. Änderungen gelten direkt und werden für neue Projekte übernommen. Unter **Vorgaben** reichen **Vorgaben als Datei speichern** und **Vorgaben laden** für Kopfzeile, Logo und Druck-/Anzeigeeinstellungen; die drei Übernahme-Schaltflächen entfallen. Alte Vorgabendateien werden weiterhin gelesen.
+
+Alle 661 Originalzeichen sind auf Suchkürzel geprüft; 352 besitzen zusätzliche Suchbegriffe. Beispielsweise sind RW, WLF, LF20, ELW1, TSF-W, GW-L2, BtKombi und THW-Fachgruppen auffindbar. Die Suche nach RW trifft nicht mehr allein wegen des Wortteils „Feuerwehr“. Ein beschriftetes HLF-Grundzeichen ergänzt die unveränderten Originale. Die vollständige [Prüfliste als CSV](docs/SYMBOL_SEARCH_AUDIT.csv) lässt sich mit `npm run symbols:audit` neu erzeugen.
+
+Der Katalog enthält die örtlichen 4m-Kanalzuordnungen der bereitgestellten NRW-Liste **Stand 03/2013** sowie die 117 allgemeinen 2m-Kanäle der Bundesnetzagentur. Unter **Analogfunk** lässt sich z. B. „Duisburg“ oder „2m 50“ suchen. Analoge Kanäle sind keine digitalen Rufgruppen. Quellen und Abgrenzung: [Katalogdokumentation](docs/TALKGROUP_CATALOG.md).
+
+Für die Weiterbearbeitung in **Visio Desktop** oder **LibreOffice/OpenOffice Draw** steht der vorhandene SVG-Export zur Verfügung. SVG ist ein Vektorformat; in Draw kann man importierte Grafiken ggf. aufbrechen und Formen bearbeiten. Die FEplan-Unterstellungen und Rufgruppenzuordnungen werden dabei nicht als native Office-Objekte übertragen. Ein direkter VSDX-/ODG-Export ist nicht enthalten. Die vollständige FEplan-Projektdatei sollte parallel gespeichert bleiben. [SVG-Import in Visio](https://support.microsoft.com/en-gb/visio/import-or-insert-graphics-into-visio-drawings), [LibreOffice Draw: SVG und Bildbearbeitung](https://books.libreoffice.org/en/DG262/DG26206-EditingImages.html).
 
 ## Neu in Version 1.4
 
@@ -68,7 +82,7 @@ Beim Typwechsel werden nur automatisch vergebene Bezeichnungen umbenannt. Die Nu
 4. Unter **Taktische Zeichen** ein Zeichen suchen und dem ausgewählten Element zuweisen. Eigene SVGs werden bereinigt, lokal gespeichert und in Projektdateien eingebettet. Informationsfelder können rechts frei ergänzt werden; leere Felder können zum Ausfüllen stehen bleiben.
 5. Eine Verbindung anklicken, um ihre Rufgruppen und die gemeinsam zugeordneten Ziele zu bearbeiten. Ein gemeinsamer Kommunikationsknoten ist eine echte Mehrpunktbeziehung mit bis zu drei Kommunikationswegen. Doppelklick auf eine unbelegte Führungslinie legt eine Kommunikation an. Die Werkzeugleiste öffnet für freie Verbindungen eine ausdrückliche Auswahl von Ausgangspunkt und Zielen. Zusätzliche Verbindungen ändern keine Unterstellung.
 6. Im Katalog suchen, filtern, Favoriten markieren oder eigene Einträge/JSON-/CSV-Kataloge importieren. Ein Klick weist eine Rufgruppe der ausgewählten Verbindung oder als interne Rufgruppe dem ausgewählten Element zu.
-7. Mit **Speichern** eine portable `.funkplan.json`-Datei herunterladen. **Öffnen** stellt sie vollständig wieder her. Über **Vorlagen** lassen sich unabhängige Projektkopien erzeugen.
+7. Mit **Speichern** eine portable `.feplan.json`-Datei herunterladen. **Öffnen** stellt sie vollständig wieder her. Über **Vorlagen** lassen sich unabhängige Projektkopien erzeugen.
 8. **Druckvorschau / Export** zeigt das tatsächliche SVG-Drucklayout. A4 bis A0, Hoch-/Querformat und unabhängige Skizzenskalierung werden unterstützt. PDF erhält Vektoren und echten Text. SVG und PNG können wahlweise nur die Skizze enthalten; dabei ist auch transparenter Hintergrund möglich.
 
 Tastatur: Strg/⌘+S speichern, Strg/⌘+Z rückgängig, Strg/⌘+Umschalt+Z wiederholen, Strg/⌘+D duplizieren, Strg/⌘+C/V Teilstrukturen kopieren, F Gesamtansicht, Entf Auswahl löschen. Mehrfachauswahl mit Strg/⌘ oder Umschalt bzw. Auswahlrahmen.

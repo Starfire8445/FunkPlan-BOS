@@ -133,7 +133,7 @@ export function renderPrint(p: Project, scene: Scene): PrintResult {
   const m = sheetMetrics(p, scene),
     { width: w, height: h, area, scale } = m,
     hh = header(p, w);
-  let content = `<metadata>Grafikgrundlagen: Bundesamt für Bevölkerungsschutz und Katastrophenhilfe (BBK), BABZ, Taktische Zeichen im Bevölkerungsschutz. Quellen und Nutzungsbedingungen in FunkPlan BOS / Quellen &amp; Hilfe.</metadata><rect width="${w}" height="${h}" fill="white"/><g fill="#111" font-family="Arial,Helvetica,sans-serif">`;
+  let content = `<metadata>Grafikgrundlagen: Bundesamt für Bevölkerungsschutz und Katastrophenhilfe (BBK), BABZ, Taktische Zeichen im Bevölkerungsschutz. Quellen und Nutzungsbedingungen in FEplan / Quellen &amp; Hilfe.</metadata><rect width="${w}" height="${h}" fill="white"/><g fill="#111" font-family="Arial,Helvetica,sans-serif">`;
   if (p.print.frame)
     content += `<rect x="8" y="8" width="${w - 16}" height="${h - 16}" fill="none" stroke="#111" stroke-width="0.35"/>`;
   if (p.metadata.logo)

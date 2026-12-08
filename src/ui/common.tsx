@@ -27,6 +27,9 @@ export function TextField({
   multiline?: boolean;
   placeholder?: string;
   maxLength?: number;
+  type?: "text" | "number";
+  min?: number;
+  step?: number;
 }) {
   const [draft, setDraft] = useState(value);
   useEffect(() => setDraft(value), [value]);

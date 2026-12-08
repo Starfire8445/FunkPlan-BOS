@@ -96,6 +96,7 @@ export default function App() {
           .notify("Letzte lokal gespeicherte Sitzung wiederhergestellt.");
       }
       useStore.setState({ hydrated: true });
+      useStore.getState().syncSettings();
       if (results.some((r) => r.status === "rejected"))
         useStore
           .getState()
@@ -211,10 +212,10 @@ export default function App() {
             )}
           </div>
           <div>
-            <strong className="unit-brand">
+            <strong className="app-brand">FEplan</strong>
+            <small className="unit-brand">
               {project.metadata.service || "Einheit / Dienststelle"}
-            </strong>
-            <small>FunkPlan BOS · Einsatzorganisation</small>
+            </small>
           </div>
         </div>
         <div className="header-document">

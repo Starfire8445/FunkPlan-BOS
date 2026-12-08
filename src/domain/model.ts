@@ -1,3 +1,4 @@
+import { compareNodes } from "./ordering";
 import { z } from "zod";
 
 export const kinds = [
@@ -61,6 +62,7 @@ export const nodeSchema = z.object({
   kind: z.enum(kinds),
   label: text,
   number: text,
+  commandVehicle: z.boolean().optional(),
   shortName: text,
   symbolId: text,
   callsign: text,
@@ -149,7 +151,7 @@ export const metadataSchema = z.object({
   modified: text,
   logo: text,
 });
-export const LAYOUT_REVISION = 4;
+export const LAYOUT_REVISION = 5;
 export const areaSchema = z.object({
   id: identifier,
   name: text,
@@ -324,7 +326,11 @@ export const parentOf = (p: Project, id: string) =>
 export const childrenOf = (p: Project, id: string) =>
   p.hierarchy
     .filter((r) => r.parentId === id)
-    .sort((a, b) => a.order - b.order);
+    .sort((a, b) => {
+      const x = p.nodes.find((n) => n.id === a.childId),
+        y = p.nodes.find((n) => n.id === b.childId);
+      return (x && y ? compareNodes(x, y) : 0) || a.order - b.order;
+    });
 export function descendants(p: Project, id: string): string[] {
   const seen = new Set<string>();
   const queue = [id];

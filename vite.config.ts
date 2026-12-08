@@ -10,8 +10,8 @@ export default defineConfig({
       registerType: "prompt",
       includeAssets: ["favicon.svg"],
       manifest: {
-        name: "FunkPlan BOS",
-        short_name: "FunkPlan BOS",
+        name: "FEplan",
+        short_name: "FEplan",
         lang: "de",
         description: "Funkskizzen und Einsatzorganisation lokal planen",
         theme_color: "#163c64",

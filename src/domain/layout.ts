@@ -1,4 +1,5 @@
-import { radioLabelMetrics } from "./radio-display";
+import { compareNodes } from "./ordering";
+import { radioLabelMetrics, radioLayout } from "./radio-display";
 import { textWidth, wrapToWidth } from "./text";
 import {
   childrenOf,
@@ -190,7 +191,9 @@ export function communicationLabelSize(
             (!targets || c.targetIds.some((id) => targets.includes(id))),
         )
       : [];
-  const sizes = groups.map((c) => radioLabelMetrics(c.talkgroups, p));
+  const sizes = groups.map((c) =>
+    radioLabelMetrics(c.talkgroups, p, radioLayout(p, c)),
+  );
 
   return {
     width: Math.max(0, ...sizes.map((s) => s.width)),
@@ -316,7 +319,16 @@ export function autoLayout(
       id,
       main.map((s) => s.id),
     );
-    let y = rowBottom + (compact ? Math.max(60, clearance.height + 28) : 146);
+    let y =
+      rowBottom +
+      (compact
+        ? Math.max(
+            60,
+            (n.childrenLayout === "vertical"
+              ? Math.min(32, clearance.height)
+              : clearance.height) + 28,
+          )
+        : 146);
     for (const { item, x } of childOffsets) {
       put(item.box, x, y);
       if (n.childrenLayout === "vertical")
@@ -342,9 +354,9 @@ export function autoLayout(
     active.delete(id);
     return { width: b.width, height: b.height, positions };
   }
-  const roots = p.nodes.filter(
-    (n) => !p.hierarchy.some((r) => r.childId === n.id),
-  );
+  const roots = p.nodes
+    .filter((n) => !p.hierarchy.some((r) => r.childId === n.id))
+    .sort(compareNodes);
   const positions: Project["positions"] = {};
   let offset = 30;
   for (const root of roots) {

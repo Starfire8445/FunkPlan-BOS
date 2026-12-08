@@ -1,13 +1,13 @@
-# FunkPlan-BOS-Projektformat 1
+# FEplan-Projektformat 1
 
-Dateiendung: `.funkplan.json`. UTF-8-JSON, keine externen Projektressourcen erforderlich.
+Dateiendung: `.feplan.json`; bisherige `.funkplan.json`-Dateien bleiben lesbar. UTF-8-JSON, keine externen Projektressourcen erforderlich.
 
 | Schlüssel | Bedeutung |
 |---|---|
 | `format` | Immer `FunkPlanBOS` |
 | `version` | Aktuell `1` |
 | `id` | Projektkennung |
-| `layoutRevision` | Angewendeter Darstellungsstand, ab Anwendung 1.2 aktuell `2`; fehlt er, werden automatische Positionen einmalig erneuert |
+| `layoutRevision` | Angewendeter Darstellungsstand, ab Anwendung 1.5 aktuell `5`; fehlt er, werden automatische Positionen einmalig erneuert |
 | `metadata` | Plantitel, Zweck, Ort, Dienststelle, Bearbeiter, Nummer, Revision, Stand, ISO-Datumsangaben, optionales eingebettetes Logo |
 | `nodes` | OrganizationNode-Objekte mit Typ, Bezeichnung, Nummer, Zeichenreferenz, Erreichbarkeiten, Stärke, Informationsfeldern, internen Rufgruppen und Anordnung der Unterelemente |
 | `hierarchy` | Eindeutige Parent-/Child-Unterstellungen mit `placement: main/left/right` und Sortierwert |
@@ -32,7 +32,7 @@ Vorlagen verwenden dieselben vollständigen Projektdaten. Beim Öffnen aus einer
 
 Das portable Dateiformat bleibt Version 1. Neue optionale Angaben sind `strengthParts` (Führer, Gruppenführer/Unterführer, Mannschaft) und die Anzeigeoptionen `showCommunicationModes` sowie `compactLayout`. Alte Dateien erhalten passende Standardwerte. Automatisch angeordnete alte Projekte werden kompakt neu angeordnet; manuelle/fixierte Positionen bleiben erhalten. Eindeutige alte Standardzeichen für Stabsstelle, Kräftesammelstelle und generische Fahrzeuge werden berichtigt. Eigene Zeichen und bewusst detaillierte Originalzeichen bleiben erhalten.
 
-Vorgaben verwenden ein separates Format: `{ "format": "FunkPlanBOS-Settings", "version": 1, "settings": { ... } }`. Es enthält Dienststelle, Bearbeitung, Logo, Druck-/Anzeigevorgaben sowie Vorgaben für Unterlagenart, Version, Stand und Plannummer. Beim Laden werden Format und Logo geprüft; die Anwendung auf das aktuelle Projekt erfolgt ausdrücklich über die zugehörige Schaltfläche.
+Vorgaben verwenden seit FEplan 1.5 ein separates Format: `{ "format": "FEplan-Settings", "version": 1, "settings": { ... } }`. Es enthält Dienststelle, Bearbeitung, Logo, Druck-/Anzeigevorgaben sowie Vorgaben für Unterlagenart, Version, Stand und Plannummer. Beim Laden werden Format und Logo geprüft; sie gelten direkt im aktuellen Projekt und für neue Projekte. Die ältere Kennung `FunkPlanBOS-Settings` bleibt lesbar.
 
 ## Erweiterungen in Anwendungsversion 1.2
 
@@ -49,3 +49,13 @@ Katalogeinträge unterstützen zusätzlich optionale Arrays `organizations` und 
 ## Darstellungsstand 4 (Anwendungsversion 1.4)
 
 Das Dateiformat bleibt Version 1. Rufgruppen werden je Kommunikationsgruppe als nebeneinander liegende Sechsecke an einem gemeinsamen Verzweigungspunkt gerendert. Das verschiebbare Feld bleibt ein gemeinsamer Wegpunkt. Interne Rufgruppen nutzen die vorhandene Informationstabelle. Automatische Positionen werden auf die neuen Feldbreiten und Abstände abgestimmt; manuelle/fixierte Positionen bleiben erhalten. Änderungen an Rufgruppenbezeichnungen, eigenen Einträgen oder Favoriten sind für die Darstellung nicht erforderlich.
+
+## Darstellungsstand 5 (Anwendungsversion 1.5 / FEplan)
+
+Projektformatkennung `FunkPlanBOS`, Katalogkennung und IndexedDB-Name `funkplan-bos` bleiben aus Kompatibilitätsgründen erhalten. Die Umbenennung löscht oder verschiebt keine lokalen Daten. Neue Projektdateien verwenden die Endung `.feplan.json`.
+
+Geschwister werden bei der Anordnung zuerst nach Führungsfahrzeug, dann numerischer Nummer und abschließend bisherigem `order` sortiert. `number` bleibt zur Lesbarkeit alter Dateien ein String; die Oberfläche erlaubt leere oder nichtnegative ganzzahlige Nummern. `commandVehicle` ist ein optionaler boolescher Vorrang: fehlt er, werden bekannte Führungsfahrzeuge aus Zeichen und Bezeichnung erkannt. Ein explizites `false` übersteuert diese Erkennung.
+
+Rufgruppen folgen horizontal oder vertikal der Anordnung der direkten Haupt-Unterelemente. Bei vertikalen Listen sitzt das erste Sechseck am ersten Abzweig, weitere folgen darunter. Ein manuell gesetzter Wegpunkt verschiebt weiterhin das gemeinsame Feld. Automatische Positionen werden einmalig erneuert; manuelle/fixierte Positionen bleiben erhalten.
+
+Projektmetadaten, Druck- und Anzeigevorgaben werden über `projectSettings`/`applySettings` synchronisiert. Laden, Bearbeiten und Undo/Redo spiegeln dieselben Vorgaben; Kataloge, Favoriten und eigene Symbole bleiben unabhängig. Vorgabendateien enthalten keine Organisationselemente oder projektspezifischen Titel/Orte.
