@@ -56,6 +56,7 @@ export const talkSchema = z.object({
   mode: z.enum(modes),
   name: text,
   catalogId: text.optional(),
+  quickDial: text.optional(),
 });
 export const nodeSchema = z.object({
   id: identifier,
@@ -151,7 +152,7 @@ export const metadataSchema = z.object({
   modified: text,
   logo: text,
 });
-export const LAYOUT_REVISION = 5;
+export const LAYOUT_REVISION = 6;
 export const areaSchema = z.object({
   id: identifier,
   name: text,

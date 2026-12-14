@@ -1,3 +1,4 @@
+import { digitalRadioCard } from "../domain/radio-display";
 import { matchesSymbol } from "../domain/symbol-search";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -525,56 +526,102 @@ export function Library({
                 </Select>
               </div>
             </div>
-            {talkList.slice(0, limit).map((t) => (
-              <div className="talkgroup-item" key={t.id}>
-                <button
-                  className="favorite"
-                  title={
-                    isFavorite(t)
-                      ? "Favorit entfernen"
-                      : "Als Favorit markieren"
-                  }
-                  aria-label={`${t.name} als Favorit umschalten`}
-                  onClick={() =>
-                    useStore.getState().preferencesEdit((p) => {
-                      const ids = matchingCatalogIds(rawCatalog, t);
-                      p.favorites = ids.some((id) => p.favorites.includes(id))
-                        ? p.favorites.filter((id) => !ids.includes(id))
-                        : [...p.favorites, t.id];
-                    })
-                  }
-                >
-                  <Star
-                    size={16}
-                    fill={isFavorite(t) ? "currentColor" : "none"}
-                  />
-                </button>
-                <button
-                  className="talkgroup-select"
-                  title={`${t.source}\n${t.note}`}
-                  onClick={() =>
-                    useStore.getState().assignTalk({
-                      name: t.name,
-                      mode: t.mode,
-                      catalogId: t.id,
-                    })
-                  }
-                >
-                  <strong>{t.name}</strong>
-                  {t.displayName && <span>{t.displayName}</span>}
-                  <span>
-                    {t.mode} · {t.quickDial ? `KW ${t.quickDial}` : t.category}
-                  </span>
-                </button>
-                {t.own && (
-                  <Button
-                    icon={Pencil}
-                    aria-label={`${t.name} bearbeiten`}
-                    onClick={() => setEditTalk(structuredClone(t))}
-                  />
-                )}
-              </div>
-            ))}
+            {talkList.slice(0, limit).map((t) => {
+              const card = digitalRadioCard(t, t);
+              return (
+                <div className="talkgroup-item" key={t.id}>
+                  <button
+                    className="favorite"
+                    title={
+                      isFavorite(t)
+                        ? "Favorit entfernen"
+                        : "Als Favorit markieren"
+                    }
+                    aria-label={`${t.name} als Favorit umschalten`}
+                    onClick={() =>
+                      useStore.getState().preferencesEdit((p) => {
+                        const ids = matchingCatalogIds(rawCatalog, t);
+                        p.favorites = ids.some((id) => p.favorites.includes(id))
+                          ? p.favorites.filter((id) => !ids.includes(id))
+                          : [...p.favorites, t.id];
+                      })
+                    }
+                  >
+                    <Star
+                      size={16}
+                      fill={isFavorite(t) ? "currentColor" : "none"}
+                    />
+                  </button>
+                  <button
+                    className="talkgroup-select"
+                    title={`${t.source}\n${t.note}`}
+                    onClick={() =>
+                      useStore.getState().assignTalk({
+                        name: t.name,
+                        mode: t.mode,
+                        catalogId: t.id,
+                        ...(t.quickDial && { quickDial: t.quickDial }),
+                      })
+                    }
+                  >
+                    {card ? (
+                      <div
+                        className="digital-radio-card"
+                        style={{ backgroundColor: card.fill }}
+                      >
+                        <div className="digital-radio-context">
+                          {t.displayName || `${t.mode} · ${t.category}`}
+                        </div>
+                        <strong>{t.name}</strong>
+                        {(card.badges.length > 0 || card.quickDial) && (
+                          <div className="digital-radio-details">
+                            {card.badges.length > 0 && (
+                              <div
+                                className="digital-radio-audience"
+                                aria-label="Nutzerkreis"
+                              >
+                                {card.badges.map((badge) => (
+                                  <span
+                                    key={badge.label}
+                                    style={{
+                                      backgroundColor: badge.color,
+                                      color: badge.ink,
+                                    }}
+                                  >
+                                    {badge.label}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                            {card.quickDial && (
+                              <small className="digital-radio-dial">
+                                Kurzwahl {card.quickDial}
+                              </small>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <>
+                        <strong>{t.name}</strong>
+                        {t.displayName && <span>{t.displayName}</span>}
+                        <span>
+                          {t.mode} ·{" "}
+                          {t.quickDial ? `KW ${t.quickDial}` : t.category}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                  {t.own && (
+                    <Button
+                      icon={Pencil}
+                      aria-label={`${t.name} bearbeiten`}
+                      onClick={() => setEditTalk(structuredClone(t))}
+                    />
+                  )}
+                </div>
+              );
+            })}
             {talkList.length > limit && (
               <Button
                 className="load-more"

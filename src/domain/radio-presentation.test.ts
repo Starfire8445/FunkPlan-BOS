@@ -5,7 +5,7 @@ import { buildScene, labelGraphic, nodeGraphic } from "../render/scene";
 import { renderPrint } from "../render/print";
 import { baseCatalog, distinctCatalog, matchingCatalogIds } from "./catalog";
 import { useStore } from "../state/store";
-import { radioColors, radioPalette } from "./radio-display";
+import { digitalRadioCard, radioColors, radioPalette } from "./radio-display";
 import { rectIntersects } from "../render/routing";
 
 function branched(vertical = false) {
@@ -41,6 +41,27 @@ function branched(vertical = false) {
   return p;
 }
 describe("Gemeinsame Rufgruppen an der Verzweigung", () => {
+  it("verwendet die Vorlagenfarben und zeigt nur eine zusätzliche Kurzwahl an", () => {
+    expect(digitalRadioCard({ mode: "TMO", name: "DU_11" })).toMatchObject({
+      fill: "#99cf53",
+      quickDial: "2311",
+    });
+    expect(
+      digitalRadioCard({ mode: "TMO", name: "NRW_ZBV_9801" }),
+    ).toMatchObject({
+      fill: "#ce9ab4",
+      quickDial: "",
+    });
+    expect(
+      digitalRadioCard({ mode: "TMOa", name: "OV_101_TMOa" }),
+    ).toMatchObject({
+      fill: "#d7d7d7",
+      quickDial: "",
+    });
+    expect(
+      digitalRadioCard({ mode: "Analogfunk", name: "4m Kanal 467 G/U" }),
+    ).toBeUndefined();
+  });
   for (const vertical of [false, true])
     it(`bleibt eine Verbindung mit zwei Sechsecken passend zur Anordnung (${vertical ? "vertikal" : "horizontal"})`, () => {
       const p = branched(vertical),
@@ -70,11 +91,13 @@ describe("Gemeinsame Rufgruppen an der Verzweigung", () => {
         expect(Number(texts[0].getAttribute("y"))).toBeLessThan(
           Number(texts[1].getAttribute("y")),
         );
-        expect(Number(texts[0].getAttribute("y")) - 4).toBe(
+        expect(Number(chips[0].getAttribute("data-radio-center-y"))).toBe(
           first.y + first.height / 2,
         );
       } else {
-        expect(texts[0].getAttribute("y")).toBe(texts[1].getAttribute("y"));
+        expect(chips[0].getAttribute("data-radio-center-y")).toBe(
+          chips[1].getAttribute("data-radio-center-y"),
+        );
         expect(Number(texts[0].getAttribute("x"))).toBeLessThan(
           Number(texts[1].getAttribute("x")),
         );
@@ -104,7 +127,9 @@ describe("Gemeinsame Rufgruppen an der Verzweigung", () => {
       past: [],
       future: [],
     });
-    useStore.getState().assignTalk({ mode: "TMO", name: "NRW_RTZ_9701" });
+    useStore
+      .getState()
+      .assignTalk({ mode: "TMO", name: "MUSTER_FÜHRUNG_NACHRÜCKENDE_KRÄFTE" });
     const next = useStore.getState().project,
       s = buildScene(next, []),
       r = s.routes[0],

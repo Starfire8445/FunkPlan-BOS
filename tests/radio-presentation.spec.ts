@@ -101,15 +101,17 @@ test("gemeinsame farbige Rufgruppen bleiben am ersten Abzweig; interne Angaben u
     await child.locator(".organization-graphic > svg").getAttribute("height"),
   );
   const geometry = await page
-    .locator(".communication-label text")
+    .locator(".communication-label [data-radio-chip]")
     .evaluateAll((els) =>
       els.map((el) => ({
-        x: Number(el.getAttribute("x")),
-        y: Number(el.getAttribute("y")),
+        x: Number(
+          el.querySelector("[data-radio-name] text")?.getAttribute("x"),
+        ),
+        y: Number(el.getAttribute("data-radio-center-y")),
       })),
     );
   expect(new Set(geometry.map((p) => p.x)).size).toBe(1);
-  expect(geometry[0].y - 4).toBeCloseTo(placed.positions.n1.y + height / 2);
+  expect(geometry[0].y).toBeCloseTo(placed.positions.n1.y + height / 2);
   expect(geometry[0].y).toBeLessThan(geometry[1].y);
   await expect(root.locator("[data-information-table]")).toBeVisible();
   await expect(root.locator(".organization-graphic")).toContainText("Intern");
@@ -122,6 +124,18 @@ test("gemeinsame farbige Rufgruppen bleiben am ersten Abzweig; interne Angaben u
   await expect(
     page.locator('.communication-label [data-radio-color="#ffc000"]'),
   ).not.toHaveCount(0);
+  const cards = page.locator(".communication-label [data-radio-chip]");
+  await expect(
+    cards.first().locator("[data-radio-background]"),
+  ).toHaveAttribute("fill", "#a2afb9");
+  await expect(cards.first().locator("[data-radio-quick-dial]")).toHaveText(
+    "KW 2303",
+  );
+  await expect(cards.nth(1).locator("[data-radio-background]")).toHaveAttribute(
+    "fill",
+    "#d7d7d7",
+  );
+  await expect(cards.nth(1).locator("[data-radio-quick-dial]")).toHaveCount(0);
   await root.click({ button: "right" });
   for (const name of [
     "Unterelement nach unten hinzufügen",

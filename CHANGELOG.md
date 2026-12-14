@@ -1,3 +1,9 @@
+# FEplan 1.6.0 – Digitalfunk-Rufgruppenkarten
+
+Die Karten im Katalog, in der Zeichnung und im PDF folgen der Gestaltung der IdF-NRW-Vorlage. Flächenfarben kennzeichnen den Verwendungsbereich. Bei bekannten TMO-Gruppen stehen die Nutzerkreise in einzelnen Farbfeldern. Vorliegende Kurzwahlen erscheinen zusätzlich, wenn sie nicht bereits im Namen stehen. Beim Laden älterer Projekte passt FEplan automatische Positionen an die Kartenbreiten an. Manuelle und fixierte Positionen bleiben erhalten.
+
+---
+
 # FEplan 1.5.1 – Analoge Betriebsarten und Bandlagen
 
 - 4m-Kanäle mit G/U als änderbare Planungsvorbelegung für den üblichen Teilnehmerbetrieb über Relais. Die ursprüngliche Ortsliste bleibt Quelle der historischen Kanalzuordnung; sie belegt selbst keine Betriebsart. Ergänzende Grundlagen: IdF-Arbeitsblatt und TTB Rhein-Sieg-Kreis.

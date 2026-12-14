@@ -58,6 +58,7 @@ export function TalkEditor({
                           ...a,
                           mode: e.target.value as Talkgroup["mode"],
                           catalogId: undefined,
+                          quickDial: undefined,
                         }
                       : a,
                   ),
@@ -80,7 +81,9 @@ export function TalkEditor({
             onCommit={(name) =>
               onChange(
                 value.map((a, j) =>
-                  i === j ? { ...a, name, catalogId: undefined } : a,
+                  i === j
+                    ? { ...a, name, catalogId: undefined, quickDial: undefined }
+                    : a,
                 ),
               )
             }

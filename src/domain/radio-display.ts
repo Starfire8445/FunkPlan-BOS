@@ -1,4 +1,10 @@
-import type { Talkgroup, Project, CommunicationGroup } from "./model";
+import type {
+  Talkgroup,
+  Project,
+  CommunicationGroup,
+  CatalogEntry,
+} from "./model";
+import { baseCatalog, talkgroupKey } from "./catalog";
 import { textWidth } from "./text";
 
 // Farbfolge der Nutzerkreis-Streifen auf der bereitgestellten IdF-Taschenkarte.
@@ -46,8 +52,82 @@ export type RadioChip = {
   width: number;
   height: number;
   lines: string[];
-  colors: string[];
+  card?: DigitalRadioCard;
 };
+const audience = new Map([
+  [radioPalette.fire, { label: "FW", ink: "#151515" }],
+  [radioPalette.rescue, { label: "RD", ink: "#151515" }],
+  [radioPalette.civil, { label: "KatS", ink: "#151515" }],
+  [radioPalette.thw, { label: "THW", ink: "#ffffff" }],
+  [radioPalette.police, { label: "POL", ink: "#151515" }],
+  [radioPalette.air, { label: "RTH", ink: "#151515" }],
+  [radioPalette.municipal, { label: "OA", ink: "#ffffff" }],
+]);
+type RadioBadge = { label: string; color: string; ink: string; width: number };
+type DigitalRadioCard = {
+  fill: string;
+  quickDial: string;
+  badges: RadioBadge[];
+};
+const standardEntries = new Map(
+  baseCatalog.entries.map((entry) => [talkgroupKey(entry), entry]),
+);
+
+export function digitalRadioCard(
+  t: Talkgroup,
+  entry?: CatalogEntry,
+): DigitalRadioCard | undefined {
+  if (t.mode !== "TMO" && t.mode !== "DMO" && t.mode !== "TMOa") return;
+  const standard = standardEntries.get(talkgroupKey(t));
+  let fill = "#ffffff";
+  if (t.mode !== "TMO") fill = "#d7d7d7";
+  else if (standard?.category === "Regional · Pool") fill = "#99cf53";
+  else if (
+    standard?.category.startsWith("Regional · ") ||
+    standard?.category === "Polizei · Anruf"
+  )
+    fill = "#a2afb9";
+  else if (
+    /^(NRW_(RTZ|ZBV)_\d+|TBZ_\d+_(BOS|NW|UNI))$/i.test(t.name) &&
+    standard
+  )
+    fill = "#ce9ab4";
+  else if (standard) fill = "#a8c6df";
+
+  const dial = (
+    entry?.quickDial ??
+    t.quickDial ??
+    standard?.quickDial ??
+    ""
+  ).trim();
+  const dialInName = dial && t.name.split(/\D+/).includes(dial);
+  const badges =
+    standard && t.mode === "TMO"
+      ? radioColors(standard).flatMap((color) => {
+          const tag = audience.get(color);
+          return tag
+            ? [
+                {
+                  ...tag,
+                  color,
+                  width: Math.ceil(textWidth(tag.label, 8, true)) + 6,
+                },
+              ]
+            : [];
+        })
+      : [];
+  // Ein weißer Rückfallwert bezeichnet hier keinen dokumentierten Nutzerkreis.
+  return {
+    fill,
+    quickDial: dialInName ? "" : dial,
+    badges:
+      badges.length === 1 && badges[0].color === radioPalette.rescue
+        ? []
+        : badges,
+  };
+}
+export const compactQuickDial = (card: DigitalRadioCard) =>
+  card.quickDial ? `KW ${card.quickDial}` : "";
 export const RADIO_GAP = 8;
 export type RadioLayout = "horizontal" | "vertical";
 export function radioLayout(p: Project, c: CommunicationGroup): RadioLayout {
@@ -69,12 +149,21 @@ export function radioChips(talkgroups: Talkgroup[], p: Project): RadioChip[] {
     const text = p.view.showCommunicationModes
       ? `${t.mode} · ${t.name}`
       : t.name;
-    // Rufgruppen bleiben einzeilig, damit alle Felder auf derselben Leitung liegen.
+    const card = digitalRadioCard(t);
+    const footerWidth = card
+      ? card.badges.reduce((sum, badge) => sum + badge.width, 0) +
+        textWidth(compactQuickDial(card), 9) +
+        (card.badges.length && card.quickDial ? 7 : 0)
+      : 0;
     return {
-      width: Math.max(84, Math.ceil(textWidth(text, 13) + 34)),
+      width: Math.max(
+        84,
+        Math.ceil(textWidth(text, 13, !!card) + 34),
+        Math.ceil(footerWidth + 34),
+      ),
       height: 32,
       lines: [text],
-      colors: radioColors(t),
+      card,
     };
   });
 }

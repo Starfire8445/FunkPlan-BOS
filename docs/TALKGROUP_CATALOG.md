@@ -34,7 +34,9 @@ Ein Klick auf einen Katalogeintrag weist ihn der ausgewählten Verbindung oder a
 
 ## Anzeige, Farben und eigene Schreibvarianten
 
-Die Nutzerkreis-Farbstreifen folgen der bereitgestellten Taschenkarte: nichtpolizeiliche Gefahrenabwehr (Rot/Weiß/Ocker), THW (Blau), Polizei (Grün), Luftfahrzeuge (Gelb) und kommunale Ordnungsbehörden (Dunkelgrau). In der Skizze sind sie für die Lesbarkeit aufgehellt. Die Farbfolge wird für die eindeutig zugeordneten Namen/Bereiche übernommen; freie Namen ohne Zuordnung bleiben neutral. Sie ist eine Darstellungshilfe und keine Berechtigungsprüfung.
+Digitalfunkkarten folgen der bereitgestellten IdF-NRW-Vorlage „Ausfüllbare Rufgruppenkarten DIN A4 mit Kurzwahl“. Die Grundfarbe kennzeichnet den Verwendungsbereich. Regionale Leitstellengruppen sind graublau, regionale Poolgruppen grün, Sondergruppen blau, NRW-RTZ/ZBV und TBZ im TMO-Betrieb rosa sowie DMO und TMOa hellgrau. Die Nutzerkreise stehen bei bekannten TMO-Gruppen als beschriftete Farbfelder im unteren Kartenbereich. Die Kurzwahl erscheint, wenn sie im Katalog vorliegt und sich nicht vollständig aus dem Rufgruppennamen ablesen lässt. [IdF NRW · Übersicht der Ausbildungsmaterialien](https://www.idf.nrw.de/kompetenzzentren/digitalfunk/digitalfunk_bos/eingebundene_dokumente/2024-01-31_2_bersicht_ausbildungsmaterial_digitalfunk_lernkompass_jan2024.pdf#page=2)
+
+Die Nutzerkreisfarben folgen der bereitgestellten Taschenkarte. Rot steht für Feuerwehr, Weiß für Rettungsdienst, Ocker für Katastrophenschutz, Blau für THW, Grün für Polizei, Gelb für Rettungshubschrauber und Dunkelgrau für kommunale Ordnungsbehörden.
 
 Die Objektfunkgruppen `382_OV_2`, `383_OV_3`, `385_OV_5` und `386_OV_6` sind nach Fußnote 57 des Konzepts ergänzt: ohne Stern und mit dem dort genannten Einsatzbereich außerhalb der Schutzzonen.
 

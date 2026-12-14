@@ -13,6 +13,7 @@ import {
   type Rect,
 } from "../domain/layout";
 import {
+  compactQuickDial,
   radioLabelMetrics,
   radioLayout,
   RADIO_GAP,
@@ -470,36 +471,12 @@ export function buildScene(p: Project, symbols: SymbolDefinition[]): Scene {
     bounds: bounds([...nodes, ...extras, ...areas]),
   };
 }
-function clipStripe(points: Point[], left: number, right: number): Point[] {
-  let polygon = points;
-  for (const [edge, inside] of [
-    [left, (x: number) => x >= left],
-    [right, (x: number) => x <= right],
-  ] as const) {
-    const next: Point[] = [];
-    for (let i = 0; i < polygon.length; i++) {
-      const a = polygon[i],
-        b = polygon[(i + 1) % polygon.length],
-        ai = inside(a.x),
-        bi = inside(b.x);
-      if (ai) next.push(a);
-      if (ai !== bi)
-        next.push({
-          x: edge,
-          y: a.y + ((b.y - a.y) * (edge - a.x)) / (b.x - a.x),
-        });
-    }
-    polygon = next;
-  }
-  return polygon;
-}
 export function labelGraphic(label: NonNullable<SceneRoute["label"]>): string {
-  const chips = label.chips || [
+  const chips: RadioChip[] = label.chips || [
     {
       width: label.width,
       height: label.height,
       lines: label.lines,
-      colors: ["#ffffff"],
     },
   ];
   const vertical = label.layout === "vertical";
@@ -524,27 +501,28 @@ export function labelGraphic(label: NonNullable<SceneRoute["label"]>): string {
         { x: chipX + 15, y: y0 + h },
       ];
     const polygon = points.map((p) => `${p.x},${p.y}`).join(" ");
-    svg += `<g data-radio-chip="true"><polygon points="${polygon}" fill="white"/>`;
-    chip.colors.forEach((color, i) => {
-      const stripe = clipStripe(
-        points,
-        chipX + (i * w) / chip.colors.length,
-        chipX + ((i + 1) * w) / chip.colors.length,
-      );
-      svg += `<polygon data-radio-color="${color}" points="${stripe.map((p) => `${p.x},${p.y}`).join(" ")}" fill="${color}" fill-opacity="0.2"/>`;
-    });
-    svg +=
-      `<polygon points="${polygon}" fill="none" stroke="#26313e" stroke-width="1.5"/>` +
-      svgText(
-        chip.lines,
-        chipX + w / 2,
-        chipY - (chip.lines.length - 1) * 9 + 4,
-        13,
-        "normal",
-        "middle",
-        18,
-      ) +
-      "</g>";
+    const card = chip.card;
+    svg += `<g data-radio-chip="true" data-radio-center-y="${chipY}" fill="#151515"><polygon data-radio-background="true" points="${polygon}" fill="${card?.fill ?? "white"}" stroke="#26313e" stroke-width="1.5"/>`;
+    const footer = card && (card.badges.length > 0 || card.quickDial);
+    svg += `<g data-radio-name="true">${svgText(
+      chip.lines,
+      chipX + w / 2,
+      chipY + (footer ? -1 : 4),
+      13,
+      card ? "bold" : "normal",
+      "middle",
+      18,
+    )}</g>`;
+    if (card) {
+      let badgeX = chipX + 17;
+      for (const badge of card.badges) {
+        svg += `<g data-radio-color="${badge.color}" fill="${badge.ink}"><rect x="${badgeX}" y="${y0 + 17}" width="${badge.width}" height="11" fill="${badge.color}" stroke="#26313e" stroke-width="0.5"/>${svgText([badge.label], badgeX + badge.width / 2, y0 + 25.5, 8, "bold", "middle")}</g>`;
+        badgeX += badge.width;
+      }
+      if (card.quickDial)
+        svg += `<g data-radio-quick-dial="true">${svgText([compactQuickDial(card)], chipX + w - 17, y0 + 26, 9, "normal", "end")}</g>`;
+    }
+    svg += "</g>";
     if (vertical) y += h + RADIO_GAP;
     else x += w + RADIO_GAP;
   }
