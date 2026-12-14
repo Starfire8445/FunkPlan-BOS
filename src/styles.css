@@ -1161,8 +1161,23 @@ a {
   background: #dce3eb;
 }
 .status-bar .text-button {
+  font-size: 11px;
+}
+.legal-links {
+  display: flex;
+  gap: 12px;
   margin-left: auto;
-  font-size: 10px;
+}
+.legal-links .text-button {
+  white-space: nowrap;
+}
+.settings-body address {
+  font-style: normal;
+  white-space: pre-line;
+  line-height: 1.55;
+}
+.settings-body li {
+  margin-bottom: 8px;
 }
 .findings-button,
 .valid-button {
@@ -1592,9 +1607,6 @@ a {
   .canvas-hint {
     display: none;
   }
-  .status-bar .text-button {
-    display: none;
-  }
   .app-header > .button {
     margin-left: auto;
   }
@@ -1646,7 +1658,7 @@ a {
     padding: 0 9px;
   }
   .status-bar > span {
-    gap: 5px;
+    display: none;
   }
   .modal-backdrop {
     padding: 9px;

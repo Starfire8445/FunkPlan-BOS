@@ -230,6 +230,10 @@ test("funktioniert einschließlich Offlinebetrieb unter dem GitHub-Pages-Unterpf
   await expect(page.locator(".react-flow__node")).toHaveCount(13);
   await page.getByRole("button", { name: "Einstellungen öffnen" }).click();
   await page.getByRole("button", { name: "Quellen & Hilfe" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Impressum", exact: true })
+    .click();
   await expect(
     page.getByRole("link", { name: "Drittanbieter-Lizenzhinweise" }),
   ).toHaveAttribute("href", "./third-party-notices.txt");

@@ -1,3 +1,9 @@
+# FEplan 1.6.1 – Impressum und Datenschutzerklärung
+
+Impressum und Datenschutzerklärung sind in der Fußzeile erreichbar. Beide verwenden dieselben Anbieterangaben wie die GitHub-Pages-Websites zu FwConnect und Kikiriki. Das Impressum bündelt die Fachquellen und Lizenzhinweise. Die Datenschutzerklärung beschreibt die lokale Datenverarbeitung und das Hosting über GitHub Pages.
+
+---
+
 # FEplan 1.6.0 – Digitalfunk-Rufgruppenkarten
 
 Die Karten im Katalog, in der Zeichnung und im PDF folgen der Gestaltung der IdF-NRW-Vorlage. Flächenfarben kennzeichnen den Verwendungsbereich. Bei bekannten TMO-Gruppen stehen die Nutzerkreise in einzelnen Farbfeldern. Vorliegende Kurzwahlen erscheinen zusätzlich, wenn sie nicht bereits im Namen stehen. Beim Laden älterer Projekte passt FEplan automatische Positionen an die Kartenbreiten an. Manuelle und fixierte Positionen bleiben erhalten.

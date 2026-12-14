@@ -41,6 +41,7 @@ import { CommunicationDialog } from "./ui/CommunicationDialog";
 import { Inspector } from "./ui/Inspector";
 import { PrintDialog } from "./ui/PrintDialog";
 import { SettingsDialog } from "./ui/SettingsDialog";
+import { Imprint } from "./ui/LegalNotice";
 import { Button, Modal } from "./ui/common";
 
 let writeQueue = Promise.resolve();
@@ -51,7 +52,7 @@ export default function App() {
     [leftOpen, setLeftOpen] = useState(true),
     [rightOpen, setRightOpen] = useState(true);
   const [dialog, setDialog] = useState<
-    "print" | "settings" | "validation" | "new" | null
+    "print" | "settings" | "imprint" | "privacy" | "validation" | "new" | null
   >(null);
   const [offline, setOffline] = useState(!navigator.onLine);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -441,14 +442,22 @@ export default function App() {
               : "Struktur geprüft"}
           </span>
         </button>
-        <button
-          className="text-button"
-          onClick={() => {
-            setDialog("settings");
-          }}
-        >
-          Lokale Speicherung · Projektdatei regelmäßig sichern
-        </button>
+        <nav className="legal-links" aria-label="Rechtliche Informationen">
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => setDialog("imprint")}
+          >
+            Impressum
+          </button>
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => setDialog("privacy")}
+          >
+            Datenschutz
+          </button>
+        </nav>
       </footer>
       <input
         ref={fileInput}
@@ -490,7 +499,21 @@ export default function App() {
       {dialog === "print" && (
         <PrintDialog scene={scene} onClose={closeDialog} />
       )}
-      {dialog === "settings" && <SettingsDialog onClose={closeDialog} />}
+      {(dialog === "settings" || dialog === "privacy") && (
+        <SettingsDialog
+          key={dialog}
+          onClose={closeDialog}
+          onImprint={() => setDialog("imprint")}
+          initialTab={dialog === "privacy" ? "privacy" : "defaults"}
+        />
+      )}
+      {dialog === "imprint" && (
+        <Modal title="Impressum" onClose={closeDialog}>
+          <div className="modal-body settings-body">
+            <Imprint />
+          </div>
+        </Modal>
+      )}
       {dialog === "new" && (
         <Modal title="Neues Projekt" onClose={closeDialog}>
           <div className="modal-body">

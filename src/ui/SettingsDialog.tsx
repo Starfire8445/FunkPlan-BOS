@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Upload, Download, ShieldCheck, Database, Trash2 } from "lucide-react";
+import { Upload, Download, Trash2 } from "lucide-react";
 import {
   blankProject,
   defaultSettings,
@@ -11,9 +11,18 @@ import { clearLocalData, defaultPreferences } from "../lib/db";
 import { saveSettings, parseSettings, readTextFile } from "../lib/files";
 import { safeLogo } from "../lib/sanitize";
 import { Button, Modal, Select, TextField } from "./common";
-export function SettingsDialog({ onClose }: { onClose: () => void }) {
+import { PrivacyNotice } from "./LegalNotice";
+export function SettingsDialog({
+  onClose,
+  onImprint,
+  initialTab = "defaults",
+}: {
+  onClose: () => void;
+  onImprint: () => void;
+  initialTab?: "defaults" | "privacy";
+}) {
   const project = useStore((s) => s.project);
-  const [tab, setTab] = useState("defaults"),
+  const [tab, setTab] = useState<string>(initialTab),
     [clearing, setClearing] = useState(false);
   const input = useRef<HTMLInputElement>(null),
     settingsInput = useRef<HTMLInputElement>(null);
@@ -21,22 +30,29 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const patch = (p: Partial<ApplicationSettings>) =>
     useStore.getState().commit((project) => applySettings(project, p));
   return (
-    <Modal title="Einstellungen" onClose={onClose}>
-      <nav className="settings-tabs">
-        {[
-          ["defaults", "Vorgaben"],
-          ["privacy", "Lokale Daten"],
-          ["sources", "Quellen & Hilfe"],
-        ].map(([id, title]) => (
-          <button
-            key={id}
-            className={tab === id ? "active" : ""}
-            onClick={() => setTab(id)}
-          >
-            {title}
-          </button>
-        ))}
-      </nav>
+    <Modal
+      title={
+        initialTab === "privacy" ? "Datenschutzerklärung" : "Einstellungen"
+      }
+      onClose={onClose}
+    >
+      {initialTab !== "privacy" && (
+        <nav className="settings-tabs">
+          {[
+            ["defaults", "Vorgaben"],
+            ["privacy", "Datenschutz"],
+            ["sources", "Quellen & Hilfe"],
+          ].map(([id, title]) => (
+            <button
+              key={id}
+              className={tab === id ? "active" : ""}
+              onClick={() => setTab(id)}
+            >
+              {title}
+            </button>
+          ))}
+        </nav>
+      )}
       <div className="modal-body settings-body">
         {tab === "defaults" && (
           <>
@@ -196,40 +212,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         )}
         {tab === "privacy" && (
           <>
-            <div className="settings-feature">
-              <ShieldCheck size={26} />
-              <div>
-                <h3>Deine Einsatzdaten bleiben lokal</h3>
-                <p>
-                  Projekte, Kontakte, eigene Zeichen, Kataloge und Favoriten
-                  werden in diesem Browser verarbeitet. FEplan überträgt sie
-                  nicht an einen Server und verwendet kein Tracking.
-                </p>
-              </div>
-            </div>
-            <div className="settings-feature">
-              <Database size={26} />
-              <div>
-                <h3>Browser-Speicher ist keine Datensicherung</h3>
-                <p>
-                  Die automatische Speicherung verwendet IndexedDB. Beim Löschen
-                  von Browserdaten können Projekte verloren gehen. In anderen
-                  Browsern oder Geräten stehen sie nicht automatisch zur
-                  Verfügung. Sichere wichtige Projekte regelmäßig als
-                  JSON-Datei.
-                </p>
-                <p>
-                  Die Ablage ist nicht automatisch verschlüsselt oder behördlich
-                  freigegeben. Die IT-Vorgaben deiner Organisation gelten
-                  weiterhin.
-                </p>
-              </div>
-            </div>
-            <p>
-              Die Offlinefunktion speichert ausschließlich die Anwendung selbst
-              zwischen. Beim Laden der Anwendung erhält der jeweilige Webhost
-              die üblichen Verbindungsdaten.
-            </p>
+            <PrivacyNotice />
             <Button
               className="danger full"
               icon={Trash2}
@@ -271,34 +254,19 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                 }
               }}
             >
-              Alle lokalen Anwendungsdaten löschen
+              Lokale Daten löschen
             </Button>
           </>
         )}
         {tab === "sources" && (
           <>
-            <h3>Zeichenbasis</h3>
             <p>
-              Die taktischen Zeichen stammen aus den Empfehlungen des
-              Bundesamtes für Bevölkerungsschutz und Katastrophenhilfe (BBK).
-              Eigene Kombinationen werden als eigene Symbole gespeichert.
-            </p>
-            <p>
-              <a
-                href="https://www.lernplattform-babz-bund.de/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                BBK/BABZ-Lernplattform
-              </a>{" "}
-              ·{" "}
-              <a
-                href={import.meta.env.BASE_URL + "symbol-sources.txt"}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Quellen und Nutzungsbedingungen
-              </a>
+              Angaben zu den BBK-Zeichen, den Rufgruppenkarten und den
+              verwendeten Bibliotheken stehen im{" "}
+              <button className="text-button" onClick={onImprint}>
+                Impressum
+              </button>
+              .
             </p>
             <h3>Bedienung</h3>
             <p>
@@ -351,17 +319,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               Wiederholen · Strg/⌘+D: Duplizieren · F: Gesamtansicht · Entf:
               Auswahl löschen. Mehrfachauswahl mit Strg/⌘ oder Umschalt.
             </p>
-            <p>
-              <a
-                href={import.meta.env.BASE_URL + "third-party-notices.txt"}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Drittanbieter-Lizenzhinweise
-              </a>
-            </p>
             <p className="small muted">
-              FEplan 1.6.0 · React Flow, jsPDF, SVG2PDF, DOMPurify, idb, Zustand
+              FEplan 1.6.1 · React Flow, jsPDF, SVG2PDF, DOMPurify, idb, Zustand
               und weitere freie Bibliotheken. Vollständige Quellen und
               Lizenzhinweise im Projektverzeichnis.
             </p>
