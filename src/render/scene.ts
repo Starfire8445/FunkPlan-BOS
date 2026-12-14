@@ -13,7 +13,12 @@ import {
   type Rect,
 } from "../domain/layout";
 import {
-  compactQuickDial,
+  RADIO_CARD_PAD,
+  RADIO_CARD_TITLE_SIZE,
+  RADIO_CARD_DETAIL_SIZE,
+  RADIO_CARD_LINE_HEIGHT,
+  RADIO_CARD_BADGE_HEIGHT,
+  RADIO_CARD_FOOTER_MARGIN,
   radioLabelMetrics,
   radioLayout,
   RADIO_GAP,
@@ -303,7 +308,9 @@ export function groupRoute(
   route.paths = route.paths.map(simplifyPath).filter((path) => path.length > 1);
   if (labelSize) {
     const offsetY =
-      labelSize.layout === "vertical" ? (labelSize.height - 32) / 2 : 0;
+      labelSize.layout === "vertical"
+        ? (labelSize.height - labelSize.chips[0].height) / 2
+        : 0;
     const fits = (pt: Point) =>
       route.paths.some((path) =>
         path.some(
@@ -503,24 +510,42 @@ export function labelGraphic(label: NonNullable<SceneRoute["label"]>): string {
     const polygon = points.map((p) => `${p.x},${p.y}`).join(" ");
     const card = chip.card;
     svg += `<g data-radio-chip="true" data-radio-center-y="${chipY}" fill="#151515"><polygon data-radio-background="true" points="${polygon}" fill="${card?.fill ?? "white"}" stroke="#26313e" stroke-width="1.5"/>`;
-    const footer = card && (card.badges.length > 0 || card.quickDial);
-    svg += `<g data-radio-name="true">${svgText(
-      chip.lines,
-      chipX + w / 2,
-      chipY + (footer ? -1 : 4),
-      13,
-      card ? "bold" : "normal",
-      "middle",
-      18,
-    )}</g>`;
-    if (card) {
-      let badgeX = chipX + 17;
+    if (!card) {
+      svg += `<g data-radio-name="true">${svgText(chip.lines, chipX + w / 2, chipY + 4, 13, "normal", "middle")}</g>`;
+    } else {
+      const center = chipX + w / 2;
+      const context = chip.context || [];
+      const details = chip.details || [];
+      let rowTop = y0 + 6;
+      if (context.length) {
+        svg += `<g data-radio-context="true">${svgText(context, center, rowTop + 9, RADIO_CARD_DETAIL_SIZE, "normal", "middle", RADIO_CARD_LINE_HEIGHT)}</g>`;
+        rowTop += context.length * RADIO_CARD_LINE_HEIGHT;
+      }
+      svg += `<g data-radio-name="true">${svgText(chip.lines, center, rowTop + 14, RADIO_CARD_TITLE_SIZE, "bold", "middle", 18)}</g>`;
+      rowTop += Math.max(1, chip.lines.length) * 18;
+      if (details.length) {
+        svg += `<g data-radio-details="true">${svgText(details, center, rowTop + 9, RADIO_CARD_DETAIL_SIZE, "normal", "middle", RADIO_CARD_LINE_HEIGHT)}</g>`;
+        rowTop += details.length * RADIO_CARD_LINE_HEIGHT;
+      }
+      rowTop += RADIO_CARD_FOOTER_MARGIN;
+      let badgeX = chipX + RADIO_CARD_PAD;
+      if (!card.quickDial || chip.dialBelowBadges) {
+        const badgesWidth = card.badges.reduce(
+          (sum, badge) => sum + badge.width,
+          0,
+        );
+        badgeX = center - badgesWidth / 2;
+      }
       for (const badge of card.badges) {
-        svg += `<g data-radio-color="${badge.color}" fill="${badge.ink}"><rect x="${badgeX}" y="${y0 + 17}" width="${badge.width}" height="11" fill="${badge.color}" stroke="#26313e" stroke-width="0.5"/>${svgText([badge.label], badgeX + badge.width / 2, y0 + 25.5, 8, "bold", "middle")}</g>`;
+        svg += `<g data-radio-color="${badge.color}" fill="${badge.ink}"><rect x="${badgeX}" y="${rowTop}" width="${badge.width}" height="${RADIO_CARD_BADGE_HEIGHT}" fill="${badge.color}" stroke="#26313e" stroke-width="0.6"/>${svgText([badge.label], badgeX + badge.width / 2, rowTop + 9.5, 9, "bold", "middle")}</g>`;
         badgeX += badge.width;
       }
-      if (card.quickDial)
-        svg += `<g data-radio-quick-dial="true">${svgText([compactQuickDial(card)], chipX + w - 17, y0 + 26, 9, "normal", "end")}</g>`;
+      if (chip.dialLines?.length) {
+        const centered = chip.dialBelowBadges || !card.badges.length;
+        const dialY =
+          rowTop + (chip.dialBelowBadges ? RADIO_CARD_BADGE_HEIGHT : 0) + 10;
+        svg += `<g data-radio-quick-dial="true">${svgText(chip.dialLines, centered ? center : chipX + w - RADIO_CARD_PAD, dialY, RADIO_CARD_DETAIL_SIZE, "normal", centered ? "middle" : "end", RADIO_CARD_LINE_HEIGHT)}</g>`;
+      }
     }
     svg += "</g>";
     if (vertical) y += h + RADIO_GAP;

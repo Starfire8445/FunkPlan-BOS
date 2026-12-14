@@ -23,7 +23,7 @@ test("Region und Organisation finden Ortsrufgruppen; allgemeine Betriebsarten ze
     .selectOption("Feuerwehr");
   for (const name of ["DU_Fw", "DU_BOS", "DU_26"])
     await expect(
-      page.locator(".talkgroup-select strong", {
+      page.locator(".talkgroup-select [data-radio-name]", {
         hasText: new RegExp(`^${name}$`),
       }),
     ).toBeVisible();
@@ -34,13 +34,17 @@ test("Region und Organisation finden Ortsrufgruppen; allgemeine Betriebsarten ze
   await expect(page.getByLabel("Region", { exact: true })).toHaveCount(0);
   await expect(page.getByLabel("Kategorie", { exact: true })).toHaveValue("");
   await expect(
-    page.locator(".talkgroup-select strong", { hasText: /^307_F\*$/ }),
+    page.locator(".talkgroup-select [data-radio-name]", {
+      hasText: /^307_F\*$/,
+    }),
   ).toBeVisible();
   await page
     .getByLabel("Organisation", { exact: true })
     .selectOption("Rettungsdienst");
   await expect(
-    page.locator(".talkgroup-select strong", { hasText: /^603_R\*$/ }),
+    page.locator(".talkgroup-select [data-radio-name]", {
+      hasText: /^603_R\*$/,
+    }),
   ).toBeVisible();
   for (const mode of [
     "TMOa",

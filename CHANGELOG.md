@@ -1,3 +1,9 @@
+# FEplan 1.6.2 – Einheitliche Digitalfunkkarten
+
+Katalog, Skizze und Druck verwenden dieselbe SVG-Karte. Auf der einfarbigen Fläche stehen Gruppenname und vorliegende Zusatzangaben. Beschriftete Nutzerkästchen und die Kurzwahl bilden den unteren Bereich. Beantragungshinweise und lageabhängige Nutzerkreise folgen dem IdF-Konzept. Eigene Katalogangaben werden beim Zuweisen in der Projektdatei gespeichert.
+
+---
+
 # FEplan 1.6.1 – Impressum und Datenschutzerklärung
 
 Impressum und Datenschutzerklärung sind in der Fußzeile erreichbar. Beide verwenden dieselben Anbieterangaben wie die GitHub-Pages-Websites zu FwConnect und Kikiriki. Das Impressum bündelt die Fachquellen und Lizenzhinweise. Die Datenschutzerklärung beschreibt die lokale Datenverarbeitung und das Hosting über GitHub Pages.

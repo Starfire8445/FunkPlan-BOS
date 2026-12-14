@@ -1,4 +1,5 @@
-import { digitalRadioCard } from "../domain/radio-display";
+import { catalogTalkgroup, radioChip } from "../domain/radio-display";
+import { labelGraphic } from "../render/scene";
 import { matchesSymbol } from "../domain/symbol-search";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -527,7 +528,8 @@ export function Library({
               </div>
             </div>
             {talkList.slice(0, limit).map((t) => {
-              const card = digitalRadioCard(t, t);
+              const group = catalogTalkgroup(t);
+              const chip = radioChip(group);
               return (
                 <div className="talkgroup-item" key={t.id}>
                   <button
@@ -555,55 +557,29 @@ export function Library({
                   <button
                     className="talkgroup-select"
                     title={`${t.source}\n${t.note}`}
-                    onClick={() =>
-                      useStore.getState().assignTalk({
-                        name: t.name,
-                        mode: t.mode,
-                        catalogId: t.id,
-                        ...(t.quickDial && { quickDial: t.quickDial }),
-                      })
-                    }
+                    onClick={() => useStore.getState().assignTalk(group)}
                   >
-                    {card ? (
-                      <div
+                    {chip.card ? (
+                      <svg
                         className="digital-radio-card"
-                        style={{ backgroundColor: card.fill }}
-                      >
-                        <div className="digital-radio-context">
-                          {t.displayName || `${t.mode} · ${t.category}`}
-                        </div>
-                        <strong>{t.name}</strong>
-                        {(card.badges.length > 0 || card.quickDial) && (
-                          <div className="digital-radio-details">
-                            {card.badges.length > 0 && (
-                              <div
-                                className="digital-radio-audience"
-                                aria-label="Nutzerkreis"
-                              >
-                                {card.badges.map((badge) => (
-                                  <span
-                                    key={badge.label}
-                                    style={{
-                                      backgroundColor: badge.color,
-                                      color: badge.ink,
-                                    }}
-                                  >
-                                    {badge.label}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
-                            {card.quickDial && (
-                              <small className="digital-radio-dial">
-                                Kurzwahl {card.quickDial}
-                              </small>
-                            )}
-                          </div>
-                        )}
-                      </div>
+                        width={chip.width + 2}
+                        height={chip.height + 2}
+                        viewBox={`-1 -1 ${chip.width + 2} ${chip.height + 2}`}
+                        fontFamily="Arial, Helvetica, sans-serif"
+                        dangerouslySetInnerHTML={{
+                          __html: labelGraphic({
+                            x: chip.width / 2,
+                            y: chip.height / 2,
+                            width: chip.width,
+                            height: chip.height,
+                            lines: chip.lines,
+                            chips: [chip],
+                          }),
+                        }}
+                      />
                     ) : (
                       <>
-                        <strong>{t.name}</strong>
+                        <strong data-radio-name="true">{t.name}</strong>
                         {t.displayName && <span>{t.displayName}</span>}
                         <span>
                           {t.mode} ·{" "}
@@ -669,7 +645,7 @@ export function Library({
             </div>
             {templates.map((t) => (
               <div className="template-card" key={t.id}>
-                <strong>{t.name}</strong>
+                <strong data-radio-name="true">{t.name}</strong>
                 <span>
                   {t.project.nodes.length} Elemente ·{" "}
                   {new Date(t.updated).toLocaleDateString("de-DE")}

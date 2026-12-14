@@ -5,7 +5,12 @@ import { buildScene, labelGraphic, nodeGraphic } from "../render/scene";
 import { renderPrint } from "../render/print";
 import { baseCatalog, distinctCatalog, matchingCatalogIds } from "./catalog";
 import { useStore } from "../state/store";
-import { digitalRadioCard, radioColors, radioPalette } from "./radio-display";
+import {
+  catalogTalkgroup,
+  digitalRadioCard,
+  radioColors,
+  radioPalette,
+} from "./radio-display";
 import { rectIntersects } from "../render/routing";
 
 function branched(vertical = false) {
@@ -62,6 +67,53 @@ describe("Gemeinsame Rufgruppen an der Verzweigung", () => {
       digitalRadioCard({ mode: "Analogfunk", name: "4m Kanal 467 G/U" }),
     ).toBeUndefined();
   });
+  it("zeigt dokumentierte Zusatzangaben und zeichnet keine festen Kästchen für einen lageabhängigen Nutzerkreis", () => {
+    expect(
+      digitalRadioCard({ mode: "TMO", name: "TBZ_8256_NW" }),
+    ).toMatchObject({
+      note: "Vorab beantragen · Gebiet und Nutzerkreis lageabhängig",
+      badges: [],
+    });
+    expect(digitalRadioCard({ mode: "DMO", name: "228_TBZ*" })).toMatchObject({
+      note: "In NRW dauerhaft der Justiz zugewiesen",
+      badges: [],
+    });
+    expect(digitalRadioCard({ mode: "DMO", name: "603_R*" })).toMatchObject({
+      note: "Bevorrechtigte Nutzung",
+      badges: [{ label: "RD", color: "#ffffff" }],
+    });
+  });
+  it("nimmt Zusätze eigener Katalogkarten in die Projektdatei auf und ergänzt ältere lokale Zuweisungen", () => {
+    const p = branched(),
+      entry = {
+        ...baseCatalog.entries.find((e) => e.name === "DU_Fw")!,
+        id: "local-radio",
+        name: "Eigene Führung",
+        displayName: "Übung Nord",
+        note: "Eigene Angabe für die Einsatzplanung",
+        organization: "Feuerwehr",
+        organizations: ["Feuerwehr"],
+        quickDial: "1001",
+        own: true,
+      };
+    const talk = catalogTalkgroup(entry);
+    const { cardDetails, ...old } = talk;
+    p.communications[0].talkgroups = [old];
+    const before = useStore.getState().preferences;
+    useStore.setState({ preferences: { ...before, entries: [entry] } });
+    useStore.getState().load(p);
+    const stored = JSON.parse(JSON.stringify(useStore.getState().project));
+    expect(stored.communications[0].talkgroups).toEqual([talk]);
+    expect(
+      digitalRadioCard(stored.communications[0].talkgroups[0]),
+    ).toMatchObject({
+      context: "Übung Nord",
+      note: entry.note,
+      quickDial: "1001",
+      badges: [{ label: "FW" }],
+    });
+    useStore.setState({ preferences: before });
+  });
   for (const vertical of [false, true])
     it(`bleibt eine Verbindung mit zwei Sechsecken passend zur Anordnung (${vertical ? "vertikal" : "horizontal"})`, () => {
       const p = branched(vertical),
@@ -76,7 +128,7 @@ describe("Gemeinsame Rufgruppen an der Verzweigung", () => {
       expect(l.x).toBe(root.x + root.width / 2);
       expect(l.y).toBe(
         vertical
-          ? first.y + first.height / 2 + (l.height - 32) / 2
+          ? first.y + first.height / 2 + (l.height - l.chips![0].height) / 2
           : (root.y + root.height + first.y) / 2,
       );
       const doc = new DOMParser().parseFromString(
@@ -85,7 +137,9 @@ describe("Gemeinsame Rufgruppen an der Verzweigung", () => {
         ),
         chips = [...doc.querySelectorAll("[data-radio-chip]")];
       expect(chips).toHaveLength(2);
-      const texts = chips.map((c) => c.querySelector("text")!);
+      const texts = chips.map((c) =>
+        c.querySelector("[data-radio-name] text")!,
+      );
       if (vertical) {
         expect(texts[0].getAttribute("x")).toBe(texts[1].getAttribute("x"));
         expect(Number(texts[0].getAttribute("y"))).toBeLessThan(
@@ -137,7 +191,7 @@ describe("Gemeinsame Rufgruppen an der Verzweigung", () => {
       first = s.nodes[1];
     expect(r.label?.chips).toHaveLength(3);
     expect(r.label?.x).toBe(root.x + root.width / 2);
-    expect(r.label!.y - (r.label!.height - 32) / 2).toBe(
+    expect(r.label!.y - (r.label!.height - r.label!.chips![0].height) / 2).toBe(
       first.y + first.height / 2,
     );
     expect(next.positions[first.id].x).not.toBe(p.positions[first.id].x);
@@ -163,7 +217,7 @@ describe("Gemeinsame Rufgruppen an der Verzweigung", () => {
     ]);
     expect(
       radioColors({ name: "Eigene freie Rufgruppe", mode: "TMO" }),
-    ).toEqual([radioPalette.rescue]);
+    ).toEqual([]);
   });
 });
 describe("Optionale Angaben und Druckkopf", () => {
@@ -216,6 +270,8 @@ describe("Optionale Angaben und Druckkopf", () => {
   it("legt den Gruppenrand knapp unter die benachbarte Querleitung", () => {
     const p = branched(),
       ids = p.nodes.slice(1).map((n) => n.id);
+    p.communications[0].talkgroups = [{ mode: "Telefon", name: "123" }];
+    p.positions = autoLayout(p);
     p.areas = [
       { id: uid(), name: "Abschnitte", color: "#3974a8", nodeIds: ids },
     ];

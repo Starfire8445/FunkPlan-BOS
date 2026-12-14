@@ -20,9 +20,13 @@ test("regionale Rufgruppen und eigene Einträge bleiben nach Speichern und Proje
   const search = page.getByRole("textbox", { name: "Bibliothek durchsuchen" });
   await page.getByLabel("Betriebsart", { exact: true }).selectOption("TMO");
   await search.fill("Duisburg Feuerwehr");
-  await expect(page.locator(".talkgroup-select strong")).toHaveText("DU_Fw");
+  await expect(page.locator(".talkgroup-select [data-radio-name]")).toHaveText(
+    "DU_Fw",
+  );
   await search.fill("Duisburg 26");
-  await expect(page.locator(".talkgroup-select strong")).toHaveText("DU_26");
+  await expect(page.locator(".talkgroup-select [data-radio-name]")).toHaveText(
+    "DU_26",
+  );
   await page.getByRole("button", { name: "Alle Filter zurücksetzen" }).click();
   await page.getByLabel("Betriebsart", { exact: true }).selectOption("DMO");
   await page
@@ -38,9 +42,9 @@ test("regionale Rufgruppen und eigene Einträge bleiben nach Speichern und Proje
   }));
   expect(colors.color).not.toBe(colors.bg);
   await save.click();
-  await expect(page.locator(".talkgroup-select strong").first()).toHaveText(
-    "MUSTER_EIGEN",
-  );
+  await expect(
+    page.locator(".talkgroup-select [data-radio-name]").first(),
+  ).toHaveText("MUSTER_EIGEN");
   await expect(page.getByLabel("Betriebsart", { exact: true })).toHaveValue("");
   await expect
     .poll(async () =>
@@ -75,7 +79,7 @@ test("regionale Rufgruppen und eigene Einträge bleiben nach Speichern und Proje
   await page
     .getByRole("textbox", { name: "Bibliothek durchsuchen" })
     .fill("MUSTER_EIGEN");
-  await expect(page.locator(".talkgroup-select strong")).toHaveText(
+  await expect(page.locator(".talkgroup-select [data-radio-name]")).toHaveText(
     "MUSTER_EIGEN",
   );
   await blank(page);
@@ -86,7 +90,7 @@ test("regionale Rufgruppen und eigene Einträge bleiben nach Speichern und Proje
   await page
     .getByRole("textbox", { name: "Bibliothek durchsuchen" })
     .fill("MUSTER_EIGEN");
-  await expect(page.locator(".talkgroup-select strong")).toHaveText(
+  await expect(page.locator(".talkgroup-select [data-radio-name]")).toHaveText(
     "MUSTER_EIGEN",
   );
 });

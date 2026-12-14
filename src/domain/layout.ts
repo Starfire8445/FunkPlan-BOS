@@ -194,10 +194,24 @@ export function communicationLabelSize(
   const sizes = groups.map((c) =>
     radioLabelMetrics(c.talkgroups, p, radioLayout(p, c)),
   );
+  const mainTargets =
+    targets ??
+    childrenOf(p, source)
+      .filter((r) => r.placement === "main")
+      .map((r) => r.childId);
+  const junctionTails = sizes.flatMap((size, i) =>
+    size.layout === "vertical" &&
+    size.chips.length > 1 &&
+    mainTargets.length > 1 &&
+    mainTargets.every((id) => groups[i].targetIds.includes(id))
+      ? [size.height - size.chips[0].height / 2]
+      : [],
+  );
 
   return {
     width: Math.max(0, ...sizes.map((s) => s.width)),
     height: Math.max(0, ...sizes.map((s) => s.height)),
+    junctionTail: Math.max(0, ...junctionTails),
   };
 }
 type Box = {
@@ -329,10 +343,24 @@ export function autoLayout(
               : clearance.height) + 28,
           )
         : 146);
-    for (const { item, x } of childOffsets) {
+    for (const [index, { item, x }] of childOffsets.entries()) {
       put(item.box, x, y);
-      if (n.childrenLayout === "vertical")
+      if (n.childrenLayout === "vertical") {
         y += item.box.height + (compact ? 28 : 104);
+        const next = childOffsets[index + 1]?.item;
+        if (index === 0 && next && clearance.junctionTail) {
+          const first = positions[item.id];
+          const firstCenter =
+            first.y + nodeSize(map.get(item.id)!, p).height / 2;
+          const nextCenterOffset =
+            next.box.positions[next.id].y +
+            nodeSize(map.get(next.id)!, p).height / 2;
+          y = Math.max(
+            y,
+            firstCenter + clearance.junctionTail + 8 - nextCenterOffset,
+          );
+        }
+      }
     }
     const rectangles = Object.entries(positions).map(([key, pos]) => ({
       ...pos,

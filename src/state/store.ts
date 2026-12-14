@@ -1,5 +1,6 @@
 import { projectSettings } from "../domain/settings";
 import { isCommandVehicle } from "../domain/ordering";
+import { catalogTalkgroup } from "../domain/radio-display";
 import { create } from "zustand";
 import {
   assertStructure,
@@ -139,6 +140,7 @@ export const useStore = create<Store>((set, get) => ({
         return (
           a.width !== b.width ||
           a.height !== b.height ||
+          a.junctionTail !== b.junctionTail ||
           verticalBranchGap(state.project, source) !==
             verticalBranchGap(p, source)
         );
@@ -169,10 +171,27 @@ export const useStore = create<Store>((set, get) => ({
   },
   load: (p) => {
     const copy = structuredClone(p);
-    if (copy.nodes.some((n) => !copy.positions[n.id]))
-      copy.positions = autoLayout(copy);
-    const before = get().preferences,
-      preferences = synchronized(copy, before);
+    const before = get().preferences;
+    const localEntries = new Map(
+      before.entries.map((entry) => [entry.id, entry]),
+    );
+    let restoredDetails = false;
+    for (const talk of [
+      ...copy.communications.flatMap((c) => c.talkgroups),
+      ...copy.nodes.flatMap((n) => n.internalTalkgroups),
+    ]) {
+      if (talk.cardDetails || !talk.catalogId) continue;
+      const entry = localEntries.get(talk.catalogId);
+      if (entry?.mode !== talk.mode || entry.name !== talk.name) continue;
+      const recorded = catalogTalkgroup(entry);
+      if (!recorded.cardDetails) continue;
+      talk.cardDetails = recorded.cardDetails;
+      talk.quickDial ??= recorded.quickDial;
+      restoredDetails = true;
+    }
+    if (restoredDetails || copy.nodes.some((n) => !copy.positions[n.id]))
+      copy.positions = autoLayout(copy, undefined, true);
+    const preferences = synchronized(copy, before);
     set((s) => ({
       project: copy,
       preferences,

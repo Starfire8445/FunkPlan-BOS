@@ -79,7 +79,7 @@ test("bearbeitet, speichert, stellt wieder her und exportiert vektorbasierte Fü
     .getByRole("button", { name: "Rufgruppenfavoriten", exact: true })
     .click();
   await expect(
-    page.locator(".talkgroup-select strong", { hasText: "307_F*" }),
+    page.locator(".talkgroup-select [data-radio-name]", { hasText: "307_F*" }),
   ).toBeVisible();
   await expect(
     page.getByRole("status").filter({ hasText: "Lokal gespeichert" }),

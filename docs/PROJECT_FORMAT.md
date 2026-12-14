@@ -7,7 +7,7 @@ Dateiendung: `.feplan.json`; bisherige `.funkplan.json`-Dateien bleiben lesbar. 
 | `format` | Immer `FunkPlanBOS` |
 | `version` | Aktuell `1` |
 | `id` | Projektkennung |
-| `layoutRevision` | Angewendeter Darstellungsstand, ab Anwendung 1.5 aktuell `5`; fehlt er, werden automatische Positionen einmalig erneuert |
+| `layoutRevision` | Angewendeter Darstellungsstand, ab Anwendung 1.6.2 aktuell `7`; fehlt er, werden automatische Positionen einmalig erneuert |
 | `metadata` | Plantitel, Zweck, Ort, Dienststelle, Bearbeiter, Nummer, Revision, Stand, ISO-Datumsangaben, optionales eingebettetes Logo |
 | `nodes` | OrganizationNode-Objekte mit Typ, Bezeichnung, Nummer, Zeichenreferenz, Erreichbarkeiten, Stärke, Informationsfeldern, internen Rufgruppen und Anordnung der Unterelemente |
 | `hierarchy` | Eindeutige Parent-/Child-Unterstellungen mit `placement: main/left/right` und Sortierwert |
@@ -59,3 +59,7 @@ Geschwister werden bei der Anordnung zuerst nach Führungsfahrzeug, dann numeris
 Rufgruppen folgen horizontal oder vertikal der Anordnung der direkten Haupt-Unterelemente. Bei vertikalen Listen sitzt das erste Sechseck am ersten Abzweig, weitere folgen darunter. Ein manuell gesetzter Wegpunkt verschiebt weiterhin das gemeinsame Feld. Automatische Positionen werden einmalig erneuert; manuelle/fixierte Positionen bleiben erhalten.
 
 Projektmetadaten, Druck- und Anzeigevorgaben werden über `projectSettings`/`applySettings` synchronisiert. Laden, Bearbeiten und Undo/Redo spiegeln dieselben Vorgaben; Kataloge, Favoriten und eigene Symbole bleiben unabhängig. Vorgabendateien enthalten keine Organisationselemente oder projektspezifischen Titel/Orte.
+
+## Darstellungsstand 7 (FEplan 1.6.2)
+
+Die Kartengeometrie richtet sich nach Gruppenname, Kurzwahl, Zusatzangaben und Nutzerkästchen. Bei älteren Projekten werden die automatischen Positionen neu berechnet. Manuelle und fixierte Positionen bleiben erhalten. Optionale `cardDetails` speichern Kontext, Hinweis und Organisationszuordnung eines zugewiesenen Katalogeintrags in der Projektdatei.

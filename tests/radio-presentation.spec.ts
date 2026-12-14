@@ -82,9 +82,17 @@ test("gemeinsame farbige Rufgruppen bleiben am ersten Abzweig; interne Angaben u
   await page
     .getByRole("button", { name: "Rufgruppenkatalog", exact: true })
     .click();
-  await page
-    .getByRole("textbox", { name: "Bibliothek durchsuchen" })
-    .fill("403_K*");
+  const search = page.getByRole("textbox", { name: "Bibliothek durchsuchen" });
+  await search.fill("DU_Fw");
+  const catalogCard = page.locator(".digital-radio-card [data-radio-chip]");
+  await expect(catalogCard.locator("[data-radio-context]")).toHaveText(
+    "Duisburg · Feuerwehr",
+  );
+  const catalogCardText = await catalogCard.textContent();
+  await search.fill("403_K*");
+  await expect(catalogCard.locator("[data-radio-details]")).toHaveText(
+    "Bevorrechtigte Nutzung",
+  );
   await page.locator(".talkgroup-select").click();
   await page
     .getByRole("button", { name: "Organisationsstruktur", exact: true })
@@ -125,11 +133,28 @@ test("gemeinsame farbige Rufgruppen bleiben am ersten Abzweig; interne Angaben u
     page.locator('.communication-label [data-radio-color="#ffc000"]'),
   ).not.toHaveCount(0);
   const cards = page.locator(".communication-label [data-radio-chip]");
+  const secondBranch = page.locator('.react-flow__node[data-id="n2"]');
+  const secondHeight = Number(
+    await secondBranch
+      .locator(".organization-graphic > svg")
+      .getAttribute("height"),
+  );
+  const lastCardBottom = await cards
+    .last()
+    .locator("[data-radio-background]")
+    .evaluate((p) => {
+      const box = (p as SVGGraphicsElement).getBBox();
+      return box.y + box.height;
+    });
+  expect(lastCardBottom + 8).toBeLessThanOrEqual(
+    placed.positions.n2.y + secondHeight / 2,
+  );
+  await expect(cards.first()).toHaveText(catalogCardText!);
   await expect(
     cards.first().locator("[data-radio-background]"),
   ).toHaveAttribute("fill", "#a2afb9");
   await expect(cards.first().locator("[data-radio-quick-dial]")).toHaveText(
-    "KW 2303",
+    "Kurzwahl 2303",
   );
   await expect(cards.nth(1).locator("[data-radio-background]")).toHaveAttribute(
     "fill",
@@ -169,14 +194,21 @@ test("gemeinsame farbige Rufgruppen bleiben am ersten Abzweig; interne Angaben u
   await page
     .getByRole("textbox", { name: "Bibliothek durchsuchen" })
     .fill("382");
-  await expect(page.locator(".talkgroup-select strong")).toHaveText("382_OV_2");
+  await expect(page.locator(".talkgroup-select [data-radio-name]")).toHaveText(
+    "382_OV_2",
+  );
   await page
     .getByRole("textbox", { name: "Bibliothek durchsuchen" })
     .fill("383");
-  await expect(page.locator(".talkgroup-select strong")).toHaveText("383_OV_3");
+  await expect(page.locator(".talkgroup-select [data-radio-name]")).toHaveText(
+    "383_OV_3",
+  );
   await page
     .getByRole("button", { name: "Druckvorschau", exact: true })
     .click();
+  await expect(page.locator(".paper [data-radio-chip]").first()).toHaveText(
+    catalogCardText!,
+  );
   const header = await page.locator(".paper").evaluate((el) => {
     const image = el.querySelector("[data-header-logo]")! as SVGGraphicsElement,
       text = el.querySelector("[data-header-text]")! as SVGGraphicsElement,
@@ -257,20 +289,26 @@ test("lokale Schreibvarianten bleiben bearbeitbar, erscheinen im Standardkatalog
   await page
     .getByRole("textbox", { name: "Bibliothek durchsuchen" })
     .fill("DU_FW");
-  await expect(page.locator(".talkgroup-select strong")).toHaveText("DU_Fw");
+  await expect(page.locator(".talkgroup-select [data-radio-name]")).toHaveText(
+    "DU_Fw",
+  );
   await expect(page.locator(".favorite svg")).toHaveAttribute(
     "fill",
     "currentColor",
   );
   await page.getByLabel("Nur eigene Rufgruppen", { exact: true }).check();
-  await expect(page.locator(".talkgroup-select strong")).toHaveText("DU_FW");
+  await expect(page.locator(".talkgroup-select [data-radio-name]")).toHaveText(
+    "DU_FW",
+  );
   await expect(
     page.getByRole("button", { name: "DU_FW bearbeiten", exact: true }),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "Rufgruppenfavoriten", exact: true })
     .click();
-  await expect(page.locator(".talkgroup-select strong")).toHaveText("DU_Fw");
+  await expect(page.locator(".talkgroup-select [data-radio-name]")).toHaveText(
+    "DU_Fw",
+  );
   await page
     .getByRole("button", { name: "Eigene Rufgruppe", exact: true })
     .click();

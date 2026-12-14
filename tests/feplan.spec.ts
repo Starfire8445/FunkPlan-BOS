@@ -182,16 +182,16 @@ test("Fahrzeugkürzel und analoge 4m-/2m-Kanäle sind im Katalog auffindbar", as
     .selectOption("Analogfunk");
   await expect(page.getByLabel("Region", { exact: true })).toHaveCount(0);
   await search.fill("Duisburg");
-  await expect(page.locator(".talkgroup-select strong")).toHaveText([
+  await expect(page.locator(".talkgroup-select [data-radio-name]")).toHaveText([
     "4m Kanal 467 G/U",
     "4m Kanal 496 G/U",
   ]);
   await search.fill("2m 50");
-  await expect(page.locator(".talkgroup-select strong")).toHaveText(
+  await expect(page.locator(".talkgroup-select [data-radio-name]")).toHaveText(
     "2m Kanal 50 W/U",
   );
   await search.fill("2m 125");
-  await expect(page.locator(".talkgroup-select strong")).toHaveText(
+  await expect(page.locator(".talkgroup-select [data-radio-name]")).toHaveText(
     "2m Kanal 125",
   );
 });
@@ -211,7 +211,7 @@ test("analoge G/W- und U/O-Kombinationen sind sichtbar, änderbar und bleiben ge
   await page
     .getByRole("textbox", { name: "Bibliothek durchsuchen" })
     .fill("4m 467");
-  await expect(page.locator(".talkgroup-select strong")).toHaveText(
+  await expect(page.locator(".talkgroup-select [data-radio-name]")).toHaveText(
     "4m Kanal 467 G/U",
   );
   await page.locator(".talkgroup-select").click();
