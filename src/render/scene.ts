@@ -13,7 +13,6 @@ import {
   type Rect,
 } from "../domain/layout";
 import {
-  RADIO_CARD_PAD,
   RADIO_CARD_TITLE_SIZE,
   RADIO_CARD_DETAIL_SIZE,
   RADIO_CARD_LINE_HEIGHT,
@@ -528,23 +527,14 @@ export function labelGraphic(label: NonNullable<SceneRoute["label"]>): string {
         rowTop += details.length * RADIO_CARD_LINE_HEIGHT;
       }
       rowTop += RADIO_CARD_FOOTER_MARGIN;
-      let badgeX = chipX + RADIO_CARD_PAD;
-      if (!card.quickDial || chip.dialBelowBadges) {
-        const badgesWidth = card.badges.reduce(
-          (sum, badge) => sum + badge.width,
-          0,
-        );
-        badgeX = center - badgesWidth / 2;
-      }
+      const badgesWidth = card.badges.reduce(
+        (sum, badge) => sum + badge.width,
+        0,
+      );
+      let badgeX = center - badgesWidth / 2;
       for (const badge of card.badges) {
         svg += `<g data-radio-color="${badge.color}" fill="${badge.ink}"><rect x="${badgeX}" y="${rowTop}" width="${badge.width}" height="${RADIO_CARD_BADGE_HEIGHT}" fill="${badge.color}" stroke="#26313e" stroke-width="0.6"/>${svgText([badge.label], badgeX + badge.width / 2, rowTop + 9.5, 9, "bold", "middle")}</g>`;
         badgeX += badge.width;
-      }
-      if (chip.dialLines?.length) {
-        const centered = chip.dialBelowBadges || !card.badges.length;
-        const dialY =
-          rowTop + (chip.dialBelowBadges ? RADIO_CARD_BADGE_HEIGHT : 0) + 10;
-        svg += `<g data-radio-quick-dial="true">${svgText(chip.dialLines, centered ? center : chipX + w - RADIO_CARD_PAD, dialY, RADIO_CARD_DETAIL_SIZE, "normal", centered ? "middle" : "end", RADIO_CARD_LINE_HEIGHT)}</g>`;
       }
     }
     svg += "</g>";

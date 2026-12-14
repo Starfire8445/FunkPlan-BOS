@@ -46,22 +46,19 @@ function branched(vertical = false) {
   return p;
 }
 describe("Gemeinsame Rufgruppen an der Verzweigung", () => {
-  it("verwendet die Vorlagenfarben und zeigt nur eine zusätzliche Kurzwahl an", () => {
+  it("verwendet die Vorlagenfarben für verschiedene Gruppenarten", () => {
     expect(digitalRadioCard({ mode: "TMO", name: "DU_11" })).toMatchObject({
       fill: "#99cf53",
-      quickDial: "2311",
     });
     expect(
       digitalRadioCard({ mode: "TMO", name: "NRW_ZBV_9801" }),
     ).toMatchObject({
       fill: "#ce9ab4",
-      quickDial: "",
     });
     expect(
       digitalRadioCard({ mode: "TMOa", name: "OV_101_TMOa" }),
     ).toMatchObject({
       fill: "#d7d7d7",
-      quickDial: "",
     });
     expect(
       digitalRadioCard({ mode: "Analogfunk", name: "4m Kanal 467 G/U" }),
@@ -109,7 +106,6 @@ describe("Gemeinsame Rufgruppen an der Verzweigung", () => {
     ).toMatchObject({
       context: "Übung Nord",
       note: entry.note,
-      quickDial: "1001",
       badges: [{ label: "FW" }],
     });
     useStore.setState({ preferences: before });

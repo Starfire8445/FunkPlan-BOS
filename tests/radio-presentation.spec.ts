@@ -83,11 +83,13 @@ test("gemeinsame farbige Rufgruppen bleiben am ersten Abzweig; interne Angaben u
     .getByRole("button", { name: "Rufgruppenkatalog", exact: true })
     .click();
   const search = page.getByRole("textbox", { name: "Bibliothek durchsuchen" });
-  await search.fill("DU_Fw");
+  await search.fill("2303");
   const catalogCard = page.locator(".digital-radio-card [data-radio-chip]");
   await expect(catalogCard.locator("[data-radio-context]")).toHaveText(
     "Duisburg · Feuerwehr",
   );
+  await expect(catalogCard.locator("[data-radio-name]")).toHaveText("DU_Fw");
+  await expect(catalogCard).not.toContainText("2303");
   const catalogCardText = await catalogCard.textContent();
   await search.fill("403_K*");
   await expect(catalogCard.locator("[data-radio-details]")).toHaveText(
@@ -153,14 +155,10 @@ test("gemeinsame farbige Rufgruppen bleiben am ersten Abzweig; interne Angaben u
   await expect(
     cards.first().locator("[data-radio-background]"),
   ).toHaveAttribute("fill", "#a2afb9");
-  await expect(cards.first().locator("[data-radio-quick-dial]")).toHaveText(
-    "Kurzwahl 2303",
-  );
   await expect(cards.nth(1).locator("[data-radio-background]")).toHaveAttribute(
     "fill",
     "#d7d7d7",
   );
-  await expect(cards.nth(1).locator("[data-radio-quick-dial]")).toHaveCount(0);
   await root.click({ button: "right" });
   for (const name of [
     "Unterelement nach unten hinzufügen",

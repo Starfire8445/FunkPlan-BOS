@@ -58,8 +58,6 @@ export type RadioChip = {
   card?: DigitalRadioCard;
   context?: string[];
   details?: string[];
-  dialLines?: string[];
-  dialBelowBadges?: boolean;
 };
 const audience = new Map([
   [radioPalette.fire, { label: "FW", ink: "#151515" }],
@@ -75,7 +73,6 @@ type DigitalRadioCard = {
   context: string;
   note: string;
   fill: string;
-  quickDial: string;
   badges: RadioBadge[];
 };
 const standardEntries = new Map(
@@ -194,18 +191,14 @@ export function digitalRadioCard(t: Talkgroup): DigitalRadioCard | undefined {
       ? [{ ...tag, color, width: Math.ceil(textWidth(tag.label, 9, true)) + 7 }]
       : [];
   });
-  const dial = (t.quickDial ?? standard?.quickDial ?? "").trim();
   return {
     fill,
     context,
     note,
     badges,
-    quickDial: dial && t.name.split(/\D+/).includes(dial) ? "" : dial,
   };
 }
-export const quickDialLabel = (card: DigitalRadioCard) =>
-  card.quickDial ? `Kurzwahl ${card.quickDial}` : "";
-export const RADIO_CARD_PAD = 17;
+const RADIO_CARD_PAD = 17;
 export const RADIO_CARD_TITLE_SIZE = 15;
 export const RADIO_CARD_DETAIL_SIZE = 10;
 export const RADIO_CARD_LINE_HEIGHT = 12;
@@ -258,16 +251,12 @@ export function radioChip(t: Talkgroup, showMode = false): RadioChip {
     showMode && !card.context.startsWith(t.mode)
       ? [t.mode, card.context].filter(Boolean).join(" · ")
       : card.context;
-  const hasFooter = card.badges.length > 0 || !!card.quickDial;
-  const footerWidth =
-    card.badges.reduce((sum, badge) => sum + badge.width, 0) +
-    textWidth(quickDialLabel(card), RADIO_CARD_DETAIL_SIZE) +
-    (card.badges.length && card.quickDial ? 8 : 0);
+  const badgesWidth = card.badges.reduce((sum, badge) => sum + badge.width, 0);
   const innerWidth = Math.min(
     244,
     Math.max(
       144,
-      Math.ceil(footerWidth),
+      badgesWidth,
       Math.ceil(textWidth(name, RADIO_CARD_TITLE_SIZE, true)),
       Math.ceil(textWidth(context, RADIO_CARD_DETAIL_SIZE)),
     ),
@@ -286,30 +275,18 @@ export function radioChip(t: Talkgroup, showMode = false): RadioChip {
     true,
   );
   const details = cardLines(card.note, innerWidth, RADIO_CARD_DETAIL_SIZE, 4);
-  const dialLines = cardLines(
-    quickDialLabel(card),
-    innerWidth,
-    RADIO_CARD_DETAIL_SIZE,
-    2,
-  );
-  const dialBelowBadges =
-    !!card.quickDial && card.badges.length > 0 && footerWidth > innerWidth;
   const height =
     12 +
     headingLines.length * RADIO_CARD_LINE_HEIGHT +
     Math.max(1, titleLines.length) * 18 +
     details.length * RADIO_CARD_LINE_HEIGHT +
-    (hasFooter ? RADIO_CARD_FOOTER_MARGIN + RADIO_CARD_BADGE_HEIGHT : 0) +
-    (dialBelowBadges ? RADIO_CARD_BADGE_HEIGHT : 0) +
-    Math.max(0, dialLines.length - 1) * RADIO_CARD_LINE_HEIGHT;
+    (badgesWidth ? RADIO_CARD_FOOTER_MARGIN + RADIO_CARD_BADGE_HEIGHT : 0);
   return {
     width: innerWidth + RADIO_CARD_PAD * 2,
     height,
     lines: titleLines,
     context: headingLines,
     details,
-    dialLines,
-    dialBelowBadges,
     card,
   };
 }

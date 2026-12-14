@@ -7,7 +7,7 @@ Dateiendung: `.feplan.json`; bisherige `.funkplan.json`-Dateien bleiben lesbar. 
 | `format` | Immer `FunkPlanBOS` |
 | `version` | Aktuell `1` |
 | `id` | Projektkennung |
-| `layoutRevision` | Angewendeter Darstellungsstand, ab Anwendung 1.6.2 aktuell `7`; fehlt er, werden automatische Positionen einmalig erneuert |
+| `layoutRevision` | Angewendeter Darstellungsstand, ab Anwendung 1.6.3 aktuell `8`; fehlt er, werden automatische Positionen einmalig erneuert |
 | `metadata` | Plantitel, Zweck, Ort, Dienststelle, Bearbeiter, Nummer, Revision, Stand, ISO-Datumsangaben, optionales eingebettetes Logo |
 | `nodes` | OrganizationNode-Objekte mit Typ, Bezeichnung, Nummer, Zeichenreferenz, Erreichbarkeiten, Stärke, Informationsfeldern, internen Rufgruppen und Anordnung der Unterelemente |
 | `hierarchy` | Eindeutige Parent-/Child-Unterstellungen mit `placement: main/left/right` und Sortierwert |
@@ -63,3 +63,7 @@ Projektmetadaten, Druck- und Anzeigevorgaben werden über `projectSettings`/`app
 ## Darstellungsstand 7 (FEplan 1.6.2)
 
 Die Kartengeometrie richtet sich nach Gruppenname, Kurzwahl, Zusatzangaben und Nutzerkästchen. Bei älteren Projekten werden die automatischen Positionen neu berechnet. Manuelle und fixierte Positionen bleiben erhalten. Optionale `cardDetails` speichern Kontext, Hinweis und Organisationszuordnung eines zugewiesenen Katalogeintrags in der Projektdatei.
+
+## Darstellungsstand 8 (FEplan 1.6.3)
+
+Die Kartengeometrie lässt den Platz für die Kurzwahl entfallen. Automatische Positionen werden neu berechnet. Die Projektdatei bleibt kompatibel.
