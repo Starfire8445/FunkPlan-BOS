@@ -95,7 +95,7 @@ Tastatur: Strg/⌘+S speichern, Strg/⌘+Z rückgängig, Strg/⌘+Umschalt+Z wie
 
 Nach dem ersten vollständigen Laden einer Produktionsfassung wird die Anwendung durch einen Service Worker offline verfügbar. Dies gilt über HTTPS oder localhost. Der Entwicklungsserver ist nicht der Offline-Abnahmetest; dafür `npm run build` und `npm run preview` verwenden.
 
-IndexedDB speichert die letzte Sitzung, Vorlagen, eigene Symbole, Katalogergänzungen, Favoriten und Vorgaben. Die Anwendung zeigt den Speicherstatus. Browserdaten können gelöscht werden; deshalb ist die automatische Speicherung **keine Datensicherung**. Ein anderer Browser oder ein anderes Gerät besitzt nicht automatisch dieselben Daten. Die Ablage ist nicht automatisch verschlüsselt oder behördlich freigegeben. Einstellungen → Datenschutz bietet eine Löschfunktion. Impressum und Datenschutzerklärung sind auch direkt über die Fußzeile erreichbar.
+IndexedDB speichert die letzte Sitzung, Vorlagen, eigene Symbole, Katalogergänzungen, Favoriten und Vorgaben. Die Anwendung zeigt den Speicherstatus. Browserdaten können gelöscht werden; deshalb ist die automatische Speicherung **keine Datensicherung**. Ein anderer Browser oder ein anderes Gerät besitzt nicht automatisch dieselben Daten. Die Ablage ist nicht automatisch verschlüsselt oder behördlich freigegeben. Einstellungen → Datenschutzerklärung bietet eine Löschfunktion. Impressum und Datenschutzerklärung sind auch direkt über die Fußzeile erreichbar.
 
 Beim Bezug der statischen Anwendung fallen die üblichen Verbindungsdaten beim gewählten Webhost an. Projekte, Rufgruppenzuordnungen und Kontaktdaten werden durch die Anwendung nicht hochgeladen.
 

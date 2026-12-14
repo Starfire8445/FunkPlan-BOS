@@ -11,18 +11,25 @@ import { clearLocalData, defaultPreferences } from "../lib/db";
 import { saveSettings, parseSettings, readTextFile } from "../lib/files";
 import { safeLogo } from "../lib/sanitize";
 import { Button, Modal, Select, TextField } from "./common";
-import { PrivacyNotice } from "./LegalNotice";
+import { Imprint, PrivacyNotice } from "./LegalNotice";
+
+const settingsTabs = [
+  ["defaults", "Vorgaben"],
+  ["sources", "Quellen & Hilfe"],
+  ["imprint", "Impressum"],
+  ["privacy", "Datenschutzerklärung"],
+] as const;
+type SettingsTab = (typeof settingsTabs)[number][0];
+
 export function SettingsDialog({
   onClose,
-  onImprint,
   initialTab = "defaults",
 }: {
   onClose: () => void;
-  onImprint: () => void;
   initialTab?: "defaults" | "privacy";
 }) {
   const project = useStore((s) => s.project);
-  const [tab, setTab] = useState<string>(initialTab),
+  const [tab, setTab] = useState<SettingsTab>(initialTab),
     [clearing, setClearing] = useState(false);
   const input = useRef<HTMLInputElement>(null),
     settingsInput = useRef<HTMLInputElement>(null);
@@ -37,15 +44,12 @@ export function SettingsDialog({
       onClose={onClose}
     >
       {initialTab !== "privacy" && (
-        <nav className="settings-tabs">
-          {[
-            ["defaults", "Vorgaben"],
-            ["privacy", "Datenschutz"],
-            ["sources", "Quellen & Hilfe"],
-          ].map(([id, title]) => (
+        <nav className="settings-tabs" aria-label="Einstellungsbereiche">
+          {settingsTabs.map(([id, title]) => (
             <button
               key={id}
               className={tab === id ? "active" : ""}
+              aria-pressed={tab === id}
               onClick={() => setTab(id)}
             >
               {title}
@@ -258,13 +262,14 @@ export function SettingsDialog({
             </Button>
           </>
         )}
+        {tab === "imprint" && <Imprint />}
         {tab === "sources" && (
           <>
             <p>
               Angaben zu den BBK-Zeichen, den Rufgruppenkarten und den
-              verwendeten Bibliotheken stehen im{" "}
-              <button className="text-button" onClick={onImprint}>
-                Impressum
+              verwendeten Bibliotheken findest du unter{" "}
+              <button className="text-button" onClick={() => setTab("imprint")}>
+                Quellen im Impressum
               </button>
               .
             </p>
@@ -320,7 +325,7 @@ export function SettingsDialog({
               Auswahl löschen. Mehrfachauswahl mit Strg/⌘ oder Umschalt.
             </p>
             <p className="small muted">
-              FEplan 1.6.3 · React Flow, jsPDF, SVG2PDF, DOMPurify, idb, Zustand
+              FEplan 1.6.4 · React Flow, jsPDF, SVG2PDF, DOMPurify, idb, Zustand
               und weitere freie Bibliotheken. Vollständige Quellen und
               Lizenzhinweise im Projektverzeichnis.
             </p>

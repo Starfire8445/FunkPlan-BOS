@@ -503,7 +503,6 @@ export default function App() {
         <SettingsDialog
           key={dialog}
           onClose={closeDialog}
-          onImprint={() => setDialog("imprint")}
           initialTab={dialog === "privacy" ? "privacy" : "defaults"}
         />
       )}

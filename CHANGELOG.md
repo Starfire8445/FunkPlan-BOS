@@ -1,3 +1,9 @@
+# FEplan 1.6.4 – Rechtliche Informationen in den Einstellungen
+
+Impressum und Datenschutzerklärung haben eigene Reiter unter dem Zahnrad und sind auch über die Fußzeile erreichbar.
+
+---
+
 # FEplan 1.6.3 – Kompaktere Rufgruppenkarten
 
 Die Kurzwahl entfällt auf Digitalfunkkarten. Unter den Kartendetails stehen die Nutzerkästchen mittig. Kurzwahlen bleiben im Rufgruppenkatalog suchbar.

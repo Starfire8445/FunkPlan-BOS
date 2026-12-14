@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("Impressum und Datenschutzerklärung sind in der mobilen Fußzeile erreichbar", async ({
+test("Impressum und Datenschutzerklärung sind mobil in der Fußzeile und in den Einstellungen erreichbar", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -40,5 +40,33 @@ test("Impressum und Datenschutzerklärung sind in der mobilen Fußzeile erreichb
   await expect(privacy).toContainText("IP-Adresse");
   await expect(
     privacy.getByRole("button", { name: "Lokale Daten löschen" }),
+  ).toBeEnabled();
+
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Einstellungen öffnen" }).click();
+  const settings = page.getByRole("dialog", { name: "Einstellungen" });
+  const sections = settings.getByRole("navigation", {
+    name: "Einstellungsbereiche",
+  });
+  const imprintSection = sections.getByRole("button", {
+    name: "Impressum",
+    exact: true,
+  });
+  const privacySection = sections.getByRole("button", {
+    name: "Datenschutzerklärung",
+    exact: true,
+  });
+  await expect(imprintSection).toBeInViewport();
+  await expect(privacySection).toBeInViewport();
+  await imprintSection.click();
+  await expect(imprintSection).toHaveAttribute("aria-pressed", "true");
+  await expect(settings.locator("address")).toHaveText(address, {
+    useInnerText: true,
+  });
+  await privacySection.click();
+  await expect(privacySection).toHaveAttribute("aria-pressed", "true");
+  await expect(settings).toContainText("IndexedDB");
+  await expect(
+    settings.getByRole("button", { name: "Lokale Daten löschen" }),
   ).toBeEnabled();
 });
