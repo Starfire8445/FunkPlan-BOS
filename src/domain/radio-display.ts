@@ -54,26 +54,14 @@ export function radioColors(t: Talkgroup): string[] {
 export type RadioChip = {
   width: number;
   height: number;
+  fontSize: number;
   lines: string[];
   card?: DigitalRadioCard;
-  context?: string[];
-  details?: string[];
 };
-const audience = new Map([
-  [radioPalette.fire, { label: "FW", ink: "#151515" }],
-  [radioPalette.rescue, { label: "RD", ink: "#151515" }],
-  [radioPalette.civil, { label: "KatS", ink: "#151515" }],
-  [radioPalette.thw, { label: "THW", ink: "#ffffff" }],
-  [radioPalette.police, { label: "POL", ink: "#151515" }],
-  [radioPalette.air, { label: "RTH", ink: "#151515" }],
-  [radioPalette.municipal, { label: "OA", ink: "#ffffff" }],
-]);
-type RadioBadge = { label: string; color: string; ink: string; width: number };
 type DigitalRadioCard = {
-  context: string;
   note: string;
   fill: string;
-  badges: RadioBadge[];
+  colors: string[];
 };
 const standardEntries = new Map(
   baseCatalog.entries.map((entry) => [talkgroupKey(entry), entry]),
@@ -117,23 +105,12 @@ export function digitalRadioCard(t: Talkgroup): DigitalRadioCard | undefined {
   const name = t.name.trim().toUpperCase();
   const custom = t.cardDetails;
   const pool = standard?.category === "Regional · Pool";
-  const priorRequest =
-    t.mode === "TMO" &&
-    !!standard &&
-    /^(NRW_ZBV_\d+|TBZ_\d+_(NW|UNI))$/.test(name);
-  const variableUsers = priorRequest && name.startsWith("TBZ_");
-  let context =
-    custom?.context ||
-    standard?.displayName ||
-    standard?.category ||
-    (t.mode === "TMO" ? "" : `${t.mode}-Rufgruppe`);
-  let note = custom ? custom.note : pool ? "" : standard?.note || "";
+  let note = custom?.note ?? standard?.note ?? "";
   let colors = standard ? radioColors(standard) : [];
   let fill = "#ffffff";
   if (t.mode === "TMO") {
     if (pool) {
       fill = "#99cf53";
-      context = standard!.region + " · Regionaler Pool";
     } else if (
       standard?.category.startsWith("Regional · ") ||
       standard?.category === "Polizei · Anruf"
@@ -144,39 +121,25 @@ export function digitalRadioCard(t: Talkgroup): DigitalRadioCard | undefined {
       /^(NRW_(RTZ|ZBV)_\d+|TBZ_\d+_(BOS|NW|UNI))$/.test(name)
     ) {
       fill = "#ce9ab4";
-      if (name.startsWith("NRW_RTZ")) {
-        context = "NRW-landesweit · Ad-hoc-Einsatz";
-        if (!custom) note = "Mit der Leitstelle abstimmen";
-      } else if (name.startsWith("NRW_ZBV")) {
-        context = "NRW-landesweit · Planbare Einsatzlage";
-      } else if (variableUsers) {
-        context = "Planbare Einsatzlage";
-      } else {
-        context = "In der Regel bundesweit · Ad-hoc-Einsatz";
-        if (!custom && name === "TBZ_8345_BOS")
+      if (!custom) {
+        if (name.startsWith("NRW_RTZ")) note = "Mit der Leitstelle abstimmen";
+        else if (name.startsWith("NRW_ZBV")) note = "Vorab beantragen";
+        else if (name.endsWith("_NW") || name.endsWith("_UNI"))
+          note = "Vorab beantragen · Gebiet und Nutzerkreis lageabhängig";
+        else if (name === "TBZ_8345_BOS")
           note = "TUIS · Werkfeuerwehr bevorrechtigt";
-        if (!custom && /^TBZ_83(5[6-9]|60)_BOS$/.test(name))
-          note = "Marschrufgruppe";
+        else if (/^TBZ_83(5[6-9]|60)_BOS$/.test(name)) note = "Marschrufgruppe";
       }
-      if (priorRequest && !custom)
-        note = variableUsers
-          ? "Vorab beantragen · Gebiet und Nutzerkreis lageabhängig"
-          : "Vorab beantragen";
     } else if (standard) {
       fill = "#a8c6df";
     }
   } else {
     fill = "#d7d7d7";
-    context =
-      custom?.context ||
-      (standard?.category === "Objektfunk"
-        ? `${t.mode} · Objektfunk`
-        : `${t.mode}${standard ? ` · ${standard.category}` : "-Rufgruppe"}`);
-    if (standard && t.mode === "DMO") {
+    if (standard && t.mode === "DMO" && !custom) {
       if (/_(F|K|R)\*?$/.test(name)) {
-        if (!custom) note = "Bevorrechtigte Nutzung";
+        note = "Bevorrechtigte Nutzung";
       } else if (name === "228_TBZ*") {
-        if (!custom) note = "In NRW dauerhaft der Justiz zugewiesen";
+        note = "In NRW dauerhaft der Justiz zugewiesen";
       }
     }
   }
@@ -185,25 +148,11 @@ export function digitalRadioCard(t: Talkgroup): DigitalRadioCard | undefined {
       (org) => organizationColors.get(org) || [],
     );
   }
-  const badges = [...new Set(colors)].flatMap((color) => {
-    const tag = audience.get(color);
-    return tag
-      ? [{ ...tag, color, width: Math.ceil(textWidth(tag.label, 9, true)) + 7 }]
-      : [];
-  });
-  return {
-    fill,
-    context,
-    note,
-    badges,
-  };
+  return { fill, note, colors: [...new Set(colors)] };
 }
-const RADIO_CARD_PAD = 17;
-export const RADIO_CARD_TITLE_SIZE = 15;
-export const RADIO_CARD_DETAIL_SIZE = 10;
-export const RADIO_CARD_LINE_HEIGHT = 12;
-export const RADIO_CARD_BADGE_HEIGHT = 13;
-export const RADIO_CARD_FOOTER_MARGIN = 5;
+const RADIO_CARD_WIDTH = 160;
+const RADIO_CARD_HEIGHT = 44;
+export const RADIO_CARD_NAME_SIZE = 13;
 export const RADIO_GAP = 8;
 export type RadioLayout = "horizontal" | "vertical";
 export function radioLayout(p: Project, c: CommunicationGroup): RadioLayout {
@@ -220,84 +169,37 @@ export function radioLayout(p: Project, c: CommunicationGroup): RadioLayout {
     ? "vertical"
     : "horizontal";
 }
-function cardLines(
-  value: string,
-  width: number,
-  size: number,
-  max: number,
-  bold = false,
-) {
-  if (!value.trim()) return [];
-  const lines = wrapToWidth(value.trim(), width, size, bold);
-  if (lines.length <= max) return lines;
-  const visible = lines.slice(0, max);
-  let last = visible[max - 1];
-  while (last && textWidth(`${last}…`, size, bold) > width)
-    last = last.slice(0, -1);
-  visible[max - 1] = last.trimEnd() + "…";
-  return visible;
-}
-
-export function radioChip(t: Talkgroup, showMode = false): RadioChip {
-  const card = digitalRadioCard(t);
-  const name = showMode && !card ? `${t.mode} · ${t.name}` : t.name;
-  if (!card)
-    return {
-      width: Math.max(84, Math.ceil(textWidth(name, 13) + 34)),
-      height: 32,
-      lines: [name],
-    };
-  const context =
-    showMode && !card.context.startsWith(t.mode)
-      ? [t.mode, card.context].filter(Boolean).join(" · ")
-      : card.context;
-  const badgesWidth = card.badges.reduce((sum, badge) => sum + badge.width, 0);
-  const innerWidth = Math.min(
-    244,
-    Math.max(
-      144,
-      badgesWidth,
-      Math.ceil(textWidth(name, RADIO_CARD_TITLE_SIZE, true)),
-      Math.ceil(textWidth(context, RADIO_CARD_DETAIL_SIZE)),
-    ),
+export function radioChip(t: Talkgroup): RadioChip {
+  const textSpace = RADIO_CARD_WIDTH - 34;
+  const name = t.name.trim();
+  const nameWidth = textWidth(name, RADIO_CARD_NAME_SIZE, true);
+  const fittedSize =
+    (RADIO_CARD_NAME_SIZE * textSpace) / Math.max(1, nameWidth);
+  const fontSize = Math.max(
+    11,
+    Math.min(RADIO_CARD_NAME_SIZE, Math.floor(fittedSize * 10) / 10),
   );
-  const headingLines = cardLines(
-    context,
-    innerWidth,
-    RADIO_CARD_DETAIL_SIZE,
-    2,
-  );
-  const titleLines = cardLines(
-    name,
-    innerWidth,
-    RADIO_CARD_TITLE_SIZE,
-    2,
-    true,
-  );
-  const details = cardLines(card.note, innerWidth, RADIO_CARD_DETAIL_SIZE, 4);
-  const height =
-    12 +
-    headingLines.length * RADIO_CARD_LINE_HEIGHT +
-    Math.max(1, titleLines.length) * 18 +
-    details.length * RADIO_CARD_LINE_HEIGHT +
-    (badgesWidth ? RADIO_CARD_FOOTER_MARGIN + RADIO_CARD_BADGE_HEIGHT : 0);
+  const lines = wrapToWidth(name, textSpace, fontSize, true);
+  if (lines.length > 2) {
+    let last = lines[1];
+    while (textWidth(last + "…", fontSize, true) > textSpace)
+      last = last.slice(0, -1);
+    lines[1] = last.trimEnd() + "…";
+    lines.length = 2;
+  }
   return {
-    width: innerWidth + RADIO_CARD_PAD * 2,
-    height,
-    lines: titleLines,
-    context: headingLines,
-    details,
-    card,
+    width: RADIO_CARD_WIDTH,
+    height: RADIO_CARD_HEIGHT,
+    fontSize,
+    lines,
+    card: digitalRadioCard(t),
   };
 }
 export function radioLabelMetrics(
   talkgroups: Talkgroup[],
-  p: Project,
   layout: RadioLayout = "horizontal",
 ) {
-  const chips = talkgroups.map((t) =>
-    radioChip(t, p.view.showCommunicationModes),
-  );
+  const chips = talkgroups.map(radioChip);
   const width =
     layout === "vertical"
       ? Math.max(0, ...chips.map((c) => c.width))

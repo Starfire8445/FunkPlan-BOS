@@ -192,7 +192,7 @@ export function communicationLabelSize(
         )
       : [];
   const sizes = groups.map((c) =>
-    radioLabelMetrics(c.talkgroups, p, radioLayout(p, c)),
+    radioLabelMetrics(c.talkgroups, radioLayout(p, c)),
   );
   const mainTargets =
     targets ??

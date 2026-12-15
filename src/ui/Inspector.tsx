@@ -816,7 +816,10 @@ export function ProjectInspector({ project: p }: { project: Project }) {
             ["showStrength", "Mannschaftsstärken"],
             ["showNotes", "Bemerkungen"],
             ["showAdditional", "Zusätzliche Verbindungen"],
-            ["showCommunicationModes", "TMO / DMO vor Rufgruppen anzeigen"],
+            [
+              "showCommunicationModes",
+              "Betriebsart bei internen Rufgruppen anzeigen",
+            ],
             ["grid", "Raster"],
             ["snap", "Am Raster einrasten"],
             ["pageBoundary", "Druckseitenbegrenzung"],

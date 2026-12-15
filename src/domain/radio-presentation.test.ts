@@ -69,15 +69,15 @@ describe("Gemeinsame Rufgruppen an der Verzweigung", () => {
       digitalRadioCard({ mode: "TMO", name: "TBZ_8256_NW" }),
     ).toMatchObject({
       note: "Vorab beantragen · Gebiet und Nutzerkreis lageabhängig",
-      badges: [],
+      colors: [],
     });
     expect(digitalRadioCard({ mode: "DMO", name: "228_TBZ*" })).toMatchObject({
       note: "In NRW dauerhaft der Justiz zugewiesen",
-      badges: [],
+      colors: [],
     });
     expect(digitalRadioCard({ mode: "DMO", name: "603_R*" })).toMatchObject({
       note: "Bevorrechtigte Nutzung",
-      badges: [{ label: "RD", color: "#ffffff" }],
+      colors: ["#ffffff"],
     });
   });
   it("nimmt Zusätze eigener Katalogkarten in die Projektdatei auf und ergänzt ältere lokale Zuweisungen", () => {
@@ -104,9 +104,8 @@ describe("Gemeinsame Rufgruppen an der Verzweigung", () => {
     expect(
       digitalRadioCard(stored.communications[0].talkgroups[0]),
     ).toMatchObject({
-      context: "Übung Nord",
       note: entry.note,
-      badges: [{ label: "FW" }],
+      colors: [radioPalette.fire],
     });
     useStore.setState({ preferences: before });
   });
@@ -190,7 +189,7 @@ describe("Gemeinsame Rufgruppen an der Verzweigung", () => {
     expect(r.label!.y - (r.label!.height - r.label!.chips![0].height) / 2).toBe(
       first.y + first.height / 2,
     );
-    expect(next.positions[first.id].x).not.toBe(p.positions[first.id].x);
+    expect(next.positions[first.id].x).toBe(p.positions[first.id].x);
     useStore.getState().undo();
     expect(useStore.getState().project).toEqual(p);
   });
@@ -242,6 +241,10 @@ describe("Optionale Angaben und Druckkopf", () => {
     ]);
     expect(svg).not.toContain(">Intern:<");
     expect(m.tableX).toBeGreaterThan(m.symbolX + 82);
+    p.view.showCommunicationModes = true;
+    expect(visibleRows(n, p).find((r) => r.label === "Intern")?.value).toBe(
+      "DMO · 307_F*\nDMO · 403_K*",
+    );
     p.view.showTalkgroups = false;
     expect(visibleRows(n, p).some((r) => r.label === "Intern")).toBe(false);
   });
@@ -268,6 +271,7 @@ describe("Optionale Angaben und Druckkopf", () => {
       ids = p.nodes.slice(1).map((n) => n.id);
     p.communications[0].talkgroups = [{ mode: "Telefon", name: "123" }];
     p.positions = autoLayout(p);
+    for (const id of ids) p.positions[id].y -= 8;
     p.areas = [
       { id: uid(), name: "Abschnitte", color: "#3974a8", nodeIds: ids },
     ];

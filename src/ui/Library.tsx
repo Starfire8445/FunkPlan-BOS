@@ -556,37 +556,37 @@ export function Library({
                   </button>
                   <button
                     className="talkgroup-select"
-                    title={`${t.source}\n${t.note}`}
+                    aria-label={t.name}
+                    title={[
+                      ...new Set([
+                        t.displayName,
+                        t.note,
+                        chip.card?.note,
+                        t.source,
+                      ]),
+                    ]
+                      .filter(Boolean)
+                      .join("\n")}
                     onClick={() => useStore.getState().assignTalk(group)}
                   >
-                    {chip.card ? (
-                      <svg
-                        className="digital-radio-card"
-                        width={chip.width + 2}
-                        height={chip.height + 2}
-                        viewBox={`-1 -1 ${chip.width + 2} ${chip.height + 2}`}
-                        fontFamily="Arial, Helvetica, sans-serif"
-                        dangerouslySetInnerHTML={{
-                          __html: labelGraphic({
-                            x: chip.width / 2,
-                            y: chip.height / 2,
-                            width: chip.width,
-                            height: chip.height,
-                            lines: chip.lines,
-                            chips: [chip],
-                          }),
-                        }}
-                      />
-                    ) : (
-                      <>
-                        <strong data-radio-name="true">{t.name}</strong>
-                        {t.displayName && <span>{t.displayName}</span>}
-                        <span>
-                          {t.mode} ·{" "}
-                          {t.quickDial ? `KW ${t.quickDial}` : t.category}
-                        </span>
-                      </>
-                    )}
+                    <svg
+                      className="radio-card"
+                      width={chip.width + 2}
+                      height={chip.height + 2}
+                      viewBox={`-1 -1 ${chip.width + 2} ${chip.height + 2}`}
+                      fontFamily="Arial, Helvetica, sans-serif"
+                      aria-hidden="true"
+                      dangerouslySetInnerHTML={{
+                        __html: labelGraphic({
+                          x: chip.width / 2,
+                          y: chip.height / 2,
+                          width: chip.width,
+                          height: chip.height,
+                          lines: chip.lines,
+                          chips: [chip],
+                        }),
+                      }}
+                    />
                   </button>
                   {t.own && (
                     <Button

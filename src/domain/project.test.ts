@@ -241,10 +241,9 @@ describe("Layout und gemeinsame Kommunikationsgruppen", () => {
     expect(r.label?.lines).toEqual(["A", "B", "C"]);
     p.view.showCommunicationModes = true;
     expect(
-      buildScene(p, builtInSymbols)
-        .routes.find((r) => r.id === group.id)
-        ?.label?.lines.join(" "),
-    ).toContain("Telefon");
+      buildScene(p, builtInSymbols).routes.find((r) => r.id === group.id)?.label
+        ?.lines,
+    ).toEqual(["A", "B", "C"]);
   });
   it("blendet Kommunikation aus, ohne Fachinformationen zu löschen", () => {
     const p = sample(),

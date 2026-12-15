@@ -1,3 +1,9 @@
+# FEplan 1.6.5 – Einheitliche Rufgruppenzeichen
+
+Rufgruppenzeichen haben im Katalog, in der Skizze und im Druck dieselben Proportionen. Sie zeigen den Namen und, sofern vorhanden, die farbigen Markierungen des Nutzerkreises.
+
+---
+
 # FEplan 1.6.4 – Rechtliche Informationen in den Einstellungen
 
 Impressum und Datenschutzerklärung haben eigene Reiter unter dem Zahnrad und sind auch über die Fußzeile erreichbar.

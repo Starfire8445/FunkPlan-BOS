@@ -706,28 +706,16 @@ a {
   border: 0;
   padding: 0;
 }
-.talkgroup-select strong {
-  display: block;
-  font-size: 12px;
-  font-weight: 550;
-  overflow-wrap: anywhere;
-}
-.talkgroup-select span {
-  display: block;
-  margin-top: 4px;
-  color: #8c99aa;
-  font-size: 10px;
-}
 .talkgroup-item > .button {
   padding: 3px;
 }
-.digital-radio-card {
+.radio-card {
   display: block;
   max-width: 100%;
   height: auto;
   margin-inline: auto;
 }
-.talkgroup-select:hover .digital-radio-card {
+.talkgroup-select:hover .radio-card {
   filter: brightness(1.05);
 }
 .template-intro {

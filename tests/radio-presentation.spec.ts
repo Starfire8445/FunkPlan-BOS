@@ -84,16 +84,25 @@ test("gemeinsame farbige Rufgruppen bleiben am ersten Abzweig; interne Angaben u
     .click();
   const search = page.getByRole("textbox", { name: "Bibliothek durchsuchen" });
   await search.fill("2303");
-  const catalogCard = page.locator(".digital-radio-card [data-radio-chip]");
-  await expect(catalogCard.locator("[data-radio-context]")).toHaveText(
-    "Duisburg · Feuerwehr",
+  const catalogCard = page.locator(".radio-card [data-radio-chip]");
+  await expect(catalogCard).toHaveText("DU_Fw");
+  await expect(catalogCard.locator("[data-radio-color]")).toHaveCount(4);
+  const catalogSize = await page.locator(".radio-card").getAttribute("viewBox");
+  await search.fill("4m 467");
+  await expect(catalogCard).toHaveText("4m Kanal 467 G/U");
+  await expect(page.locator(".radio-card")).toHaveAttribute(
+    "viewBox",
+    catalogSize!,
   );
-  await expect(catalogCard.locator("[data-radio-name]")).toHaveText("DU_Fw");
-  await expect(catalogCard).not.toContainText("2303");
-  const catalogCardText = await catalogCard.textContent();
   await search.fill("403_K*");
-  await expect(catalogCard.locator("[data-radio-details]")).toHaveText(
-    "Bevorrechtigte Nutzung",
+  await expect(catalogCard).toHaveText("403_K*");
+  await expect(page.locator(".radio-card")).toHaveAttribute(
+    "viewBox",
+    catalogSize!,
+  );
+  await expect(page.locator(".talkgroup-select")).toHaveAttribute(
+    "title",
+    /Bevorrechtigte Nutzung/,
   );
   await page.locator(".talkgroup-select").click();
   await page
@@ -113,14 +122,21 @@ test("gemeinsame farbige Rufgruppen bleiben am ersten Abzweig; interne Angaben u
   const geometry = await page
     .locator(".communication-label [data-radio-chip]")
     .evaluateAll((els) =>
-      els.map((el) => ({
-        x: Number(
-          el.querySelector("[data-radio-name] text")?.getAttribute("x"),
-        ),
-        y: Number(el.getAttribute("data-radio-center-y")),
-      })),
+      els.map((el) => {
+        const box = el
+          .querySelector<SVGGraphicsElement>("[data-radio-background]")!
+          .getBBox();
+        return {
+          x: Number(
+            el.querySelector("[data-radio-name] text")?.getAttribute("x"),
+          ),
+          y: Number(el.getAttribute("data-radio-center-y")),
+          size: [box.width, box.height],
+        };
+      }),
     );
   expect(new Set(geometry.map((p) => p.x)).size).toBe(1);
+  expect(new Set(geometry.map((p) => p.size.join("x"))).size).toBe(1);
   expect(geometry[0].y).toBeCloseTo(placed.positions.n1.y + height / 2);
   expect(geometry[0].y).toBeLessThan(geometry[1].y);
   await expect(root.locator("[data-information-table]")).toBeVisible();
@@ -151,7 +167,7 @@ test("gemeinsame farbige Rufgruppen bleiben am ersten Abzweig; interne Angaben u
   expect(lastCardBottom + 8).toBeLessThanOrEqual(
     placed.positions.n2.y + secondHeight / 2,
   );
-  await expect(cards.first()).toHaveText(catalogCardText!);
+  await expect(cards).toHaveText(["DU_Fw", "307_F*", "403_K*"]);
   await expect(
     cards.first().locator("[data-radio-background]"),
   ).toHaveAttribute("fill", "#a2afb9");
@@ -204,9 +220,11 @@ test("gemeinsame farbige Rufgruppen bleiben am ersten Abzweig; interne Angaben u
   await page
     .getByRole("button", { name: "Druckvorschau", exact: true })
     .click();
-  await expect(page.locator(".paper [data-radio-chip]").first()).toHaveText(
-    catalogCardText!,
-  );
+  await expect(page.locator(".paper [data-radio-chip]")).toHaveText([
+    "DU_Fw",
+    "307_F*",
+    "403_K*",
+  ]);
   const header = await page.locator(".paper").evaluate((el) => {
     const image = el.querySelector("[data-header-logo]")! as SVGGraphicsElement,
       text = el.querySelector("[data-header-text]")! as SVGGraphicsElement,

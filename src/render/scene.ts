@@ -13,11 +13,7 @@ import {
   type Rect,
 } from "../domain/layout";
 import {
-  RADIO_CARD_TITLE_SIZE,
-  RADIO_CARD_DETAIL_SIZE,
-  RADIO_CARD_LINE_HEIGHT,
-  RADIO_CARD_BADGE_HEIGHT,
-  RADIO_CARD_FOOTER_MARGIN,
+  RADIO_CARD_NAME_SIZE,
   radioLabelMetrics,
   radioLayout,
   RADIO_GAP,
@@ -203,7 +199,7 @@ export function groupRoute(
   const labelRects = [...allRects, ...labelObstacles];
   const metrics =
     p.view.showTalkgroups && p.view.mode === "radio"
-      ? radioLabelMetrics(c.talkgroups, p, radioLayout(p, c))
+      ? radioLabelMetrics(c.talkgroups, radioLayout(p, c))
       : undefined;
   const labelSize = metrics?.chips.length ? metrics : undefined;
   const lines = labelSize?.lines || [];
@@ -482,6 +478,7 @@ export function labelGraphic(label: NonNullable<SceneRoute["label"]>): string {
     {
       width: label.width,
       height: label.height,
+      fontSize: RADIO_CARD_NAME_SIZE,
       lines: label.lines,
     },
   ];
@@ -507,35 +504,25 @@ export function labelGraphic(label: NonNullable<SceneRoute["label"]>): string {
         { x: chipX + 15, y: y0 + h },
       ];
     const polygon = points.map((p) => `${p.x},${p.y}`).join(" ");
-    const card = chip.card;
+    const card = chip.card,
+      colors = card?.colors ?? [],
+      center = chipX + w / 2,
+      lineHeight = 12,
+      nameY =
+        chipY +
+        4 -
+        (colors.length ? 6 : 0) -
+        ((chip.lines.length - 1) * lineHeight) / 2;
     svg += `<g data-radio-chip="true" data-radio-center-y="${chipY}" fill="#151515"><polygon data-radio-background="true" points="${polygon}" fill="${card?.fill ?? "white"}" stroke="#26313e" stroke-width="1.5"/>`;
-    if (!card) {
-      svg += `<g data-radio-name="true">${svgText(chip.lines, chipX + w / 2, chipY + 4, 13, "normal", "middle")}</g>`;
-    } else {
-      const center = chipX + w / 2;
-      const context = chip.context || [];
-      const details = chip.details || [];
-      let rowTop = y0 + 6;
-      if (context.length) {
-        svg += `<g data-radio-context="true">${svgText(context, center, rowTop + 9, RADIO_CARD_DETAIL_SIZE, "normal", "middle", RADIO_CARD_LINE_HEIGHT)}</g>`;
-        rowTop += context.length * RADIO_CARD_LINE_HEIGHT;
-      }
-      svg += `<g data-radio-name="true">${svgText(chip.lines, center, rowTop + 14, RADIO_CARD_TITLE_SIZE, "bold", "middle", 18)}</g>`;
-      rowTop += Math.max(1, chip.lines.length) * 18;
-      if (details.length) {
-        svg += `<g data-radio-details="true">${svgText(details, center, rowTop + 9, RADIO_CARD_DETAIL_SIZE, "normal", "middle", RADIO_CARD_LINE_HEIGHT)}</g>`;
-        rowTop += details.length * RADIO_CARD_LINE_HEIGHT;
-      }
-      rowTop += RADIO_CARD_FOOTER_MARGIN;
-      const badgesWidth = card.badges.reduce(
-        (sum, badge) => sum + badge.width,
-        0,
-      );
-      let badgeX = center - badgesWidth / 2;
-      for (const badge of card.badges) {
-        svg += `<g data-radio-color="${badge.color}" fill="${badge.ink}"><rect x="${badgeX}" y="${rowTop}" width="${badge.width}" height="${RADIO_CARD_BADGE_HEIGHT}" fill="${badge.color}" stroke="#26313e" stroke-width="0.6"/>${svgText([badge.label], badgeX + badge.width / 2, rowTop + 9.5, 9, "bold", "middle")}</g>`;
-        badgeX += badge.width;
-      }
+    svg += `<g data-radio-name="true">${svgText(chip.lines, center, nameY, chip.fontSize, "bold", "middle", lineHeight)}</g>`;
+    const markWidth = 14,
+      markHeight = 8,
+      markGap = 2,
+      marksWidth = colors.length * (markWidth + markGap) - markGap;
+    let markX = center - marksWidth / 2;
+    for (const color of colors) {
+      svg += `<rect data-radio-color="${color}" x="${markX}" y="${y0 + h - markHeight - 5}" width="${markWidth}" height="${markHeight}" fill="${color}" stroke="#26313e" stroke-width="0.6"/>`;
+      markX += markWidth + markGap;
     }
     svg += "</g>";
     if (vertical) y += h + RADIO_GAP;
