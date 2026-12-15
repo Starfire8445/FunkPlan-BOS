@@ -24,6 +24,9 @@ test("bearbeitet, speichert, stellt wieder her und exportiert vektorbasierte Fü
     page.getByRole("button", { name: "Fernmeldeskizzen", exact: true }),
   ).toBeVisible();
   await expect(page.locator(".canvas-title")).toHaveText("Fernmeldeskizzen");
+  await expect(page.locator(".workspace-heading")).not.toContainText(
+    /Fiktive Musterplanung|Alle Änderungen bleiben auf diesem Gerät/,
+  );
   const sampleCard = page
     .locator(".communication-label [data-radio-chip]")
     .filter({ hasText: /^MUSTER_FÜHRUNG$/ });

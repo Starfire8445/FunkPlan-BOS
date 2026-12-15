@@ -1,3 +1,9 @@
+# FEplan 1.6.12 – Aufgeräumte Ansichtsleiste
+
+Die Ansichtsleiste enthält nur noch die Ansichtsumschaltung und bei eingeklapptem Seitenbereich die Schaltfläche „Eigenschaften“.
+
+---
+
 # FEplan 1.6.11 – Farbige Rufgruppenkarten in der Musterplanung
 
 „Brand in einer Gewerbehalle“ zeigt fiktive Rufgruppen mit farbigen Hintergründen und Nutzergruppenmarkierungen. Die Anzeigeoptionen gelten auch für die Musterkarten.

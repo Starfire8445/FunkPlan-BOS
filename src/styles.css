@@ -337,22 +337,6 @@ a {
   box-shadow: 0 1px 3px #18365115;
   font-weight: 600;
 }
-.workspace-note {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  margin-left: auto;
-  font-size: 11px;
-  color: #7a889b;
-}
-.sample-badge {
-  background: #e8eef6;
-  color: #4b6c8e;
-  border: 1px solid #d6e0ed;
-  border-radius: 4px;
-  padding: 4px 7px;
-  font-size: 11px;
-}
 .workspace {
   display: grid;
   grid-template-columns: 282px minmax(0, 1fr) 316px;
@@ -1457,9 +1441,6 @@ a {
   .workspace.right-closed {
     grid-template-columns: 260px minmax(0, 1fr);
   }
-  .workspace-note > span:last-child {
-    display: none;
-  }
   .tree-name strong {
     font-size: 11px;
   }
@@ -1548,9 +1529,6 @@ a {
   }
   .workspace-heading {
     height: 48px;
-  }
-  .workspace-note {
-    display: none;
   }
   .workspace {
     grid-template-columns: 220px minmax(0, 1fr);

@@ -326,8 +326,8 @@ export function SettingsDialog({
               Auswahl löschen. Mehrfachauswahl mit Strg/⌘ oder Umschalt.
             </p>
             <p className="small muted">
-              FEplan 1.6.11 · React Flow, jsPDF, SVG2PDF, DOMPurify, idb, Zustand
-              und weitere freie Bibliotheken. Vollständige Quellen und
+              FEplan 1.6.12 · React Flow, jsPDF, SVG2PDF, DOMPurify, idb,
+              Zustand und weitere freie Bibliotheken. Vollständige Quellen und
               Lizenzhinweise im Projektverzeichnis.
             </p>
           </>

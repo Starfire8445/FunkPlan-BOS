@@ -387,12 +387,6 @@ export default function App() {
             Organigramm
           </button>
         </div>
-        <span className="workspace-note">
-          {project.metadata.status.toLowerCase().includes("fiktiv") && (
-            <span className="sample-badge">Fiktive Musterplanung</span>
-          )}
-          <span>Alle Änderungen bleiben auf diesem Gerät.</span>
-        </span>
         {!rightOpen && (
           <Button icon={PanelRightOpen} onClick={() => setRightOpen(true)}>
             Eigenschaften
