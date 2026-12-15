@@ -17,7 +17,6 @@ export function exampleProject(): Project {
   p.metadata = {
     ...p.metadata,
     title: "Brand in einer Gewerbehalle",
-    purpose: "Funkskizze",
     location: "Musterstadt · Gewerbegebiet Nord",
     service: "Feuerwehr Musterstadt",
     planNumber: "MUSTER-001",

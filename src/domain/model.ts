@@ -36,6 +36,9 @@ export const modes = [
   "Sonstige",
 ] as const;
 export const uid = () => crypto.randomUUID();
+export const DEFAULT_DOCUMENT_PURPOSE = "Fernmeldeskizze";
+export const normalizeDocumentPurpose = (purpose: string) =>
+  purpose === "Funkskizze" ? DEFAULT_DOCUMENT_PURPOSE : purpose;
 const text = z.string().max(20000);
 const identifier = z
   .string()
@@ -148,7 +151,7 @@ export const printSchema = z.object({
 });
 export const metadataSchema = z.object({
   title: text,
-  purpose: text,
+  purpose: text.transform(normalizeDocumentPurpose),
   location: text,
   service: text,
   author: text,
@@ -284,7 +287,9 @@ export function blankProject(settings = defaultSettings): Project {
     id: uid(),
     metadata: {
       title: "Neue Einsatzplanung",
-      purpose: settings.purpose || "Funkskizze",
+      purpose: normalizeDocumentPurpose(
+        settings.purpose || DEFAULT_DOCUMENT_PURPOSE,
+      ),
       location: "",
       service: settings.service,
       author: settings.author,

@@ -2,7 +2,7 @@
 
 [Anwendung öffnen](https://starfire8445.github.io/FunkPlan-BOS/) · [GitHub-Repository](https://github.com/Starfire8445/FunkPlan-BOS)
 
-Eine vollständig clientseitige Anwendung für Funkskizzen, Einsatzorganigramme und Kommunikationsstrukturen. Ohne Registrierung, Backend, Telemetrie oder externe Laufzeit-APIs. Einsatzdaten werden lokal im Browser und in exportierten Projektdateien verarbeitet.
+Eine vollständig clientseitige Anwendung für Fernmeldeskizzen, Einsatzorganigramme und Kommunikationsstrukturen. Ohne Registrierung, Backend, Telemetrie oder externe Laufzeit-APIs. Einsatzdaten werden lokal im Browser und in exportierten Projektdateien verarbeitet.
 
 ## Lokal starten
 

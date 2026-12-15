@@ -373,7 +373,7 @@ export default function App() {
             }
           >
             <Radio size={15} />
-            Funkskizze
+            Fernmeldeskizzen
           </button>
           <button
             className={project.view.mode === "organization" ? "active" : ""}

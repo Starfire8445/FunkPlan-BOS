@@ -21,6 +21,10 @@ test("bearbeitet, speichert, stellt wieder her und exportiert vektorbasierte Fü
   ).toBeVisible();
   await expect(page.locator(".react-flow__node")).toHaveCount(13);
   await expect(
+    page.getByRole("button", { name: "Fernmeldeskizzen", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".canvas-title")).toHaveText("Fernmeldeskizzen");
+  await expect(
     page.getByRole("status").filter({ hasText: "Lokal gespeichert" }),
   ).toBeVisible();
   await page
@@ -94,6 +98,7 @@ test("bearbeitet, speichert, stellt wieder her und exportiert vektorbasierte Fü
   await saved.saveAs(jsonPath);
   const project = JSON.parse(await readFile(jsonPath, "utf8"));
   expect(project.nodes).toHaveLength(14);
+  expect(project.metadata.purpose).toBe("Fernmeldeskizze");
   expect(
     project.communications.some((c: any) =>
       c.talkgroups.some((t: any) => t.name === "MUSTER_TEST"),
@@ -109,7 +114,7 @@ test("bearbeitet, speichert, stellt wieder her und exportiert vektorbasierte Fü
     .getByRole("button", { name: "PDF exportieren", exact: true })
     .click();
   const pdf = await pdfDownload;
-  const pdfPath = testInfo.outputPath("funkskizze-A1.pdf");
+  const pdfPath = testInfo.outputPath("fernmeldeskizze-A1.pdf");
   await pdf.saveAs(pdfPath);
   const bytes = await readFile(pdfPath);
   expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
@@ -117,7 +122,7 @@ test("bearbeitet, speichert, stellt wieder her und exportiert vektorbasierte Fü
   const svgDownload = page.waitForEvent("download");
   await page.getByRole("button", { name: "SVG", exact: true }).click();
   const svg = await svgDownload;
-  const svgPath = testInfo.outputPath("funkskizze.svg");
+  const svgPath = testInfo.outputPath("fernmeldeskizze.svg");
   await svg.saveAs(svgPath);
   const svgText = await readFile(svgPath, "utf8");
   expect(svgText).toContain("<text");
@@ -126,7 +131,7 @@ test("bearbeitet, speichert, stellt wieder her und exportiert vektorbasierte Fü
   const pngDownload = page.waitForEvent("download");
   await page.getByRole("button", { name: "PNG", exact: true }).click();
   const png = await pngDownload;
-  await png.saveAs(testInfo.outputPath("funkskizze.png"));
+  await png.saveAs(testInfo.outputPath("fernmeldeskizze.png"));
   await page.getByRole("button", { name: "Schließen", exact: true }).click();
   await page.screenshot({
     path: testInfo.outputPath("editor.png"),

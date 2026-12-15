@@ -303,7 +303,9 @@ export function Diagram({
           onClick={toggleLeft}
         />
         <span className="canvas-title">
-          {project.view.mode === "radio" ? "Funkskizze" : "Einsatzorganigramm"}
+          {project.view.mode === "radio"
+            ? "Fernmeldeskizzen"
+            : "Einsatzorganigramm"}
         </span>
         <span className="canvas-tools-spacer" />
         <span className="zoom-label">{Math.round(zoom * 100)} %</span>

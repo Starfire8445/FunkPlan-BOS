@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Upload, Download, Trash2 } from "lucide-react";
 import {
   blankProject,
+  DEFAULT_DOCUMENT_PURPOSE,
   defaultSettings,
   type ApplicationSettings,
 } from "../domain/model";
@@ -102,7 +103,7 @@ export function SettingsDialog({
             </div>
             <TextField
               label="Unterlagenart"
-              value={settings.purpose || "Funkskizze"}
+              value={settings.purpose || DEFAULT_DOCUMENT_PURPOSE}
               onCommit={(purpose) => patch({ purpose })}
             />
             <div className="field-columns">
@@ -325,7 +326,7 @@ export function SettingsDialog({
               Auswahl löschen. Mehrfachauswahl mit Strg/⌘ oder Umschalt.
             </p>
             <p className="small muted">
-              FEplan 1.6.6 · React Flow, jsPDF, SVG2PDF, DOMPurify, idb, Zustand
+              FEplan 1.6.7 · React Flow, jsPDF, SVG2PDF, DOMPurify, idb, Zustand
               und weitere freie Bibliotheken. Vollständige Quellen und
               Lizenzhinweise im Projektverzeichnis.
             </p>

@@ -149,7 +149,7 @@ describe("Angaben im Element und kompakter Druckkopf", () => {
     expect(out.svg).not.toContain("VERBORGEN-123");
     expect(out.svg).not.toContain("Blatt 1/1");
     expect(out.svg).not.toContain("Querformat");
-    expect(out.svg).not.toContain(">Funkskizze<");
+    expect(out.svg).not.toContain(">Fernmeldeskizze<");
     const author = [...doc.querySelectorAll("text")].find(
       (t) => t.textContent === "Musterfrau",
     )!;

@@ -1,3 +1,9 @@
+# FEplan 1.6.7 – Fernmeldeskizzen
+
+Die Ansicht heißt „Fernmeldeskizzen“. Die Standard-Unterlagenart „Fernmeldeskizze“ erscheint auch beim Öffnen älterer Projekte und Vorgaben.
+
+---
+
 # FEplan 1.6.6 – Rufgruppen entlang der Verbindung
 
 Auf senkrechten Leitungsabschnitten stehen Rufgruppen untereinander, auf waagerechten nebeneinander. Das gilt auch für freie und manuell verschobene Verbindungen.

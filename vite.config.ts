@@ -13,7 +13,7 @@ export default defineConfig({
         name: "FEplan",
         short_name: "FEplan",
         lang: "de",
-        description: "Funkskizzen und Einsatzorganisation lokal planen",
+        description: "Fernmeldeskizzen und Einsatzorganisation lokal planen",
         theme_color: "#163c64",
         background_color: "#f4f6f9",
         display: "standalone",

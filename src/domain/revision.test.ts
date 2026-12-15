@@ -190,7 +190,7 @@ describe("Dateikompatibilität, Zeichengenerator und freie Kommunikation", () =>
           settings,
         }),
       ),
-    ).toEqual(settings);
+    ).toEqual({ ...settings, purpose: "Fernmeldeskizze" });
     expect(() => parseSettings(JSON.stringify({ format: "anders" }))).toThrow(
       "gültige",
     );
@@ -201,9 +201,11 @@ describe("Dateikompatibilität, Zeichengenerator und freie Kommunikation", () =>
     const raw: any = structuredClone(p);
     delete raw.view.compactLayout;
     delete raw.view.showCommunicationModes;
+    raw.metadata.purpose = "Funkskizze";
     raw.positions[raw.nodes[0].id] = { x: 7, y: 9, fixed: true };
     raw.nodes[0].strength = "0/1/1/2";
     const restored = migrateProject(raw);
+    expect(restored.metadata.purpose).toBe("Fernmeldeskizze");
     expect(restored.view.compactLayout).toBe(true);
     expect(restored.view.showCommunicationModes).toBe(false);
     expect(restored.positions[raw.nodes[0].id]).toEqual({
