@@ -65,6 +65,9 @@ export const talkSchema = z.object({
       context: text,
       note: text,
       organizations: z.array(text),
+      background: z
+        .enum(["regional", "pool", "overregional", "general"])
+        .optional(),
     })
     .optional(),
 });

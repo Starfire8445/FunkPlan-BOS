@@ -24,6 +24,14 @@ test("bearbeitet, speichert, stellt wieder her und exportiert vektorbasierte Fü
     page.getByRole("button", { name: "Fernmeldeskizzen", exact: true }),
   ).toBeVisible();
   await expect(page.locator(".canvas-title")).toHaveText("Fernmeldeskizzen");
+  const sampleCard = page
+    .locator(".communication-label [data-radio-chip]")
+    .filter({ hasText: /^MUSTER_FÜHRUNG$/ });
+  await expect(sampleCard.locator("[data-radio-background]")).toHaveAttribute(
+    "fill",
+    "#99cf53",
+  );
+  await expect(sampleCard.locator("[data-radio-color]")).toHaveCount(3);
   await expect(
     page.getByRole("status").filter({ hasText: "Lokal gespeichert" }),
   ).toBeVisible();
@@ -127,6 +135,8 @@ test("bearbeitet, speichert, stellt wieder her und exportiert vektorbasierte Fü
   const svgText = await readFile(svgPath, "utf8");
   expect(svgText).toContain("<text");
   expect(svgText).toContain("MUSTER_FÜHRUNG");
+  expect(svgText).toMatch(/data-radio-background="true"[^>]+fill="#99cf53"/);
+  expect(svgText).toContain('data-radio-color="#ff0000"');
   expect(svgText).not.toContain("foreignObject");
   const pngDownload = page.waitForEvent("download");
   await page.getByRole("button", { name: "PNG", exact: true }).click();

@@ -77,6 +77,12 @@ const organizationColors = new Map([
   ["Rettungshubschrauber", radioPalette.air],
   ["Ordnungsbehörden", radioPalette.municipal],
 ]);
+const tmoBackgrounds = {
+  regional: "#a2afb9",
+  pool: "#99cf53",
+  overregional: "#ce9ab4",
+  general: "#a8c6df",
+};
 
 export function catalogTalkgroup(entry: CatalogEntry): Talkgroup {
   const { mode, name, id, quickDial } = entry;
@@ -111,17 +117,17 @@ export function digitalRadioCard(t: Talkgroup): DigitalRadioCard | undefined {
   let fill = "#ffffff";
   if (t.mode === "TMO") {
     if (pool) {
-      fill = "#99cf53";
+      fill = tmoBackgrounds.pool;
     } else if (
       standard?.category.startsWith("Regional · ") ||
       standard?.category === "Polizei · Anruf"
     ) {
-      fill = "#a2afb9";
+      fill = tmoBackgrounds.regional;
     } else if (
       standard &&
       /^(NRW_(RTZ|ZBV)_\d+|TBZ_\d+_(BOS|NW|UNI))$/.test(name)
     ) {
-      fill = "#ce9ab4";
+      fill = tmoBackgrounds.overregional;
       if (!custom) {
         if (name.startsWith("NRW_RTZ")) note = "Mit der Leitstelle abstimmen";
         else if (name.startsWith("NRW_ZBV")) note = "Vorab beantragen";
@@ -132,8 +138,9 @@ export function digitalRadioCard(t: Talkgroup): DigitalRadioCard | undefined {
         else if (/^TBZ_83(5[6-9]|60)_BOS$/.test(name)) note = "Marschrufgruppe";
       }
     } else if (standard) {
-      fill = "#a8c6df";
+      fill = tmoBackgrounds.general;
     }
+    if (custom?.background) fill = tmoBackgrounds[custom.background];
   } else {
     fill = "#d7d7d7";
     if (standard && t.mode === "DMO" && !custom) {

@@ -8,10 +8,25 @@ import {
 } from "./model";
 import { defaultSymbol, symbolByReference } from "./symbols";
 
-const talk = (name: string, mode: Talkgroup["mode"] = "TMO"): Talkgroup => ({
+type SampleCard = Pick<
+  NonNullable<Talkgroup["cardDetails"]>,
+  "background" | "organizations"
+>;
+const talk = (
+  name: string,
+  mode: Talkgroup["mode"],
+  card: SampleCard,
+): Talkgroup => ({
   name,
   mode,
+  cardDetails: { context: "Fiktive Musterplanung", note: "", ...card },
 });
+
+const sectionUsers = [
+  ["Feuerwehr"],
+  ["Feuerwehr", "Rettungsdienst"],
+  ["Feuerwehr", "Katastrophenschutz", "THW"],
+];
 export function exampleProject(): Project {
   const p = blankProject();
   p.metadata = {
@@ -72,7 +87,11 @@ export function exampleProject(): Project {
       n.number = String(i + 1);
       n.callsign = `Muster EA ${i + 1}`;
       n.childrenLayout = i === 1 ? "horizontal" : "vertical";
-      n.internalTalkgroups = [talk(`MUSTER_INTERN_${i + 1}`, "DMO")];
+      n.internalTalkgroups = [
+        talk(`MUSTER_INTERN_${i + 1}`, "DMO", {
+          organizations: sectionUsers[i],
+        }),
+      ];
       return n;
     },
   );
@@ -105,32 +124,73 @@ export function exampleProject(): Project {
       label,
       additional,
     });
-  comm(dispatch.id, [el.id], [talk("MUSTER_BOS")], "Anbindung Leitstelle");
+  comm(
+    dispatch.id,
+    [el.id],
+    [
+      talk("MUSTER_BOS", "TMO", {
+        background: "regional",
+        organizations: [
+          "Feuerwehr",
+          "Rettungsdienst",
+          "Katastrophenschutz",
+          "Polizei",
+        ],
+      }),
+    ],
+    "Anbindung Leitstelle",
+  );
   comm(
     el.id,
     sections.map((n) => n.id),
-    [talk("MUSTER_FÜHRUNG")],
+    [
+      talk("MUSTER_FÜHRUNG", "TMO", {
+        background: "pool",
+        organizations: ["Feuerwehr", "Rettungsdienst", "Katastrophenschutz"],
+      }),
+    ],
     "Gemeinsame Führung",
   );
-  comm(el.id, [support.id], [talk("MUSTER_STAB")], "Führungsunterstützung");
+  comm(
+    el.id,
+    [support.id],
+    [
+      talk("MUSTER_STAB", "TMO", {
+        background: "general",
+        organizations: ["Feuerwehr"],
+      }),
+    ],
+    "Führungsunterstützung",
+  );
   comm(
     el.id,
     [staging.id],
-    [talk("MUSTER_BSR"), talk("MUSTER_RESERVE", "DMO")],
+    [
+      talk("MUSTER_BSR", "TMO", {
+        background: "regional",
+        organizations: sectionUsers[2],
+      }),
+      talk("MUSTER_RESERVE", "DMO", { organizations: ["Feuerwehr"] }),
+    ],
     "Bereitstellungsraum",
   );
   sections.forEach((s, i) =>
     comm(
       s.id,
       p.hierarchy.filter((r) => r.parentId === s.id).map((r) => r.childId),
-      [talk(`MUSTER_EA_${i + 1}`, "DMO")],
+      [talk(`MUSTER_EA_${i + 1}`, "DMO", { organizations: sectionUsers[i] })],
       `Kommunikation EA ${i + 1}`,
     ),
   );
   comm(
     staging.id,
     [supply.id],
-    [talk("MUSTER_LOGISTIK")],
+    [
+      talk("MUSTER_LOGISTIK", "TMO", {
+        background: "overregional",
+        organizations: sectionUsers[2],
+      }),
+    ],
     "Zusätzliche Abstimmung",
     true,
   );

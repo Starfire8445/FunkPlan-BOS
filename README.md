@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Die ausgegebene lokale Adresse im Browser öffnen. Die integrierte Musterplanung „Brand in einer Gewerbehalle“ verwendet ausschließlich fiktive Bezeichnungen und Rufgruppen.
+Die ausgegebene lokale Adresse im Browser öffnen. Die integrierte Musterplanung „Brand in einer Gewerbehalle“ zeigt farbige Karten für fiktive Rufgruppen.
 
 ```sh
 npm run typecheck

@@ -1,3 +1,9 @@
+# FEplan 1.6.11 – Farbige Rufgruppenkarten in der Musterplanung
+
+„Brand in einer Gewerbehalle“ zeigt fiktive Rufgruppen mit farbigen Hintergründen und Nutzergruppenmarkierungen. Die Anzeigeoptionen gelten auch für die Musterkarten.
+
+---
+
 # FEplan 1.6.10 – Farben und Betriebsart der Rufgruppenkarten
 
 „Farbige Rufgruppenkarten“ schaltet die farbige Fläche und die Nutzerkästchen gemeinsam. „Betriebsart bei Rufgruppen anzeigen“ ergänzt die Betriebsart auf den Karten und bei internen Rufgruppen. Die Optionen gelten in der Skizze, im Katalog und im Export.
