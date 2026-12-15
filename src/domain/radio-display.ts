@@ -165,7 +165,7 @@ export function radioLayout(p: Project, c: CommunicationGroup): RadioLayout {
     ? "vertical"
     : "horizontal";
 }
-export function radioChip(t: Talkgroup): RadioChip {
+export function radioChip(t: Talkgroup, coloredBackground = true): RadioChip {
   const textSpace = RADIO_CARD_WIDTH - 34;
   const name = t.name.trim();
   const nameWidth = textWidth(name, RADIO_CARD_NAME_SIZE, true);
@@ -183,19 +183,23 @@ export function radioChip(t: Talkgroup): RadioChip {
     lines[1] = last.trimEnd() + "…";
     lines.length = 2;
   }
+  const card = digitalRadioCard(t);
   return {
     width: RADIO_CARD_WIDTH,
     height: RADIO_CARD_HEIGHT,
     fontSize,
     lines,
-    card: digitalRadioCard(t),
+    card: card && !coloredBackground ? { ...card, fill: "white" } : card,
   };
 }
 export function radioLabelMetrics(
   talkgroups: Talkgroup[],
   layout: RadioLayout = "horizontal",
 ) {
-  return arrangeRadioChips(talkgroups.map(radioChip), layout);
+  return arrangeRadioChips(
+    talkgroups.map((group) => radioChip(group)),
+    layout,
+  );
 }
 export function arrangeRadioChips(chips: RadioChip[], layout: RadioLayout) {
   const width =

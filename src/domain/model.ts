@@ -127,6 +127,7 @@ export const symbolSchema = z.object({
 });
 export const viewSchema = z.object({
   showTalkgroups: z.boolean(),
+  coloredRadioBackgrounds: z.boolean().default(true),
   showCommunicationModes: z.boolean().default(false),
   compactLayout: z.boolean().default(true),
   showInfo: z.boolean(),
@@ -310,6 +311,7 @@ export function blankProject(settings = defaultSettings): Project {
       ? structuredClone(settings.view)
       : {
           showTalkgroups: true,
+          coloredRadioBackgrounds: true,
           showCommunicationModes: false,
           compactLayout: true,
           showInfo: true,

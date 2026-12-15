@@ -810,6 +810,7 @@ export function ProjectInspector({ project: p }: { project: Project }) {
         {(
           [
             ["showTalkgroups", "Rufgruppen"],
+            ["coloredRadioBackgrounds", "Farbige Rufgruppenhintergründe"],
             ["showInfo", "Informationsfelder"],
             ["showContacts", "Kontaktdaten"],
             ["showCallsigns", "Kurzbezeichnung / OPTA anzeigen"],

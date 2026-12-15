@@ -529,7 +529,10 @@ export function Library({
             </div>
             {talkList.slice(0, limit).map((t) => {
               const group = catalogTalkgroup(t);
-              const chip = radioChip(group);
+              const chip = radioChip(
+                group,
+                project.view.coloredRadioBackgrounds,
+              );
               return (
                 <div className="talkgroup-item" key={t.id}>
                   <button

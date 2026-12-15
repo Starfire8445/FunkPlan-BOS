@@ -14,7 +14,7 @@ import {
 } from "../domain/layout";
 import {
   arrangeRadioChips,
-  radioLabelMetrics,
+  radioChip,
   RADIO_GAP,
   type RadioLayout,
 } from "../domain/radio-display";
@@ -191,7 +191,12 @@ export function groupRoute(
   const labelRects = [...allRects, ...labelObstacles];
   const horizontal =
     p.view.showTalkgroups && p.view.mode === "radio"
-      ? radioLabelMetrics(c.talkgroups)
+      ? arrangeRadioChips(
+          c.talkgroups.map((group) =>
+            radioChip(group, p.view.coloredRadioBackgrounds),
+          ),
+          "horizontal",
+        )
       : undefined;
   const sizes = horizontal?.chips.length
     ? { horizontal, vertical: arrangeRadioChips(horizontal.chips, "vertical") }

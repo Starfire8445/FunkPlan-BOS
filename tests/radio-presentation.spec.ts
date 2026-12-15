@@ -217,6 +217,30 @@ test("gemeinsame farbige Rufgruppen bleiben am ersten Abzweig; interne Angaben u
   await expect(page.locator(".talkgroup-select [data-radio-name]")).toHaveText(
     "383_OV_3",
   );
+  const coloredBackgrounds = page.getByRole("checkbox", {
+    name: "Farbige Rufgruppenhintergründe",
+  });
+  await expect(coloredBackgrounds).toBeChecked();
+  await coloredBackgrounds.uncheck();
+  await search.fill("403_K*");
+  await expect(catalogCard.locator("[data-radio-background]")).toHaveAttribute(
+    "fill",
+    "white",
+  );
+  await expect(catalogCard.locator('[data-radio-color="#ffc000"]')).toHaveCount(
+    1,
+  );
+  await expect(
+    cards.locator('[data-radio-background][fill="white"]'),
+  ).toHaveCount(3);
+  await expect(
+    page.getByRole("status").filter({ hasText: "Lokal gespeichert" }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    cards.locator('[data-radio-background][fill="white"]'),
+  ).toHaveCount(3);
+  await expect(coloredBackgrounds).not.toBeChecked();
   await page
     .getByRole("button", { name: "Druckvorschau", exact: true })
     .click();
@@ -225,6 +249,12 @@ test("gemeinsame farbige Rufgruppen bleiben am ersten Abzweig; interne Angaben u
     "307_F*",
     "403_K*",
   ]);
+  await expect(
+    page.locator('.paper [data-radio-background][fill="white"]'),
+  ).toHaveCount(3);
+  await expect(page.locator('.paper [data-radio-color="#ffc000"]')).toHaveCount(
+    2,
+  );
   const header = await page.locator(".paper").evaluate((el) => {
     const image = el.querySelector("[data-header-logo]")! as SVGGraphicsElement,
       text = el.querySelector("[data-header-text]")! as SVGGraphicsElement,

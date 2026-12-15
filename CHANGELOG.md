@@ -1,3 +1,9 @@
+# FEplan 1.6.8 – Rufgruppenkarten mit weißem Hintergrund
+
+Unter „Anzeigeoptionen“ lassen sich die farbigen Flächen der Rufgruppenkarten abschalten. Die Einstellung gilt für Katalog, Skizze und Export. Die farbigen Nutzergruppenmarkierungen bleiben sichtbar.
+
+---
+
 # FEplan 1.6.7 – Fernmeldeskizzen
 
 Die Ansicht heißt „Fernmeldeskizzen“. Die Standard-Unterlagenart „Fernmeldeskizze“ erscheint auch beim Öffnen älterer Projekte und Vorgaben.
