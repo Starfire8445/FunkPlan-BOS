@@ -217,22 +217,42 @@ test("gemeinsame farbige Rufgruppen bleiben am ersten Abzweig; interne Angaben u
   await expect(page.locator(".talkgroup-select [data-radio-name]")).toHaveText(
     "383_OV_3",
   );
-  const coloredBackgrounds = page.getByRole("checkbox", {
-    name: "Farbige Rufgruppenhintergründe",
+  const coloredCards = page.getByRole("checkbox", {
+    name: "Farbige Rufgruppenkarten",
   });
-  await expect(coloredBackgrounds).toBeChecked();
-  await coloredBackgrounds.uncheck();
+  const communicationModes = page.getByRole("checkbox", {
+    name: "Betriebsart bei Rufgruppen anzeigen",
+  });
+  await expect(coloredCards).toBeChecked();
+  await expect(communicationModes).not.toBeChecked();
+  await coloredCards.uncheck();
+  await communicationModes.check();
   await search.fill("403_K*");
+  await expect(catalogCard).toHaveText("DMO · 403_K*");
   await expect(catalogCard.locator("[data-radio-background]")).toHaveAttribute(
     "fill",
     "white",
   );
-  await expect(catalogCard.locator('[data-radio-color="#ffc000"]')).toHaveCount(
-    1,
-  );
+  await expect(catalogCard.locator("[data-radio-color]")).toHaveCount(0);
   await expect(
     cards.locator('[data-radio-background][fill="white"]'),
   ).toHaveCount(3);
+  await expect(cards.locator("[data-radio-color]")).toHaveCount(0);
+  await expect(cards).toHaveText([
+    "TMO · DU_Fw",
+    "DMO · 307_F*",
+    "DMO · 403_K*",
+  ]);
+  await expect(root.locator(".organization-graphic")).toContainText(
+    "DMO · 307_F*",
+  );
+  await communicationModes.uncheck();
+  await expect(catalogCard).toHaveText("403_K*");
+  await expect(cards).toHaveText(["DU_Fw", "307_F*", "403_K*"]);
+  await expect(root.locator(".organization-graphic")).not.toContainText(
+    "DMO · 307_F*",
+  );
+  await communicationModes.check();
   await expect(
     page.getByRole("status").filter({ hasText: "Lokal gespeichert" }),
   ).toBeVisible();
@@ -240,21 +260,20 @@ test("gemeinsame farbige Rufgruppen bleiben am ersten Abzweig; interne Angaben u
   await expect(
     cards.locator('[data-radio-background][fill="white"]'),
   ).toHaveCount(3);
-  await expect(coloredBackgrounds).not.toBeChecked();
+  await expect(coloredCards).not.toBeChecked();
+  await expect(communicationModes).toBeChecked();
   await page
     .getByRole("button", { name: "Druckvorschau", exact: true })
     .click();
   await expect(page.locator(".paper [data-radio-chip]")).toHaveText([
-    "DU_Fw",
-    "307_F*",
-    "403_K*",
+    "TMO · DU_Fw",
+    "DMO · 307_F*",
+    "DMO · 403_K*",
   ]);
   await expect(
     page.locator('.paper [data-radio-background][fill="white"]'),
   ).toHaveCount(3);
-  await expect(page.locator('.paper [data-radio-color="#ffc000"]')).toHaveCount(
-    2,
-  );
+  await expect(page.locator(".paper [data-radio-color]")).toHaveCount(0);
   const header = await page.locator(".paper").evaluate((el) => {
     const image = el.querySelector("[data-header-logo]")! as SVGGraphicsElement,
       text = el.querySelector("[data-header-text]")! as SVGGraphicsElement,

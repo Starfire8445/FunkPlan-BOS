@@ -55,6 +55,7 @@ export type RadioChip = {
   width: number;
   height: number;
   fontSize: number;
+  text: string;
   lines: string[];
   card?: DigitalRadioCard;
 };
@@ -165,17 +166,27 @@ export function radioLayout(p: Project, c: CommunicationGroup): RadioLayout {
     ? "vertical"
     : "horizontal";
 }
-export function radioChip(t: Talkgroup, coloredBackground = true): RadioChip {
+export function talkText(t: Talkgroup, showMode = false): string {
+  return showMode && t.name ? `${t.mode} · ${t.name}` : t.name;
+}
+
+export function radioChip(
+  t: Talkgroup,
+  view?: Pick<
+    Project["view"],
+    "coloredRadioBackgrounds" | "showCommunicationModes"
+  >,
+): RadioChip {
   const textSpace = RADIO_CARD_WIDTH - 34;
-  const name = t.name.trim();
-  const nameWidth = textWidth(name, RADIO_CARD_NAME_SIZE, true);
+  const text = talkText(t, view?.showCommunicationModes).trim();
+  const labelWidth = textWidth(text, RADIO_CARD_NAME_SIZE, true);
   const fittedSize =
-    (RADIO_CARD_NAME_SIZE * textSpace) / Math.max(1, nameWidth);
+    (RADIO_CARD_NAME_SIZE * textSpace) / Math.max(1, labelWidth);
   const fontSize = Math.max(
     11,
     Math.min(RADIO_CARD_NAME_SIZE, Math.floor(fittedSize * 10) / 10),
   );
-  const lines = wrapToWidth(name, textSpace, fontSize, true);
+  const lines = wrapToWidth(text, textSpace, fontSize, true);
   if (lines.length > 2) {
     let last = lines[1];
     while (textWidth(last + "…", fontSize, true) > textSpace)
@@ -188,8 +199,12 @@ export function radioChip(t: Talkgroup, coloredBackground = true): RadioChip {
     width: RADIO_CARD_WIDTH,
     height: RADIO_CARD_HEIGHT,
     fontSize,
+    text,
     lines,
-    card: card && !coloredBackground ? { ...card, fill: "white" } : card,
+    card:
+      card && view?.coloredRadioBackgrounds === false
+        ? { ...card, fill: "white", colors: [] }
+        : card,
   };
 }
 export function radioLabelMetrics(

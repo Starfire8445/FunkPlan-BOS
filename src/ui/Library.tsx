@@ -529,10 +529,7 @@ export function Library({
             </div>
             {talkList.slice(0, limit).map((t) => {
               const group = catalogTalkgroup(t);
-              const chip = radioChip(
-                group,
-                project.view.coloredRadioBackgrounds,
-              );
+              const chip = radioChip(group, project.view);
               return (
                 <div className="talkgroup-item" key={t.id}>
                   <button
@@ -559,7 +556,7 @@ export function Library({
                   </button>
                   <button
                     className="talkgroup-select"
-                    aria-label={t.name}
+                    aria-label={chip.text}
                     title={[
                       ...new Set([
                         t.displayName,

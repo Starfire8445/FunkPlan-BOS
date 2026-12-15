@@ -1,12 +1,7 @@
 import { compareNodes } from "./ordering";
-import { radioLabelMetrics, radioLayout } from "./radio-display";
+import { radioLabelMetrics, radioLayout, talkText } from "./radio-display";
 import { textWidth, wrapToWidth } from "./text";
-import {
-  childrenOf,
-  type OrganizationNode,
-  type Project,
-  type Talkgroup,
-} from "./model";
+import { childrenOf, type OrganizationNode, type Project } from "./model";
 import { strengthText } from "./strength";
 
 export type Rect = { x: number; y: number; width: number; height: number };
@@ -40,8 +35,6 @@ export function wrapText(text: string, maxChars: number): string[] {
 }
 export const titleOf = (n: OrganizationNode) =>
   [n.number ? n.number + "." : "", n.label].filter(Boolean).join(" ");
-export const talkText = (t: Talkgroup, p: Project) =>
-  p.view.showCommunicationModes ? `${t.mode} · ${t.name}` : t.name;
 export type InfoRow = {
   label: string;
   value: string;
@@ -72,7 +65,9 @@ export function visibleRows(n: OrganizationNode, p: Project): InfoRow[] {
   )
     rows.push({
       label: "Intern",
-      value: n.internalTalkgroups.map((t) => talkText(t, p)).join("\n"),
+      value: n.internalTalkgroups
+        .map((t) => talkText(t, p.view.showCommunicationModes))
+        .join("\n"),
     });
   if (p.view.showNotes && n.notes)
     rows.push({ label: "Hinweis", value: n.notes });

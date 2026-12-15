@@ -815,17 +815,14 @@ export function ProjectInspector({ project: p }: { project: Project }) {
         {(
           [
             ["showTalkgroups", "Rufgruppen"],
-            ["coloredRadioBackgrounds", "Farbige Rufgruppenhintergründe"],
+            ["coloredRadioBackgrounds", "Farbige Rufgruppenkarten"],
             ["showInfo", "Informationsfelder"],
             ["showContacts", "Kontaktdaten"],
             ["showCallsigns", "Kurzbezeichnung / OPTA anzeigen"],
             ["showStrength", "Mannschaftsstärken"],
             ["showNotes", "Bemerkungen"],
             ["showAdditional", "Zusätzliche Verbindungen"],
-            [
-              "showCommunicationModes",
-              "Betriebsart bei internen Rufgruppen anzeigen",
-            ],
+            ["showCommunicationModes", "Betriebsart bei Rufgruppen anzeigen"],
             ["grid", "Raster"],
             ["snap", "Am Raster einrasten"],
             ["pageBoundary", "Druckseitenbegrenzung"],

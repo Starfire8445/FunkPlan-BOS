@@ -1,3 +1,9 @@
+# FEplan 1.6.10 – Farben und Betriebsart der Rufgruppenkarten
+
+„Farbige Rufgruppenkarten“ schaltet die farbige Fläche und die Nutzerkästchen gemeinsam. „Betriebsart bei Rufgruppen anzeigen“ ergänzt die Betriebsart auf den Karten und bei internen Rufgruppen. Die Optionen gelten in der Skizze, im Katalog und im Export.
+
+---
+
 # FEplan 1.6.9 – Bezeichnungen der Mannschaftsstärke
 
 Die Felder heißen „Führer“, „Unterführer“ und „Einsatzkräfte“. Die berechnete Summe ist als „Gesamtstärke“ beschriftet.

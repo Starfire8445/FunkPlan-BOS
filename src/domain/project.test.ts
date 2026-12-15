@@ -243,7 +243,7 @@ describe("Layout und gemeinsame Kommunikationsgruppen", () => {
     expect(
       buildScene(p, builtInSymbols).routes.find((r) => r.id === group.id)?.label
         ?.lines,
-    ).toEqual(["A", "B", "C"]);
+    ).toEqual(["TMO · A", "DMO · B", "Telefon · C"]);
   });
   it("blendet Kommunikation aus, ohne Fachinformationen zu löschen", () => {
     const p = sample(),

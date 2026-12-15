@@ -192,9 +192,7 @@ export function groupRoute(
   const horizontal =
     p.view.showTalkgroups && p.view.mode === "radio"
       ? arrangeRadioChips(
-          c.talkgroups.map((group) =>
-            radioChip(group, p.view.coloredRadioBackgrounds),
-          ),
+          c.talkgroups.map((group) => radioChip(group, p.view)),
           "horizontal",
         )
       : undefined;
