@@ -1,3 +1,9 @@
+# FEplan 1.6.6 – Rufgruppen entlang der Verbindung
+
+Auf senkrechten Leitungsabschnitten stehen Rufgruppen untereinander, auf waagerechten nebeneinander. Das gilt auch für freie und manuell verschobene Verbindungen.
+
+---
+
 # FEplan 1.6.5 – Einheitliche Rufgruppenzeichen
 
 Rufgruppenzeichen haben im Katalog, in der Skizze und im Druck dieselben Proportionen. Sie zeigen den Namen und, sofern vorhanden, die farbigen Markierungen des Nutzerkreises.

@@ -166,6 +166,72 @@ describe("Gemeinsame Rufgruppen an der Verzweigung", () => {
           ),
         ).toBe(false);
     });
+  it("stapelt drei Rufgruppen auf einer geraden Einzellinie bei waagerechter Unterelement-Anordnung", () => {
+    const p = branched();
+    p.nodes = p.nodes.slice(0, 2);
+    p.hierarchy = p.hierarchy.slice(0, 1);
+    const group = p.communications[0];
+    group.targetIds = [p.nodes[1].id];
+    group.talkgroups.push({ mode: "DMO", name: "403_K*" });
+    p.positions = autoLayout(p);
+
+    const scene = buildScene(p, []);
+    const route = scene.routes[0];
+    const [start, end] = route.paths[0];
+    expect(route.paths[0]).toHaveLength(2);
+    expect(start.x).toBe(end.x);
+    expect(route.label?.layout).toBe("vertical");
+    const label = route.label!;
+    expect(label.y - label.height / 2).toBeGreaterThan(start.y);
+    expect(label.y + label.height / 2).toBeLessThan(end.y);
+    const print = new DOMParser().parseFromString(
+      renderPrint(p, scene).svg,
+      "image/svg+xml",
+    );
+    const cards = [...print.querySelectorAll("[data-radio-chip]")];
+    expect(cards.map((card) => card.textContent)).toEqual([
+      "DU_Fw",
+      "307_F*",
+      "403_K*",
+    ]);
+    expect(
+      new Set(
+        cards.map((card) => card.querySelector("text")?.getAttribute("x")),
+      ).size,
+    ).toBe(1);
+  });
+  for (const layout of ["vertical", "horizontal"] as const) {
+    for (const manual of [false, true]) {
+      it(`folgt der ${layout}en freien Verbindung${manual ? " mit Wegpunkt" : ""}`, () => {
+        const p = branched(true);
+        const [source, target] = p.nodes;
+        p.nodes = [source, target];
+        p.hierarchy = [];
+        p.positions = {
+          [source.id]: { x: 0, y: 0, fixed: true },
+          [target.id]: {
+            x: layout === "vertical" ? 0 : 680,
+            y: layout === "vertical" ? 460 : 0,
+            fixed: true,
+          },
+        };
+        const group = p.communications[0];
+        group.targetIds = [target.id];
+        group.additional = true;
+        if (manual)
+          group.waypoint =
+            layout === "vertical" ? { x: 140, y: 310 } : { x: 480, y: 80 };
+
+        const route = buildScene(p, []).routes[0];
+        expect(route.label?.layout).toBe(layout);
+        if (manual) {
+          expect(route.handle).toEqual(group.waypoint);
+          expect(route.paths[0].at(-1)).toEqual(group.waypoint);
+          expect(route.paths[1][0]).toEqual(group.waypoint);
+        }
+      });
+    }
+  }
   it("berechnet den Platz beim nachträglichen Zuweisen weiterer Rufgruppen neu", () => {
     const p = branched(true),
       id = p.communications[0].id;

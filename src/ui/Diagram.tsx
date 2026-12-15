@@ -93,12 +93,16 @@ function BusEdge({ data, selected }: EdgeProps<DiagramEdge>) {
   };
   const pointer = (e: { clientX: number; clientY: number }) => {
     const p = flow.screenToFlowPosition({ x: e.clientX, y: e.clientY });
-    return { x: p.x - gripOffset.x, y: p.y - gripOffset.y };
+    const label = data.route.label;
+    return {
+      x: p.x - (label ? label.width / 2 - 10 : 0),
+      y: p.y + (label ? label.height / 2 : 0),
+    };
   };
   const commit = (point: Point) =>
     useStore.getState().commit((p) => {
       const c = p.communications.find((c) => c.id === r.id);
-      if (c) c.waypoint = withWaypoint(r, point, data.nodes).handle;
+      if (c) c.waypoint = withWaypoint(data.route, point, data.nodes).handle;
     });
   return (
     <g className={`bus-edge ${selected ? "selected" : ""}`}>

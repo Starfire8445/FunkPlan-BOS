@@ -584,6 +584,7 @@ export function Library({
                           height: chip.height,
                           lines: chip.lines,
                           chips: [chip],
+                          layout: "horizontal",
                         }),
                       }}
                     />

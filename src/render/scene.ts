@@ -13,11 +13,10 @@ import {
   type Rect,
 } from "../domain/layout";
 import {
-  RADIO_CARD_NAME_SIZE,
+  arrangeRadioChips,
   radioLabelMetrics,
-  radioLayout,
   RADIO_GAP,
-  type RadioChip,
+  type RadioLayout,
 } from "../domain/radio-display";
 import { withWaypoint } from "./manual-routing";
 import { childrenOf, descendants } from "../domain/model";
@@ -28,6 +27,7 @@ import {
   labelPosition,
   orthogonalRoute,
   rectIntersects,
+  segmentLayoutAt,
   simplifyPath,
 } from "./routing";
 
@@ -38,15 +38,7 @@ export type SceneRoute = {
   source: string;
   targets: string[];
   paths: Point[][];
-  label?: {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-    lines: string[];
-    chips?: RadioChip[];
-    layout?: "horizontal" | "vertical";
-  };
+  label?: Point & ReturnType<typeof arrangeRadioChips>;
   additional: boolean;
   communication: boolean;
   handle?: Point;
@@ -197,13 +189,23 @@ export function groupRoute(
   };
   const allRects = [...rects.values()];
   const labelRects = [...allRects, ...labelObstacles];
-  const metrics =
+  const horizontal =
     p.view.showTalkgroups && p.view.mode === "radio"
-      ? radioLabelMetrics(c.talkgroups, radioLayout(p, c))
+      ? radioLabelMetrics(c.talkgroups)
       : undefined;
-  const labelSize = metrics?.chips.length ? metrics : undefined;
-  const lines = labelSize?.lines || [];
-  let preferred: Point | undefined;
+  const sizes = horizontal?.chips.length
+    ? { horizontal, vertical: arrangeRadioChips(horizontal.chips, "vertical") }
+    : undefined;
+  if (c.waypoint) {
+    if (sizes) route.label = { ...c.waypoint, ...sizes.horizontal };
+    return withWaypoint(
+      route,
+      c.waypoint,
+      [...rects.entries()].map(([id, r]) => ({ ...r, id, svg: "" })),
+      labelObstacles,
+    );
+  }
+  let preferred: { point: Point; layout: RadioLayout } | undefined;
   const parent = p.nodes.find((n) => n.id === c.sourceId)!;
   const mainIds = childrenOf(p, c.sourceId)
     .filter((r) => r.placement === "main")
@@ -253,7 +255,7 @@ export function groupRoute(
           { x: cx(b), y: b.y },
         ];
         if (!clear(branch, [b])) {
-          route.paths.push(orthogonalRoute(a, b, labelRects, labelSize));
+          route.paths.push(orthogonalRoute(a, b, labelRects, sizes));
           continue;
         }
       }
@@ -261,11 +263,11 @@ export function groupRoute(
       route.paths.push(branch);
     }
     const shared = mainIds.every((id) => c.targetIds.includes(id));
-    preferred = shared
-      ? { x: spine, y: Math.min(...junctions) }
-      : labelSize
-        ? labelPosition(route.paths, labelSize, labelRects)
-        : undefined;
+    if (shared && junctions.length > 1)
+      preferred = {
+        point: { x: spine, y: Math.min(...junctions) },
+        layout: "vertical",
+      };
     if (junctions.length)
       route.paths.unshift([source, { x: spine, y: Math.max(...junctions) }]);
   } else if (!c.additional && allMain && below) {
@@ -293,74 +295,55 @@ export function groupRoute(
         ]);
     }
     preferred = {
-      x: targets.length === 1 ? cx(targets[0]) : source.x,
-      y: busY,
+      point: { x: targets.length === 1 ? cx(targets[0]) : source.x, y: busY },
+      layout: "horizontal",
     };
   } else {
     for (const b of targets)
-      route.paths.push(orthogonalRoute(a, b, labelRects, labelSize));
+      route.paths.push(orthogonalRoute(a, b, labelRects, sizes));
   }
   route.paths = route.paths.map(simplifyPath).filter((path) => path.length > 1);
-  if (labelSize) {
-    const offsetY =
-      labelSize.layout === "vertical"
-        ? (labelSize.height - labelSize.chips[0].height) / 2
-        : 0;
-    const fits = (pt: Point) =>
-      route.paths.some((path) =>
-        path.some(
-          (b, i) =>
-            i > 0 &&
-            ((path[i - 1].x === b.x &&
-              pt.x === b.x &&
-              pt.y >= Math.min(path[i - 1].y, b.y) &&
-              pt.y <= Math.max(path[i - 1].y, b.y)) ||
-              (path[i - 1].y === b.y &&
-                pt.y === b.y &&
-                pt.x >= Math.min(path[i - 1].x, b.x) &&
-                pt.x <= Math.max(path[i - 1].x, b.x))),
-        ),
-      ) &&
-      !labelRects.some((r) =>
-        rectIntersects(
-          {
-            x: pt.x - labelSize.width / 2 - 3,
-            y: pt.y + offsetY - labelSize.height / 2 - 3,
-            width: labelSize.width + 6,
-            height: labelSize.height + 6,
-          },
-          r,
-        ),
-      );
-    const position =
-      preferred && fits(preferred)
-        ? { ...preferred, y: preferred.y + offsetY }
-        : labelPosition(route.paths, labelSize, labelRects);
-    if (position) route.label = { ...position, ...labelSize, lines };
-    else {
-      // Auch bei von Hand verschobenen Elementen bleibt das Rufgruppenfeld lesbar.
-      route.paths = targets.map((b) =>
-        orthogonalRoute(a, b, labelRects, labelSize),
-      );
-      const free = labelPosition(route.paths, labelSize, labelRects);
-      if (free) route.label = { ...free, ...labelSize, lines };
+  if (sizes) {
+    if (
+      preferred &&
+      segmentLayoutAt(route.paths, preferred.point, preferred.layout) ===
+        preferred.layout
+    ) {
+      const { point, layout } = preferred;
+      const size = sizes[layout];
+      const offsetY =
+        layout === "vertical" ? (size.height - size.chips[0].height) / 2 : 0;
+      const y = point.y + offsetY;
+      const footprint = {
+        x: point.x - size.width / 2 - 3,
+        y: y - size.height / 2 - 3,
+        width: size.width + 6,
+        height: size.height + 6,
+      };
+      if (!labelRects.some((r) => rectIntersects(footprint, r)))
+        route.label = { x: point.x, y, ...size };
+    }
+    if (!route.label) {
+      let placement = labelPosition(route.paths, sizes, labelRects);
+      if (!placement) {
+        // Auch bei von Hand verschobenen Elementen bleibt das Rufgruppenfeld lesbar.
+        route.paths = targets.map((b) =>
+          orthogonalRoute(a, b, labelRects, sizes),
+        );
+        placement = labelPosition(route.paths, sizes, labelRects);
+      }
+      if (placement)
+        route.label = { ...placement.point, ...sizes[placement.layout] };
     }
   }
-  if (c.waypoint) {
-    route.label = labelSize
-      ? { ...c.waypoint, ...labelSize, lines }
-      : undefined;
-    return withWaypoint(
-      route,
-      c.waypoint,
-      [...rects.entries()].map(([id, r]) => ({ ...r, id, svg: "" })),
-      labelObstacles,
-    );
-  }
+  const handleSize = { width: 12, height: 12 };
   route.handle = route.label
     ? { x: route.label.x, y: route.label.y }
-    : labelPosition(route.paths, { width: 12, height: 12 }, allRects) ||
-      route.paths[0]?.[0];
+    : labelPosition(
+        route.paths,
+        { horizontal: handleSize, vertical: handleSize },
+        allRects,
+      )?.point || route.paths[0]?.[0];
   return route;
 }
 export function buildScene(p: Project, symbols: SymbolDefinition[]): Scene {
@@ -474,14 +457,7 @@ export function buildScene(p: Project, symbols: SymbolDefinition[]): Scene {
   };
 }
 export function labelGraphic(label: NonNullable<SceneRoute["label"]>): string {
-  const chips: RadioChip[] = label.chips || [
-    {
-      width: label.width,
-      height: label.height,
-      fontSize: RADIO_CARD_NAME_SIZE,
-      lines: label.lines,
-    },
-  ];
+  const { chips } = label;
   const vertical = label.layout === "vertical";
   let x = label.x - label.width / 2,
     y = label.y - label.height / 2;

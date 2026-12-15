@@ -156,16 +156,12 @@ export const RADIO_CARD_NAME_SIZE = 13;
 export const RADIO_GAP = 8;
 export type RadioLayout = "horizontal" | "vertical";
 export function radioLayout(p: Project, c: CommunicationGroup): RadioLayout {
-  return p.nodes.find((n) => n.id === c.sourceId)?.childrenLayout ===
-    "vertical" &&
-    c.targetIds.every((id) =>
-      p.hierarchy.some(
-        (r) =>
-          r.parentId === c.sourceId &&
-          r.childId === id &&
-          r.placement === "main",
-      ),
-    )
+  const main = p.hierarchy.filter(
+    (r) => r.parentId === c.sourceId && r.placement === "main",
+  );
+  return c.targetIds.every((id) => main.some((r) => r.childId === id)) &&
+    (main.length === 1 ||
+      p.nodes.find((n) => n.id === c.sourceId)?.childrenLayout === "vertical")
     ? "vertical"
     : "horizontal";
 }
@@ -199,7 +195,9 @@ export function radioLabelMetrics(
   talkgroups: Talkgroup[],
   layout: RadioLayout = "horizontal",
 ) {
-  const chips = talkgroups.map(radioChip);
+  return arrangeRadioChips(talkgroups.map(radioChip), layout);
+}
+export function arrangeRadioChips(chips: RadioChip[], layout: RadioLayout) {
   const width =
     layout === "vertical"
       ? Math.max(0, ...chips.map((c) => c.width))

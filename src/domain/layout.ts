@@ -181,6 +181,7 @@ export function communicationLabelSize(
   p: Project,
   source: string,
   targets?: string[],
+  centeredTarget?: string,
 ) {
   const groups =
     p.view.showTalkgroups && p.view.mode === "radio"
@@ -192,7 +193,12 @@ export function communicationLabelSize(
         )
       : [];
   const sizes = groups.map((c) =>
-    radioLabelMetrics(c.talkgroups, radioLayout(p, c)),
+    radioLabelMetrics(
+      c.talkgroups,
+      c.targetIds.length === 1 && c.targetIds[0] === centeredTarget
+        ? "vertical"
+        : radioLayout(p, c),
+    ),
   );
   const mainTargets =
     targets ??
@@ -328,21 +334,33 @@ export function autoLayout(
         rowBottom = Math.max(rowBottom, y + item.box.height);
       }
     }
+    const centeredTarget =
+      n.childrenLayout === "horizontal"
+        ? childOffsets.find(
+            ({ item, x }) =>
+              x +
+                item.box.positions[item.id].x +
+                nodeSize(map.get(item.id)!, p).width / 2 ===
+              rootX + size.width / 2,
+          )?.item.id
+        : undefined;
     const clearance = communicationLabelSize(
       p,
       id,
       main.map((s) => s.id),
+      centeredTarget,
     );
+    const stackedBranches = n.childrenLayout === "vertical" && main.length > 1;
     let y =
       rowBottom +
       (compact
         ? Math.max(
             60,
-            (n.childrenLayout === "vertical"
+            (stackedBranches
               ? Math.min(32, clearance.height)
               : clearance.height) + 28,
           )
-        : 146);
+        : Math.max(146, stackedBranches ? 0 : clearance.height + 8));
     for (const [index, { item, x }] of childOffsets.entries()) {
       put(item.box, x, y);
       if (n.childrenLayout === "vertical") {
