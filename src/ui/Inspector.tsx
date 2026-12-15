@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { compareNodes, isCommandVehicle } from "../domain/ordering";
 import {
   analogName,
@@ -152,6 +153,7 @@ function NodeInspector({
 }) {
   const project = useStore((s) => s.project);
   const commit = useStore((s) => s.commit);
+  const totalStrengthId = useId();
   const parent = parentOf(project, n.id);
   const patch = (data: Partial<OrganizationNode>, layout = false) =>
     commit((p) => {
@@ -305,9 +307,9 @@ function NodeInspector({
           <div className="strength-fields">
             {(
               [
-                ["leaders", "VF / ZF"],
-                ["groupLeaders", "Gruppenführer"],
-                ["crew", "Mannschaft"],
+                ["leaders", "Führer"],
+                ["groupLeaders", "Unterführer"],
+                ["crew", "Einsatzkräfte"],
               ] as const
             ).map(([key, label]) => (
               <label className="field" key={key}>
@@ -335,14 +337,17 @@ function NodeInspector({
             ))}
           </div>
           <div className="strength-result" hidden={!parts && !n.strength}>
-            {parts ? (
-              <>
+            {parts && (
+              <div className="strength-summary">
+                <label htmlFor={totalStrengthId}>Gesamtstärke</label>
                 <span>
                   {parts.leaders}/{parts.groupLeaders}/{parts.crew}/
+                  <output id={totalStrengthId}>
+                    <u>{parts.leaders + parts.groupLeaders + parts.crew}</u>
+                  </output>
                 </span>
-                <u>{parts.leaders + parts.groupLeaders + parts.crew}</u>
-              </>
-            ) : null}
+              </div>
+            )}
             {(n.strength || n.strengthParts) && (
               <Button
                 onClick={() =>

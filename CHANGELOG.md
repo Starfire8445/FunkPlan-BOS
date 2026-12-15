@@ -1,3 +1,9 @@
+# FEplan 1.6.9 – Bezeichnungen der Mannschaftsstärke
+
+Die Felder heißen „Führer“, „Unterführer“ und „Einsatzkräfte“. Die berechnete Summe ist als „Gesamtstärke“ beschriftet.
+
+---
+
 # FEplan 1.6.8 – Rufgruppenkarten mit weißem Hintergrund
 
 Unter „Anzeigeoptionen“ lassen sich die farbigen Flächen der Rufgruppenkarten abschalten. Die Einstellung gilt für Katalog, Skizze und Export. Die farbigen Nutzergruppenmarkierungen bleiben sichtbar.

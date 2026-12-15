@@ -1703,9 +1703,21 @@ a {
 }
 .strength-result {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 7px;
   font-variant-numeric: tabular-nums;
   min-height: 32px;
+}
+.strength-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 7px;
+}
+.strength-summary label {
+  color: #6b7f96;
+  font-size: 11px;
 }
 .strength-result .button {
   margin-left: auto;

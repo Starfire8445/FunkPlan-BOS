@@ -128,10 +128,12 @@ test("Typwechsel, Kontakte, Stärke, Projektlogo und portable Kopfzeilen-Vorgabe
     .getByLabel("Kurzbezeichnung / OPTA", { exact: true })
     .fill("MUSTER_OPTA");
   await page.getByLabel("Kurzbezeichnung / OPTA", { exact: true }).press("Tab");
-  await page.getByLabel("VF / ZF", { exact: true }).fill("0");
-  await page.getByLabel("Gruppenführer", { exact: true }).fill("1");
-  await page.getByLabel("Mannschaft", { exact: true }).fill("1");
-  await expect(page.locator(".strength-result u")).toHaveText("2");
+  await page.getByLabel("Führer", { exact: true }).fill("0");
+  await page.getByLabel("Unterführer", { exact: true }).fill("1");
+  await page.getByLabel("Einsatzkräfte", { exact: true }).fill("1");
+  await expect(
+    page.getByLabel("Gesamtstärke", { exact: true }).locator("u"),
+  ).toHaveText("2");
   await expect(page.locator(".organization-graphic")).toContainText("OPTA");
   await expect(page.locator("line[data-strength-total]")).toHaveCount(1);
   await page.locator(".react-flow__pane").click({ position: { x: 20, y: 20 } });
@@ -195,6 +197,8 @@ test("Typwechsel, Kontakte, Stärke, Projektlogo und portable Kopfzeilen-Vorgabe
     .click();
   await expect(page.getByLabel("Legende anzeigen")).toHaveCount(0);
   await expect(page.locator(".paper")).toContainText("Musterbearbeitung");
+  await expect(page.locator(".paper")).toContainText("0/1/1/2");
+  await expect(page.locator(".paper line[data-strength-total]")).toHaveCount(1);
   await expect(page.locator(".paper")).not.toContainText("LEGENDE");
   await page.screenshot({
     path: testInfo.outputPath("druckkopf-kontakte.png"),
